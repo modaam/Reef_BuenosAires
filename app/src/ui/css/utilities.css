@@ -12,6 +12,10 @@
 .t-alert {
   color: var(--orange);
 }
+.t-stop,
+.micro.t-stop {
+  color: var(--red-ink);
+}
 .t-twin {
   color: var(--blue);
 }
@@ -41,6 +45,9 @@
 }
 .t-bg-alert {
   background: var(--orange);
+}
+.t-bg-stop {
+  background: var(--red);
 }
 .t-bg-off,
 .t-bg-info {

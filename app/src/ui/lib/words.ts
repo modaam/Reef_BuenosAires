@@ -1,13 +1,14 @@
 /** Plain-English words for every state the simulation can be in. */
 import type { ComponentKind, Finding, FindingStage, ProcedureStep, RobotMode, ScenarioGroup, StopReason, WorkOrderStatus } from '../../sim/contract';
 
-export type Tone = 'ok' | 'warn' | 'alert' | 'info' | 'off' | 'twin';
+/** `stop` (red) is only for stopped / faulted robots; `alert` (orange) is the part flagged by diagnosis; `warn` is amber. */
+export type Tone = 'ok' | 'warn' | 'alert' | 'stop' | 'info' | 'off' | 'twin';
 
 export const MODE: Record<RobotMode, { label: string; short: string; tone: Tone }> = {
   running: { label: 'Running', short: 'Running', tone: 'ok' },
   reduced: { label: 'Reduced speed', short: 'Reduced', tone: 'warn' },
-  protective_stop: { label: 'Protective stop', short: 'Stopped', tone: 'alert' },
-  fault: { label: 'Fault', short: 'Fault', tone: 'alert' },
+  protective_stop: { label: 'Protective stop', short: 'Stopped', tone: 'stop' },
+  fault: { label: 'Fault', short: 'Fault', tone: 'stop' },
   maintenance: { label: 'In maintenance', short: 'Service', tone: 'twin' },
   powered_off: { label: 'Powered off', short: 'Off', tone: 'off' },
   idle: { label: 'Idle', short: 'Idle', tone: 'off' },

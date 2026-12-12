@@ -44,7 +44,7 @@ export function Sparkline({
       const ya = Math.max(0, Math.min(h, y(b[1])));
       const yb = Math.max(0, Math.min(h, y(b[0])));
       if (yb - ya > 0.5) {
-        ctx.fillStyle = 'rgba(20, 20, 15, 0.035)';
+        ctx.fillStyle = 'rgba(20, 20, 20, 0.035)';
         ctx.fillRect(0, ya, w, yb - ya);
       }
     }

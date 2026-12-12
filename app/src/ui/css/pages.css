@@ -616,7 +616,7 @@
 .rcard:focus-visible {
   transform: translateY(-2px);
   border-color: var(--ink-3);
-  box-shadow: 0 14px 28px -22px rgba(20, 20, 15, 0.35);
+  box-shadow: 0 14px 28px -22px rgba(20, 20, 20, 0.35);
 }
 .rcard--alert {
   border-color: var(--orange);
@@ -628,6 +628,12 @@
   box-shadow:
     inset 3px 0 0 var(--orange),
     0 14px 28px -22px rgba(232, 89, 12, 0.45);
+}
+.rcard--stop,
+.rcard--stop:hover,
+.rcard--stop.is-hover {
+  border-color: var(--red);
+  box-shadow: inset 3px 0 0 var(--red);
 }
 .rcard--warn {
   border-color: var(--amber-line);
@@ -744,6 +750,10 @@
 .rcard__line.t-alert {
   background: var(--orange-pale);
   border-top-color: var(--orange-line);
+}
+.rcard__line.t-stop {
+  background: var(--red-pale);
+  border-top-color: var(--red-line);
 }
 .rcard__line.t-warn {
   background: var(--amber-pale);
@@ -1052,6 +1062,7 @@
   min-height: 28px;
 }
 .statusline--alert,
+.statusline--stop,
 .statusline--warn,
 .statusline--twin,
 .statusline--off {
@@ -1063,6 +1074,10 @@
 .statusline--alert {
   border-color: var(--orange-line);
   background: var(--orange-pale);
+}
+.statusline--stop {
+  border-color: var(--red-line);
+  background: var(--red-pale);
 }
 .statusline--twin {
   border-color: var(--blue-line);
@@ -1374,7 +1389,7 @@ button.hmatrix__cell:hover {
   position: absolute;
   inset: 0;
   transform-origin: bottom center;
-  background: #e3e1d8;
+  background: #dedede;
   transition: transform var(--t3) var(--ease);
 }
 .hmatrix__cell--warn .hmatrix__fill {
@@ -1414,7 +1429,7 @@ button.hmatrix__cell:hover {
   display: inline-block;
 }
 .sw--ok {
-  background: #e3e1d8;
+  background: #dedede;
 }
 .sw--warn {
   background: #f1e2ad;

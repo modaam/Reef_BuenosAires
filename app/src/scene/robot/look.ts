@@ -5,10 +5,10 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
-export const PAPER = '#F5F4EF';
-export const INK = '#14140F';
-export const MUTED = '#6B6A63';
-export const HAIRLINE = '#DEDCD3';
+export const PAPER = '#F2F2F2';
+export const INK = '#141414';
+export const MUTED = '#5C5C5C';
+export const HAIRLINE = '#D9D9D9';
 export const TWIN = '#2F5BFF';
 export const ORANGE = '#E8590C';
 export const ORANGE_RED = '#C2340A';

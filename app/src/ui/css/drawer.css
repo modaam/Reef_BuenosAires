@@ -15,7 +15,7 @@
   transition:
     transform var(--t3) var(--ease),
     visibility 0s linear var(--t3);
-  box-shadow: -18px 0 40px -28px rgba(20, 20, 15, 0.24);
+  box-shadow: -18px 0 40px -28px rgba(20, 20, 20, 0.24);
 }
 .drawer.is-open {
   transform: none;

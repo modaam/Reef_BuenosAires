@@ -23,7 +23,7 @@ export function statusText(r: RobotSim): { text: string; tone: Tone } {
   const m = MODE[s.mode];
   const reason = s.stopReason ? STOP_REASON[s.stopReason] : null;
   if (s.mode === 'protective_stop' || s.mode === 'fault')
-    return { text: reason ?? (s.mode === 'fault' ? 'Hardware fault' : 'Stopped by the controller'), tone: 'alert' };
+    return { text: reason ?? (s.mode === 'fault' ? 'Hardware fault' : 'Stopped by the controller'), tone: 'stop' };
   if (s.mode === 'reduced' || (s.mode === 'running' && s.speedScale < 0.995))
     return { text: `Running at ${pct(s.speedScale)} of programmed speed${reason ? ` · ${reason.toLowerCase()}` : ''}`, tone: 'warn' };
   if (s.mode === 'maintenance') return { text: 'Held in the service pose for maintenance', tone: 'twin' };

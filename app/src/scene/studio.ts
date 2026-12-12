@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { PAPER } from './robot/look';
 
-const INK_RGB = new THREE.Color('#14140F');
+const INK_RGB = new THREE.Color('#141414');
 
 /* ── floor ── */
 
@@ -86,7 +86,7 @@ const catcherGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 
 /** Transparent plane that only shows the key light's shadow. */
 export function makeShadowCatcher(size: number, opacity = 0.2): THREE.Mesh {
-  const mat = new THREE.ShadowMaterial({ color: '#3B3830', opacity, depthWrite: false });
+  const mat = new THREE.ShadowMaterial({ color: '#383838', opacity, depthWrite: false });
   const m = new THREE.Mesh(catcherGeo, mat);
   m.scale.set(size, 1, size);
   m.position.y = 0.0006;
@@ -112,8 +112,8 @@ export interface LightRig {
 export function makeLights(shadowSize: number): LightRig {
   const group = new THREE.Group();
   group.name = 'studio-lights';
-  const hemi = new THREE.HemisphereLight('#FFFFFF', '#E9E6DC', 1.05);
-  const key = new THREE.DirectionalLight('#FFFDF8', 2.1);
+  const hemi = new THREE.HemisphereLight('#FFFFFF', '#E6E6E6', 1.05);
+  const key = new THREE.DirectionalLight('#FFFFFF', 2.1);
   key.castShadow = true;
   key.shadow.mapSize.set(shadowSize, shadowSize);
   key.shadow.bias = -0.0004;

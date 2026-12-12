@@ -1,16 +1,16 @@
-/* Ayna design tokens — paper, ink, hairlines, one blue for the twin, one orange for what is wrong. */
+/* Ayna design tokens — neutral greys; colour only where it means something: green running, amber warning, red stopped, blue the twin, orange the flagged part. */
 :root {
   /* Colour */
-  --paper: #f5f4ef;
-  --paper-2: #efede6;
-  --paper-3: #e8e6de;
+--paper: #f2f2f2;
+  --paper-2: #eaeaea;
+  --paper-3: #e1e1e1;
   --panel: #ffffff;
-  --ink: #14140f;
-  --ink-2: #6b6a63;
-  --ink-3: #a3a198;
-  --rule: #dedcd3;
-  --rule-soft: #ecebe4;
-  --grey: #b9b7ae;
+  --ink: #141414;
+  --ink-2: #5c5c5c;
+  --ink-3: #757575;
+  --rule: #d9d9d9;
+  --rule-soft: #e8e8e8;
+  --grey: #b5b5b5;
 
   --blue: #2f5bff;
   --blue-ink: #2448d8;
@@ -21,6 +21,12 @@
   --orange-ink: #c94a07;
   --orange-pale: #fdf1ea;
   --orange-line: rgba(232, 89, 12, 0.42);
+
+  /* Stopped / fault. Never used for warnings or flagged parts (those are amber / orange). */
+  --red: #d11a2a;
+  --red-ink: #b01424;
+  --red-pale: #fdeff0;
+  --red-line: rgba(209, 26, 42, 0.45);
 
   --green: #2f9e44;
   --amber: #d9a106;

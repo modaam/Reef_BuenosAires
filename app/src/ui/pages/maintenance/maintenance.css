@@ -673,7 +673,7 @@ button.mt-th:hover {
   gap: 14px;
   margin-top: 12px;
   padding-top: 10px;
-  border-top: 1px solid rgba(20, 20, 15, 0.08);
+  border-top: 1px solid rgba(20, 20, 20, 0.08);
 }
 .mt-kfig {
   display: flex;
@@ -698,7 +698,7 @@ button.mt-th:hover {
 .mt-kfig__bar {
   position: relative;
   height: 2px;
-  background: rgba(20, 20, 15, 0.1);
+  background: rgba(20, 20, 20, 0.1);
   margin-top: 3px;
 }
 .mt-kfig__bar span {

@@ -685,7 +685,7 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   padding: 4px 8px;
-  background: rgba(245, 244, 239, 0.86);
+  background: rgba(242, 242, 242, 0.86);
   border-radius: var(--r1);
   pointer-events: none;
 }
@@ -1316,7 +1316,7 @@
   inset: 0;
   transform-origin: left center;
   transform: scaleX(0);
-  background: #4d4c45;
+  background: #4a4a4a;
   border-radius: 1px;
 }
 .lab-load.is-worse .lab-load__fill {
@@ -1504,7 +1504,7 @@
   inset: 0;
   transform-origin: left center;
   transform: scaleX(0);
-  background: #4d4c45;
+  background: #4a4a4a;
   border-radius: 1px;
 }
 .lab-wg.is-warn .lab-wg__fill {

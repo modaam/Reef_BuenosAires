@@ -164,7 +164,7 @@ function PlantStatus() {
   const items: { n: number; label: string; tone: Tone }[] = [
     { n: c.running, label: 'running', tone: 'ok' },
     { n: c.reduced, label: 'reduced', tone: 'warn' },
-    { n: c.stopped, label: 'stopped', tone: 'alert' },
+    { n: c.stopped, label: 'stopped', tone: 'stop' },
     { n: c.service, label: 'in service', tone: 'twin' },
   ];
   return (

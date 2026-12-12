@@ -145,15 +145,15 @@ export function RobotCard({ r }: { r: RobotSim }) {
   const hot = hottest(r);
   const load = maxLoad(r);
   const stopped = r.state.mode === 'protective_stop' || r.state.mode === 'fault';
-  const alert = stopped || (f && STAGE_ORDER[f.stage] >= 1);
-  const warn = !alert && (f || r.state.mode === 'reduced');
+  const alert = !stopped && f && STAGE_ORDER[f.stage] >= 1;
+  const warn = !stopped && !alert && (f || r.state.mode === 'reduced');
   const hover = useUi((s) => s.hoverRobotId === r.id);
   const st = statusText(r);
   const codes = stopped ? safe(() => ops.codesFor(r.id), [] as { code: string; text: string }[]) : [];
   const joints = r.state.joints.map((_, i) => safe(() => ops.jointHealth(r.id, i), NaN));
   return (
     <article
-      className={cx('rcard', alert && 'rcard--alert', warn && 'rcard--warn', r.state.mode === 'maintenance' && 'rcard--service', hover && 'is-hover')}
+      className={cx('rcard', stopped && 'rcard--stop', alert && 'rcard--alert', warn && 'rcard--warn', r.state.mode === 'maintenance' && 'rcard--service', hover && 'is-hover')}
       role="link"
       tabIndex={0}
       aria-label={`${robotShort(r)}, ${m.label}`}
@@ -203,7 +203,7 @@ export function RobotCard({ r }: { r: RobotSim }) {
           <Sparkline get={() => r.history.slow('power')} height={26} minSpan={r.state.powerExpectedW > 1000 ? 100 : 10} tone={alert ? 'alert' : 'ink'} k={1} />
           <span className="rcard__trend-l micro">power per cycle</span>
         </div>
-        <div className={cx('rcard__line', alert && 't-alert', warn && 't-warn')}>
+        <div className={cx('rcard__line', stopped && 't-stop', alert && 't-alert', warn && 't-warn')}>
           {f ? (
             <>
               <span className="rcard__line-dot" />
