@@ -12,3 +12,6 @@ source_documents/
 app/tools/assets/sources/
 app/tools/assets/build/
 app/verification/data/
+
+# Vercel project link (local)
+.vercel

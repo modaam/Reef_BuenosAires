@@ -1,0 +1,8 @@
+node_modules
+dist
+tools
+verification
+handoff
+.venv
+src/**/dev
+BUILD_SPEC.md
