@@ -45,6 +45,7 @@ const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t 
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 const _raw: Focus = { center: new THREE.Vector3(), radius: 1 };
+const _wide: Focus = { center: new THREE.Vector3(), radius: 1 };
 const _v = new THREE.Vector3();
 const _axis = new THREE.Vector3();
 const _dir = new THREE.Vector3();
@@ -305,10 +306,21 @@ export class StageView implements HostView {
     o.pan.set(0, 0, 0);
     o.zoom = 1;
     if (!this.framed) {
-      // first frame: no glide, start on the framing
       this.framed = true;
-      o.snap(this.fc, az1, pol1, this.fitDist(this.levelRadius(joint, this.fr)));
-      this.glide = null;
+      if (joint === null) {
+        // first frame: no glide, start on the framing
+        o.snap(this.fc, az1, pol1, this.fitDist(this.levelRadius(joint, this.fr)));
+        this.glide = null;
+        return;
+      }
+      // Opened on a joint or part (a finding): start wide on the whole robot, hold a moment, then
+      // travel in to the part, so it is clear where on the machine it sits.
+      this.robotSphere(this.rig!, _wide);
+      const polWide = Math.PI / 2 - THREE.MathUtils.degToRad(set.el);
+      o.snap(_wide.center, azOfRobotDir(set.az), polWide, this.fitDist(_wide.radius) * 1.12);
+      [az1, pol1] = this.clearView(joint, comp);
+      this.glideFrom.copy(o.target);
+      this.glide = { t0: time + 0.7, dur: 2.2, from: this.glideFrom, az0: o.az, daz: wrap(az1 - o.az), pol0: o.pol, pol1, d0: o.dist, arc: 0.12 };
       return;
     }
     const daz = wrap(az1 - o.az);
@@ -395,7 +407,7 @@ export class StageView implements HostView {
     const fit = this.fitDist(this.levelRadius(joint, this.fr));
     const g = this.glide;
     if (g) {
-      const t = Math.min(1, (time - g.t0) / g.dur);
+      const t = Math.max(0, Math.min(1, (time - g.t0) / g.dur));
       const e = easeInOut(t);
       o.target.lerpVectors(g.from, this.fc, e);
       o.az = g.az0 + g.daz * e;

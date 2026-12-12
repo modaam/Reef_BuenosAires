@@ -184,7 +184,7 @@ button.crumb:hover {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 380px;
+  grid-template-columns: minmax(0, 1fr) 350px;
   gap: var(--gap);
   padding: var(--gap) var(--page-pad) var(--page-pad);
 }
@@ -337,4 +337,17 @@ button.crumb:hover {
   .fmini__open {
     position: static;
   }
+}
+
+/* Compact inspector: data-sheet rows, short labels */
+.insp .tkv {
+  padding: 6px 0;
+}
+.insp .tkv__row {
+  grid-template-columns: 78px minmax(0, 1fr);
+  padding: 4px 12px;
+}
+.insp__more {
+  align-self: flex-start;
+  margin-top: -4px;
 }

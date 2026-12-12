@@ -12,7 +12,7 @@ import { NB, dev, lcFirst, money, num, pct } from '../lib/format';
 import { goJoint, goMaintenance, goRobot, goToFinding } from '../lib/nav';
 import { plantSeries, type PlantSignal } from '../lib/plantHistory';
 import { cycleResidual, jointLabel, lineShort, robotShort, robots, safe, sortFindings, useRevision } from '../lib/sim';
-import { PROGRAM, STAGE_ORDER, type Tone } from '../lib/words';
+import { PROGRAM, STAGE_ORDER, isComponentKind, type Tone } from '../lib/words';
 import { IconChevron } from '../components/Icons';
 import { Card, Dot, Micro, cx } from '../components/Primitives';
 import { predictText } from './findings';
@@ -66,7 +66,8 @@ function tileState(r: RobotSim, f: Finding | undefined): TileState {
 /** One robot: its live picture (the Fleet card's `RobotThumb`), its name and its state. Click → the robot. */
 function RobotTile({ r, f, st }: { r: RobotSim; f: Finding | undefined; st: TileState }) {
   const hover = useUi((s) => s.hoverRobotId === r.id);
-  const open = () => (f ? goToFinding(f) : goRobot(r.id, 'summary'));
+  // Straight to the 3D twin; with a finding, on the part it is about, so the camera travels in to it.
+  const open = () => (f && f.joint >= 0 ? goJoint(r.id, f.joint, isComponentKind(f.component) ? f.component : undefined) : goRobot(r.id, 'twin'));
   return (
     <article
       className={cx('mtile', st.flag && `mtile--${st.flag}`, hover && 'is-hover')}
