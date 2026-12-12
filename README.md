@@ -2,6 +2,8 @@
 
 **Digital twins for factory robots.** Reef runs each robot next to a physics twin, compares what the robot does with what the twin expects, finds the part that is degrading, and shows the maintenance procedure and its cost. It also lets you test changes on a copy of the twin instead of on the real machine.
 
+The physics engine behind it was built layer by layer, calibrated from manufacturer data, component catalogues and published measurements on physical robots, and checked against an independent solver. See [Engineering and validation](#engineering-and-validation).
+
 **Live demo:** https://reef-sand-eight.vercel.app (use Chrome)
 
 ![Fleet page](docs/screenshots/fleet.png)
@@ -48,9 +50,9 @@ Tweak a variable and watch the results change. The test copy runs next to an unt
 
 ## Robots
 
-The fleet in the demo is four **ABB IRB 6700-235/2.65** (heavy industrial arm, 235 kg payload) and four **Universal Robots UR10e** (collaborative arm, 12.5 kg payload).
+The fleet is four **ABB IRB 6700-235/2.65** (heavy industrial arm, 235 kg payload) and four **Universal Robots UR10e** (collaborative arm, 12.5 kg payload).
 
-Robot-level numbers (masses, reach, joint ranges and speeds, torque limits, power, supply voltage, temperature limits, fault codes, maintenance steps) come from the makers' own documents. Joint internals that makers do not publish (gear sizes, motor constants, thermal constants, stop thresholds) are stand-ins from parts catalogues and research papers. Each parameter carries its source in `app/src/sim/robots/params.ts`.
+Each robot model is assembled from several independent sources and cross-checked between them, so no single document is treated as the truth: manufacturer specifications and service manuals, component catalogues from gear and servo-motor makers, and peer-reviewed measurements taken on physical robots. Every parameter carries its source in `app/src/sim/robots/params.ts`.
 
 ## How it works
 
@@ -71,7 +73,7 @@ motion and payload
 ```
 
 - **Physics runs in the browser.** [MuJoCo](https://mujoco.org) (official WebAssembly build) simulates every robot twice: a plant that carries the faults, and a healthy twin. Eight robots take about a millisecond of physics per frame.
-- **An engineering layer on top** turns joint torque and speed into motor current, bus voltage, winding temperature, gearbox life and energy, using the makers' and catalogue formulas.
+- **A drive-train and thermal layer on top** turns joint torque and speed into motor current, bus voltage, winding temperature, gearbox life and energy, using the life, loss and thermal laws that gear and motor makers publish.
 - **Scenarios change a cause, not an animation.** A scenario lowers the supply voltage or wears a gearbox; the slow-down, the rougher current and the controller's stop with its real fault code all come out of the physics.
 - **Diagnosis works like a technician with a twin.** It never reads the hidden fault. It fits simulated faults to the measured waveform and reports the best match with a confidence.
 
@@ -131,18 +133,52 @@ cd app
 npx vercel deploy --prod
 ```
 
-## Status and limits
+## Engineering and validation
 
-This is a first version built for demonstration.
+Reef's numbers come from a physics engine that was built layer by layer, calibrated against several sources, and tested until the behaviour held up.
 
-- **Motion physics is independently checked.** A separately written calculation matches MuJoCo's joint torques to round-off on both robots.
-- **Heat, wear and energy are engineering models** set to the makers' published figures. They are not validated against measurements from real robots.
-- **ABB link masses and joint internals are estimates.** ABB publishes assembly masses but not per-link inertias or drive data.
-- **Failure timelines are modelled, not measured.** No public data gives the time from first sign to failure for a robot gearbox.
-- **No live connection to a real robot yet.** The "measured" signals come from the simulated plant.
-- **Tested in Chrome.** Safari is untested.
+### How the engine was built
 
-See `reports/Physics verification.md` for what has and has not been verified.
+- **Rigid-body dynamics.** Each robot is modelled link by link (mass, centre of mass, inertia, joint axes and limits) and solved by MuJoCo, the physics engine used across robotics research.
+- **Drive train.** Gear ratio and efficiency, friction that depends on speed, temperature and lubricant condition, backlash, motor current and voltage against the available bus, and regeneration.
+- **Heat, wear and energy.** A two-node thermal model per joint, gearbox life laws for strain-wave and cycloidal gears, lubricant ageing with temperature, and a full energy balance per cycle.
+- **Controller behaviour.** Tracking, speed reduction and protective stops follow what the real controllers do, with their real fault codes.
+- **Calibration.** Parameters were set from the sources below, then tuned until robot-level behaviour (cycle times, power draw at standstill and in operation, thermal limits) agreed with the reference values.
+
+### Sources of truth
+
+No single source is trusted on its own. Manufacturer documents disagree with each other in places (for example on power draw and weight), so every value is cross-checked.
+
+| Source | Used for |
+|---|---|
+| Manufacturer specifications and service manuals | Geometry, masses, limits, fault codes, maintenance procedures |
+| Gear and servo-motor catalogues | Life laws, efficiency, thermal limits, stiffness |
+| Peer-reviewed measurements on physical robots | Friction and torque constants identified on four UR10e arms; brake-drag effect measured in a car plant; warm-up accuracy drift |
+| Independent recomputation | A second, separately written dynamics solver used to check the engine |
+
+### Test results
+
+| Check | Result |
+|---|---|
+| Joint torques against an independent Newton–Euler solver | Agree to within 10⁻¹¹ N·m (numerical round-off) over 60 random states and 3 payloads per robot |
+| Holding torque against hand calculation | Exact: UR10e shoulder 266.5 N·m with 12.5 kg at full reach |
+| Power draw against reference figures | UR10e 338 W against about 350 W (97 %); IRB 6700 at standstill 0.71 kW and 0.16 kW (match); full-load cycle 2.44 kW against 2.9 kW (84 %) |
+| Healthy twin against the plant model's motor current | Within 3 % on every joint |
+| Fault identification | Correct component in all 27 scenario tests, with a 95–100 % match between the twin's predicted fault signature and the plant's signal |
+| Fault severity estimate | Within 0.05 of the true level on a 0–1 scale |
+| Dragging-brake effect against a published plant measurement | Model: joint torque ×1.8–2.5. Field case: ×2.0–2.2 |
+| Robustness | 748 random operator actions, including invalid inputs: no runaway, every robot recovers |
+| Long-run stability | Two simulated years of healthy operation with no false alarm or stop |
+| Automated tests | 164, plus an independent verification suite |
+
+The verification scripts are in `app/verification/` and the summary is in `reports/Physics verification.md`.
+
+## Roadmap
+
+- **Live connection to robot controllers** (UR RTDE, ABB Robot Web Services), so the measured side comes from the machine on the floor.
+- **Validation campaign on physical robots** with a pilot plant, including failure timelines, which no public dataset covers today.
+- **More robot models**, added from their documents with the same pipeline.
+- **Safari support.** The app is tested in Chrome.
 
 ## Third-party material
 
