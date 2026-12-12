@@ -1,19 +1,22 @@
 /**
- * Plant blocks for the Overview: the robot tiles, the data panel (status line or open findings, key
- * numbers, closest to a limit), the plant power chart and the room strip.
+ * Plant blocks for the Overview: the robot tiles, the Predict and Diagnose hero cards, the watch
+ * list (closest to a limit), the numbers strip and the room strip.
  */
+import type { ReactNode } from 'react';
 import { getOps } from '../../app/runtime';
 import { useUi } from '../../app/uiStore';
 import type { Finding, RobotSim } from '../../sim/contract';
 import { LAYOUT } from '../../sim/layout';
 import { RobotThumb } from '../../scene';
-import { TrendChart } from '../charts/TrendChart';
-import { NB, dev, devFrac, money, num, pct } from '../lib/format';
-import { goRobot, goToFinding } from '../lib/nav';
+import { Sparkline } from '../charts/Sparkline';
+import { NB, dev, devFrac, lcFirst, money, num, pct } from '../lib/format';
+import { goFleet, goMaintenance, goRobot, goToFinding } from '../lib/nav';
 import { plantSeries, type PlantSignal } from '../lib/plantHistory';
-import { cycleResidual, jointLabel, robotShort, robots, sortFindings, useRevision } from '../lib/sim';
+import { cycleResidual, jointLabel, robotShort, robots, safe, sortFindings, useRevision } from '../lib/sim';
 import { STAGE_ORDER, type Tone } from '../lib/words';
+import { IconChevron } from '../components/Icons';
 import { Card, Dot, Micro, cx } from '../components/Primitives';
+import { predictText } from './findings';
 import { statusText } from './robot';
 
 /* ── Counts ────────────────────────────────────────────────────────────────── */
@@ -110,114 +113,201 @@ export function MachineGrid() {
   );
 }
 
-/* ── Status panel ──────────────────────────────────────────────────────────── */
+/* ── Greeting ──────────────────────────────────────────────────────────────── */
 
-type StatusItem = { key: string; tone: 'stop' | 'warn'; robot: string; part: string; text: string; rank: number; open: () => void; robotId: string; joint: number | null };
-
-/** Everything that is wrong right now, most severe first: open findings, plus robots that stopped or slowed without one. */
-function statusItems(): StatusItem[] {
+/** Robots that need attention right now: stopped, flagged by a finding, or slowed down. */
+export function attentionCount(): number {
   const findings = getOps().findings;
-  const items: StatusItem[] = [];
-  for (const f of findings) {
-    const r = robots().find((x) => x.id === f.robotId);
-    const stopped = !!r && isStopped(r);
-    items.push({
-      key: f.id,
-      tone: stopped ? 'stop' : 'warn',
-      robot: robotShort(r),
-      part: f.title,
-      text: f.diagnosis,
-      rank: (stopped ? 100 : 0) + STAGE_ORDER[f.stage] * 10 + (f.rulHours ? 1 : 0),
-      open: () => goToFinding(f),
-      robotId: f.robotId,
-      joint: f.joint >= 0 ? f.joint : null,
-    });
-  }
-  for (const r of robots()) {
-    if (findings.some((f) => f.robotId === r.id)) continue;
-    const stopped = isStopped(r);
-    if (!stopped && r.state.mode !== 'reduced') continue;
-    const j = r.state.stopJoint;
-    items.push({
-      key: `mode:${r.id}`,
-      tone: stopped ? 'stop' : 'warn',
-      robot: robotShort(r),
-      part: j >= 0 ? jointLabel(r, j) : '',
-      text: statusText(r).text,
-      rank: stopped ? 90 : 5,
-      open: () => goRobot(r.id, 'summary'),
-      robotId: r.id,
-      joint: j >= 0 ? j : null,
-    });
-  }
-  return items.sort((a, b) => b.rank - a.rank);
+  return robots().filter((r) => tileState(r, worstFinding(r, findings)).flag !== null).length;
 }
 
-/** The message of the page: one calm line when all is well, otherwise what is wrong, most severe first. */
-function StatusBlock() {
-  const items = statusItems();
-  if (!items.length)
-    return (
-      <div className="dstatus dstatus--ok" aria-live="polite">
-        <span className="dstatus__mark" aria-hidden="true" />
-        <h2 className="dstatus__all">Every robot matches its twin.</h2>
-      </div>
-    );
+/* ── Hero cards: Predict, Diagnose ─────────────────────────────────────────── */
+
+function HeroCard({
+  label,
+  dark,
+  title,
+  lines,
+  action,
+  onAction,
+  mark,
+}: {
+  label: string;
+  dark?: boolean;
+  title: ReactNode;
+  lines: ReactNode[];
+  action: string;
+  onAction: () => void;
+  mark?: Tone;
+}) {
   return (
-    <ul className="dstatus status__list" aria-live="polite" aria-label="Open findings">
-      {items.map((it) => (
-        <li key={it.key}>
-          <button
-            type="button"
-            className={`status__row status__row--${it.tone}`}
-            onClick={it.open}
-            onMouseEnter={() => useUi.getState().setHover(it.robotId, it.joint)}
-            onMouseLeave={() => useUi.getState().setHover(null)}
-          >
-            <Dot tone={it.tone} />
-            <span className="status__main">
-              <span className="status__head">
-                <span className="status__robot">{it.robot}</span>
-                {it.part && <span className="status__part">{it.part}</span>}
-              </span>
-              <span className="status__text">{it.text}</span>
-            </span>
-          </button>
-        </li>
-      ))}
-    </ul>
+    <section className={cx('hero', dark && 'hero--dark on-dark')}>
+      <span className="hero__label">{label}</span>
+      <h2 className="hero__title">
+        {mark && <span className={`hero__mark hero__mark--${mark}`} aria-hidden="true" />}
+        {title}
+      </h2>
+      <div className="hero__lines">
+        {lines.filter(Boolean).map((l, i) => (
+          <p key={i} className="hero__line">
+            {l}
+          </p>
+        ))}
+      </div>
+      <button type="button" className="hero__action" onClick={onAction}>
+        {action}
+        <IconChevron size={12} />
+      </button>
+    </section>
   );
 }
 
-/* ── Data panel ────────────────────────────────────────────────────────────── */
+function mostUsedGearbox(): { robot: RobotSim; joint: number; used: number } | null {
+  let best: { robot: RobotSim; joint: number; used: number } | null = null;
+  for (const robot of robots())
+    robot.state.joints.forEach((j, joint) => {
+      if (Number.isFinite(j.gearLifeUsed) && (!best || j.gearLifeUsed > best.used)) best = { robot, joint, used: j.gearLifeUsed };
+    });
+  return best;
+}
 
-/** The key numbers in a tight grid: plant power against the twin, energy cost, availability, throughput per line. */
-function KeyNumbers() {
+function largestGap(): { robot: RobotSim; joint: number; gap: number } | null {
+  let best: { robot: RobotSim; joint: number; gap: number } | null = null;
+  for (const robot of robots())
+    robot.state.joints.forEach((_, joint) => {
+      const gap = cycleResidual(robot, joint);
+      if (Number.isFinite(gap) && (!best || gap > best.gap)) best = { robot, joint, gap };
+    });
+  return best;
+}
+
+/** PREDICT (before a failure): what will need attention next, how long it has, and what the planned repair costs. */
+export function PredictCard() {
+  useRevision();
+  const ops = getOps();
+  const cur = ops.kpis.currency;
+  // Still running and not yet failed: that is the part a repair can be planned for.
+  const f = sortFindings(ops.findings).find((x) => {
+    const r = robots().find((y) => y.id === x.robotId);
+    return x.stage !== 'failed' && !!r && !isStopped(r);
+  });
+  if (f) {
+    const r = robots().find((y) => y.id === f.robotId);
+    const proc = safe(() => ops.getProcedure(f.id), null);
+    const pred = predictText(f);
+    const life = f.joint >= 0 && f.component === 'gearbox' ? r?.state.joints[f.joint]?.gearLifeUsed : undefined;
+    return (
+      <HeroCard
+        label="Predict"
+        mark="warn"
+        title={`${robotShort(r)} · ${f.title}`}
+        lines={[
+          f.rulHours ? `Failure predicted ${pred.text}.` : `Time left: ${lcFirst(pred.text)}${pred.text.endsWith('…') ? '' : '.'}`,
+          [life !== undefined && Number.isFinite(life) ? `${pct(life)} of rated life used` : null, proc ? `planned repair ${money(proc.totalCost, cur, 0)}` : null].filter(Boolean).join(' · '),
+        ]}
+        action="See procedure"
+        onAction={() => goMaintenance(f.id)}
+      />
+    );
+  }
+  const g = mostUsedGearbox();
+  return (
+    <HeroCard
+      label="Predict"
+      title="No repair needed"
+      lines={[g ? `Most used gearbox: ${robotShort(g.robot)} ${jointLabel(g.robot, g.joint)}, ${g.used >= 1 ? 'rated life reached' : `${pct(g.used)} of rated life used`}.` : null]}
+      action="See procedure"
+      onAction={() => goMaintenance()}
+    />
+  );
+}
+
+/** DIAGNOSE (after a failure): what broke, how sure the diagnosis is, and planned repair against running to failure. */
+export function DiagnoseCard() {
+  useRevision();
+  const ops = getOps();
+  const cur = ops.kpis.currency;
+  const all = robots();
+  const stopped = all.find(isStopped);
+  // A stopped robot first; otherwise the worst open finding.
+  const f = stopped ? worstFinding(stopped, ops.findings) : sortFindings(ops.findings)[0];
+  const r = stopped ?? (f ? all.find((x) => x.id === f.robotId) : undefined);
+  if (!r) {
+    const gap = largestGap();
+    return (
+      <HeroCard
+        label="Diagnose"
+        dark
+        mark="ok"
+        title="Every robot matches its twin."
+        lines={[gap ? `Largest gap: ${robotShort(gap.robot)} ${jointLabel(gap.robot, gap.joint)}, current ${pct(Math.min(gap.gap, 1))} off its twin.` : null]}
+        action="Open diagnosis"
+        onAction={() => (gap ? goRobot(gap.robot.id, 'health') : goFleet())}
+      />
+    );
+  }
+  const codes = f?.codes.length ? f.codes : safe(() => ops.codesFor(r.id), [] as { code: string; text: string }[]);
+  const proc = f ? safe(() => ops.getProcedure(f.id), null) : null;
+  return (
+    <HeroCard
+      label="Diagnose"
+      dark
+      mark={stopped ? 'stop' : 'warn'}
+      title={`${robotShort(r)}${stopped ? ' stopped' : ''} · ${f ? f.title : statusText(r).text}`}
+      lines={[
+        f ? `${f.diagnosis}. ${pct(f.confidence)} match${codes[0] ? ` · code ${codes[0].code}` : ''}.` : codes[0] ? `Code ${codes[0].code}: ${codes[0].text}.` : null,
+        proc ? `Planned repair ${money(proc.totalCost, cur, 0)} · run to failure ${money(proc.runToFailureCost, cur, 0)}.` : null,
+      ]}
+      action="Open diagnosis"
+      onAction={() => (f ? goToFinding(f) : goRobot(r.id, 'health'))}
+    />
+  );
+}
+
+/* ── Watch list ────────────────────────────────────────────────────────────── */
+
+/** Closest to a limit, one item per kind. */
+export function WatchList() {
+  return (
+    <Card label="Watch list" className="watch" flush>
+      <ClosestToLimit />
+    </Card>
+  );
+}
+
+/* ── Numbers strip ─────────────────────────────────────────────────────────── */
+
+/** One thin strip of small stats: plant power against the twin, energy cost, availability, throughput per line, room temperature and humidity. */
+export function NumbersStrip() {
   const k = getOps().kpis;
   const powerDev = devFrac(k.powerKW, k.powerExpectedKW);
   const avTone: Tone = k.availability < 0.85 ? 'stop' : k.availability < 0.97 ? 'warn' : 'ok';
+  const room = envTiles().filter((t) => t.key === 'amb' || t.key === 'hum');
   return (
-    <div className="dnums">
-      <div className="dnum dnum--wide">
+    <section className="nstrip" aria-label="Plant figures">
+      <div className="nstat nstat--power">
         <Micro>Plant power</Micro>
-        <span className="dnum__v num">
+        <span className="nstat__v num">
           {num(k.powerKW, k.powerKW < 100 ? 1 : 0)}
-          <span className="dnum__u">kW</span>
-          <span className={cx('dnum__sub', Math.abs(powerDev) > 0.08 && 't-warn')}>
-            <span className="t-twin">twin {num(k.powerExpectedKW, 1)}</span> · {dev(k.powerKW, k.powerExpectedKW)}
-          </span>
+          <span className="nstat__u">kW</span>
+        </span>
+        <span className={cx('nstat__sub', Math.abs(powerDev) > 0.08 && 't-warn')}>
+          <span className="t-twin">twin {num(k.powerExpectedKW, 1)}</span> · {dev(k.powerKW, k.powerExpectedKW)}
+        </span>
+        <span className="nstat__spark">
+          <Sparkline get={() => plantSeries('powerKW')} height={22} minSpan={Math.max(1, k.powerExpectedKW * 0.5)} />
         </span>
       </div>
-      <div className="dnum">
+      <div className="nstat">
         <Micro>Energy cost</Micro>
-        <span className="dnum__v num">
+        <span className="nstat__v num">
           {money(k.energyCostHour, k.currency, 2)}
-          <span className="dnum__u">/h</span>
+          <span className="nstat__u">/h</span>
         </span>
       </div>
-      <div className="dnum">
+      <div className="nstat">
         <Micro>Availability</Micro>
-        <span className={cx('dnum__v num', avTone !== 'ok' && `t-${avTone}`)}>{pct(k.availability)}</span>
+        <span className={cx('nstat__v num', avTone !== 'ok' && `t-${avTone}`)}>{pct(k.availability)}</span>
       </div>
       {LAYOUT.lines.map((l) => {
         const t = k.throughput[l.id];
@@ -226,52 +316,28 @@ function KeyNumbers() {
         const ratio = planned > 0 ? actual / planned : NaN;
         const tone: Tone = !Number.isFinite(ratio) || ratio >= 0.97 ? 'ok' : ratio >= 0.85 ? 'warn' : 'stop';
         return (
-          <div key={l.id} className="dnum">
+          <div key={l.id} className="nstat">
             <Micro>Line {l.id} · per hour</Micro>
-            <span className={cx('dnum__v num', tone !== 'ok' && `t-${tone}`)}>
+            <span className={cx('nstat__v num', tone !== 'ok' && `t-${tone}`)}>
               {num(actual, 0)}
-              <span className="dnum__u">/ {num(planned, 0)}</span>
+              <span className="nstat__u">/ {num(planned, 0)}</span>
             </span>
           </div>
         );
       })}
-    </div>
-  );
-}
-
-/** The right-hand panel: the status line (or the findings), the key numbers, and what is closest to a limit. */
-export function DataPanel() {
-  useRevision();
-  return (
-    <section className="dpanel">
-      <StatusBlock />
-      <KeyNumbers />
-      <div className="dclosest">
-        <Micro>Closest to a limit</Micro>
-        <ClosestToLimit />
-      </div>
-    </section>
-  );
-}
-
-/* ── Room strip ────────────────────────────────────────────────────────────── */
-
-/** Room temperature and humidity in one line. */
-export function RoomStrip() {
-  const tiles = envTiles().filter((t) => t.key === 'amb' || t.key === 'hum');
-  return (
-    <section className="roomstrip" aria-label="Room">
-      {tiles.map((t) => (
-        <span key={t.key} className="roomstrip__item">
-          <Dot tone={t.tone === 'alert' ? 'stop' : t.tone} />
-          <span className="roomstrip__label">{t.label}</span>
-          <span className={cx('roomstrip__v num', t.tone !== 'ok' && `t-${t.tone === 'alert' ? 'stop' : t.tone}`)}>
-            {t.value}
-            {NB}
-            {t.unit}
+      {room.length > 0 && (
+        <div className="nstat">
+          <Micro>Room</Micro>
+          <span className="nstat__v num">
+            {room.map((t) => (
+              <span key={t.key} className={cx('nstat__room', t.tone !== 'ok' && `t-${t.tone === 'alert' ? 'stop' : t.tone}`)} title={t.label}>
+                {t.value}
+                <span className="nstat__u">{t.unit}</span>
+              </span>
+            ))}
           </span>
-        </span>
-      ))}
+        </div>
+      )}
     </section>
   );
 }
@@ -337,6 +403,7 @@ export function ClosestToLimit() {
           <li key={it.kind}>
             <button type="button" className="closest__row" onClick={() => goRobot(it.robot.id, 'signals')}>
               <span className="closest__kind">{it.kind}</span>
+              <span className={cx('closest__v num', tone !== 'ok' && `t-${tone}`)}>{it.value}</span>
               <span className="closest__where">
                 <span className="mono">{it.robot.id}</span> {it.robot.spec.joints[it.joint]?.label}
               </span>
@@ -344,38 +411,11 @@ export function ClosestToLimit() {
                 <span className={`closest__fill t-bg-${tone === 'ok' ? 'ink' : tone}`} style={{ transform: `scaleX(${Math.max(0.02, Math.min(1, it.frac / ((it.limit ?? 1) * BAR_SCALE)))})` }} />
                 <span className="closest__tick" />
               </span>
-              <span className={cx('closest__v num', tone !== 'ok' && `t-${tone}`)}>{it.value}</span>
             </button>
           </li>
         );
       })}
     </ul>
-  );
-}
-
-/* ── Plant power over time ─────────────────────────────────────────────────── */
-
-/**
- * Plant power over time, measured against the twin. The y-axis always spans at least half of the plant's power, so
- * ordinary noise stays small, and the gap between the two lines is shaded.
- */
-export function PlantPowerCard({ height = 170 }: { height?: number }) {
-  return (
-    <Card label="Plant power · kW" className="card--quiet">
-      <TrendChart
-        dp={1}
-        minSpan={1}
-        relSpan={0.5}
-        band
-        height={height}
-        fps={2}
-        emptyText="Collecting plant power"
-        lines={[
-          { get: () => plantSeries('powerKW'), tone: 'ink', label: '' },
-          { get: () => plantSeries('powerExpectedKW'), tone: 'twin', label: 'twin' },
-        ]}
-      />
-    </Card>
   );
 }
 
