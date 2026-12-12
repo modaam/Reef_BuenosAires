@@ -1,6 +1,6 @@
 /**
- * Plant blocks for the Overview: the robot tiles, the status panel (one calm sentence, or the open
- * findings), and the quiet secondary cards (plant power, closest to a limit, figures, room strip).
+ * Plant blocks for the Overview: the robot tiles, the data panel (status line or open findings, key
+ * numbers, closest to a limit), the plant power chart and the room strip.
  */
 import { getOps } from '../../app/runtime';
 import { useUi } from '../../app/uiStore';
@@ -8,7 +8,7 @@ import type { Finding, RobotSim } from '../../sim/contract';
 import { LAYOUT } from '../../sim/layout';
 import { RobotThumb } from '../../scene';
 import { TrendChart } from '../charts/TrendChart';
-import { NB, money, num, pct } from '../lib/format';
+import { NB, dev, devFrac, money, num, pct } from '../lib/format';
 import { goRobot, goToFinding } from '../lib/nav';
 import { plantSeries, type PlantSignal } from '../lib/plantHistory';
 import { cycleResidual, jointLabel, robotShort, robots, sortFindings, useRevision } from '../lib/sim';
@@ -153,63 +153,71 @@ function statusItems(): StatusItem[] {
   return items.sort((a, b) => b.rank - a.rank);
 }
 
-/** The message of the page: one calm sentence when all is well, otherwise what is wrong, most severe first. */
-export function StatusPanel() {
-  useRevision();
+/** The message of the page: one calm line when all is well, otherwise what is wrong, most severe first. */
+function StatusBlock() {
   const items = statusItems();
   if (!items.length)
     return (
-      <section className="status status--ok" aria-live="polite">
-        <span className="status__mark" aria-hidden="true" />
-        <p className="status__all">Every robot matches its twin.</p>
-      </section>
+      <div className="dstatus dstatus--ok" aria-live="polite">
+        <span className="dstatus__mark" aria-hidden="true" />
+        <h2 className="dstatus__all">Every robot matches its twin.</h2>
+      </div>
     );
   return (
-    <section className="status" aria-live="polite" aria-label="Open findings">
-      <ul className="status__list">
-        {items.map((it) => (
-          <li key={it.key}>
-            <button
-              type="button"
-              className={`status__row status__row--${it.tone}`}
-              onClick={it.open}
-              onMouseEnter={() => useUi.getState().setHover(it.robotId, it.joint)}
-              onMouseLeave={() => useUi.getState().setHover(null)}
-            >
-              <Dot tone={it.tone} />
-              <span className="status__main">
-                <span className="status__head">
-                  <span className="status__robot">{it.robot}</span>
-                  {it.part && <span className="status__part">{it.part}</span>}
-                </span>
-                <span className="status__text">{it.text}</span>
+    <ul className="dstatus status__list" aria-live="polite" aria-label="Open findings">
+      {items.map((it) => (
+        <li key={it.key}>
+          <button
+            type="button"
+            className={`status__row status__row--${it.tone}`}
+            onClick={it.open}
+            onMouseEnter={() => useUi.getState().setHover(it.robotId, it.joint)}
+            onMouseLeave={() => useUi.getState().setHover(null)}
+          >
+            <Dot tone={it.tone} />
+            <span className="status__main">
+              <span className="status__head">
+                <span className="status__robot">{it.robot}</span>
+                {it.part && <span className="status__part">{it.part}</span>}
               </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
+              <span className="status__text">{it.text}</span>
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }
 
-/* ── Secondary figures ─────────────────────────────────────────────────────── */
+/* ── Data panel ────────────────────────────────────────────────────────────── */
 
-/** Small quiet figures: energy cost, availability, throughput per line. */
-export function PlantFigures() {
+/** The key numbers in a tight grid: plant power against the twin, energy cost, availability, throughput per line. */
+function KeyNumbers() {
   const k = getOps().kpis;
+  const powerDev = devFrac(k.powerKW, k.powerExpectedKW);
   const avTone: Tone = k.availability < 0.85 ? 'stop' : k.availability < 0.97 ? 'warn' : 'ok';
   return (
-    <section className="card card--quiet pfigs">
-      <div className="pfig">
-        <Micro>Energy cost</Micro>
-        <span className="pfig__v num">
-          {money(k.energyCostHour, k.currency, 2)}
-          <span className="pfig__u">/h</span>
+    <div className="dnums">
+      <div className="dnum dnum--wide">
+        <Micro>Plant power</Micro>
+        <span className="dnum__v num">
+          {num(k.powerKW, k.powerKW < 100 ? 1 : 0)}
+          <span className="dnum__u">kW</span>
+          <span className={cx('dnum__sub', Math.abs(powerDev) > 0.08 && 't-warn')}>
+            <span className="t-twin">twin {num(k.powerExpectedKW, 1)}</span> · {dev(k.powerKW, k.powerExpectedKW)}
+          </span>
         </span>
       </div>
-      <div className="pfig">
+      <div className="dnum">
+        <Micro>Energy cost</Micro>
+        <span className="dnum__v num">
+          {money(k.energyCostHour, k.currency, 2)}
+          <span className="dnum__u">/h</span>
+        </span>
+      </div>
+      <div className="dnum">
         <Micro>Availability</Micro>
-        <span className={cx('pfig__v num', avTone !== 'ok' && `t-${avTone}`)}>{pct(k.availability)}</span>
+        <span className={cx('dnum__v num', avTone !== 'ok' && `t-${avTone}`)}>{pct(k.availability)}</span>
       </div>
       {LAYOUT.lines.map((l) => {
         const t = k.throughput[l.id];
@@ -218,27 +226,35 @@ export function PlantFigures() {
         const ratio = planned > 0 ? actual / planned : NaN;
         const tone: Tone = !Number.isFinite(ratio) || ratio >= 0.97 ? 'ok' : ratio >= 0.85 ? 'warn' : 'stop';
         return (
-          <div key={l.id} className="pfig">
+          <div key={l.id} className="dnum">
             <Micro>Line {l.id} · per hour</Micro>
-            <span className={cx('pfig__v num', tone !== 'ok' && `t-${tone}`)}>
+            <span className={cx('dnum__v num', tone !== 'ok' && `t-${tone}`)}>
               {num(actual, 0)}
-              <span className="pfig__u">/ {num(planned, 0)}</span>
+              <span className="dnum__u">/ {num(planned, 0)}</span>
             </span>
           </div>
         );
       })}
+    </div>
+  );
+}
+
+/** The right-hand panel: the status line (or the findings), the key numbers, and what is closest to a limit. */
+export function DataPanel() {
+  useRevision();
+  return (
+    <section className="dpanel">
+      <StatusBlock />
+      <KeyNumbers />
+      <div className="dclosest">
+        <Micro>Closest to a limit</Micro>
+        <ClosestToLimit />
+      </div>
     </section>
   );
 }
 
-/** Closest to a limit, as a quiet card. */
-export function ClosestCard() {
-  return (
-    <Card label="Closest to a limit" className="card--quiet closestcard" flush>
-      <ClosestToLimit />
-    </Card>
-  );
-}
+/* ── Room strip ────────────────────────────────────────────────────────────── */
 
 /** Room temperature and humidity in one line. */
 export function RoomStrip() {
@@ -264,9 +280,12 @@ export function RoomStrip() {
  * What is closest to a limit right now, one line per kind: highest load, hottest winding (against its
  * warning level), most used gearbox, largest deviation of the motor current from the twin.
  */
+/** A bar is full at 1.25 × the item's limit, so the limit tick always sits at 80 % of the bar. */
+const BAR_SCALE = 1.25;
+
 export function ClosestToLimit() {
   /** `frac` is the share of the item's own limit; `warnAt` / `alertAt` are real thresholds on that share (Infinity = never). */
-  type Item = { key: string; kind: string; robot: RobotSim; joint: number; value: string; frac: number; warnAt: number; alertAt: number };
+  type Item = { key: string; kind: string; robot: RobotSim; joint: number; value: string; frac: number; warnAt: number; alertAt: number; limit?: number };
   const best: Record<string, Item> = {};
   const offer = (it: Item) => {
     if (!Number.isFinite(it.frac)) return;
@@ -305,7 +324,7 @@ export function ClosestToLimit() {
       });
       // Motor current against the twin: amber from 10 %, orange from 20 % off.
       const res = cycleResidual(r, i);
-      offer({ key: `d:${r.id}:${i}`, kind: 'Furthest from its twin', robot: r, joint: i, value: `current ${capPct(res, 1)} off the twin`, frac: res / 0.2, warnAt: 0.5, alertAt: 1 });
+      offer({ key: `d:${r.id}:${i}`, kind: 'Furthest from its twin', robot: r, joint: i, value: `current ${capPct(res, 1)} off the twin`, frac: res / 0.2, warnAt: 0.5, alertAt: 1, limit: 0.5 });
     });
   }
   const order = ['Highest load', 'Hottest winding', 'Most used gearbox', 'Furthest from its twin'];
@@ -321,8 +340,9 @@ export function ClosestToLimit() {
               <span className="closest__where">
                 <span className="mono">{it.robot.id}</span> {it.robot.spec.joints[it.joint]?.label}
               </span>
-              <span className="closest__bar">
-                <span className={`t-bg-${tone === 'ok' ? 'ink' : tone}`} style={{ transform: `scaleX(${Math.max(0.02, Math.min(1, it.frac))})` }} />
+              <span className="closest__bar" title="The tick marks the limit">
+                <span className={`closest__fill t-bg-${tone === 'ok' ? 'ink' : tone}`} style={{ transform: `scaleX(${Math.max(0.02, Math.min(1, it.frac / ((it.limit ?? 1) * BAR_SCALE)))})` }} />
+                <span className="closest__tick" />
               </span>
               <span className={cx('closest__v num', tone !== 'ok' && `t-${tone}`)}>{it.value}</span>
             </button>
@@ -336,10 +356,10 @@ export function ClosestToLimit() {
 /* ── Plant power over time ─────────────────────────────────────────────────── */
 
 /**
- * Plant power, measured against the twin. The y-axis always spans at least half of the plant's power, so
+ * Plant power over time, measured against the twin. The y-axis always spans at least half of the plant's power, so
  * ordinary noise stays small, and the gap between the two lines is shaded.
  */
-export function PlantPowerCard({ height = 150 }: { height?: number }) {
+export function PlantPowerCard({ height = 170 }: { height?: number }) {
   return (
     <Card label="Plant power · kW" className="card--quiet">
       <TrendChart

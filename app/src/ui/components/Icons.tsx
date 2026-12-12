@@ -256,14 +256,12 @@ export function ReefMark({ size = 18 }: { size?: number }) {
   );
 }
 
-/** The lockup: mark, lowercase wordmark to its right, optional tagline underneath. */
+/** The lockup: mark, lowercase wordmark to its right, optional tagline left-aligned under the word. */
 export function Wordmark({ size = 20, tagline = false, className }: { size?: number; tagline?: boolean; className?: string }) {
   return (
     <span className={className ? `brand ${className}` : 'brand'} style={{ fontSize: size }}>
-      <span className="brand__lockup">
-        <ReefMark size={size} />
-        <span className="brand__word">ayna</span>
-      </span>
+      <ReefMark size={size} />
+      <span className="brand__word">ayna</span>
       {tagline && <span className="brand__tag">predictive maintenance</span>}
     </span>
   );

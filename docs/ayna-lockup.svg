@@ -12,5 +12,5 @@
     <polygon points="57,11 57,97 94,97" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/>
   </g>
   <text class="ink" x="72" y="53" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="800" font-size="60" letter-spacing="-1.8">ayna</text>
-  <text class="sub" x="5" y="88" font-family="'DM Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" letter-spacing="2.6">predictive maintenance</text>
+  <text class="sub" x="73" y="84" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="500" font-size="19">predictive maintenance</text>
 </svg>
