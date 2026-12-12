@@ -1,0 +1,34 @@
+IRB 6700-235/2.65 "Vertical Wrist" (±10o)
+200 mmZ - (m)
+L - (m)
+0,00
+0,10
+0,20
+0,30
+0,40
+0,50
+0,60
+0,70
+0,10 0,20 0,30 0,40 0,50 0,60 0,70
+Z
+L
+10
+o
+10
+o
+275 kg
+265 kg 250 kg
+235 kg 210 kg
+xx1300000246
+For wrist down (0o deviation from the vertical line).
+Description
+280 kgMax load
+0.327 mZmax
+0.100 mLmax
+Continues on next page
+50 Product specification - IRB 6700
+3HAC044265-001 Revision: Z
+© Copyright 2013 - 2026 ABB. All rights reserved.
+1 Description
+1.6.2 Diagrams
+Continued

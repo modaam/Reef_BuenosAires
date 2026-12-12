@@ -1,0 +1,25 @@
+7. First Boot
+Description Thefirstbootistheinitialsequenceofactionsyoucantaketoconfiguretherobotforthe
+firsttimeafterassembly.
+Thisinitialsequencerequiresyouto:
+• Powerontherobot
+• Inserttheserialnumber
+• Initializetherobotarm
+• UseFreedrive
+• Powerdowntherobot
+CAUTION
+Failuretoverifythepayloadandinstallationbeforestartinguptherobotarmcan
+leadtoinjurytopersonneland/orpropertydamage.
+• Alwaysverifytheactualpayloadandinstallationarecorrectbefore
+startinguptherobotarm.
+CAUTION
+IncorrectpayloadandinstallationsettingspreventtherobotarmandControlBox
+functioningcorrectly.
+• Alwaysverifythepayloadandinstallationsettingarecorrect.
+NOTICE
+Startinguptherobotinlowertemperaturescanresultinlowerperformance,or
+stops,duetotemperaturedependentoilandgreaseviscosity.
+• Startinguptherobotinlowtemperaturescanrequireawarmupphase.
+UR10e 57 UserManual
+7. FirstBoot
+Copyright©2009–2026byUniversal Robots A/S.Allrightsreserved.

@@ -1,0 +1,52 @@
+5.3 Updating revolution counters
+5.3.1 Updating revolution counters on IRC5 robots
+Introduction
+This section describes how to do a rough calibration of each manipulator axis by
+updating the revolution counter for each axis, using the FlexPendant.
+Step 1 - Manually running the manipulator to the synchronization position
+Use this procedure to manually run the manipulator to the synchronization position.
+NoteAction
+Select axis-by-axis motion mode.1
+See Synchronizationmarksandsynchron-
+izationpositionforaxesonpage822.
+Jog the manipulator to align the synchron-
+ization marks.
+2
+Step2-Updatingtherevolutioncounter
+withtheFlexPendantonpage826.
+When all axes are positioned, update the
+revolution counter.
+3
+Correct calibration position of axis 4 and 6
+When jogging the manipulator to synchronization position, it is extremely important
+to make sure that axes 4 and 6 of the following mentioned manipulators are
+positioned correctly. The axes can be calibrated at the wrong turn, resulting in an
+incorrect manipulator calibration.
+Make sure the axes are positioned according to the correct calibration values, not
+only according to the synchronization marks. The correct values are found on a
+label, located either on the lower arm, underneath the flange plate on the base or
+on the frame.
+At delivery the manipulator is in the correct position. Do NOT rotate axis 4 or 6 at
+power up before the revolution counters are updated.
+If one of the following mentioned axes are rotated one or more turns from its
+calibration position before updating the revolution counter, the correct calibration
+position will be lost due to non-integer gear ratio. This affects the following
+manipulators:
+Axis 6Axis 4Manipulator variant
+NoYesIRB 6700-235/2.65, -220/2.65
+LID, -205/2.80, -200/2.80 LID,
+-175/3.05, -155/3.05 LID, -
+150/3.20, -145/3.20 LID, -
+200/2.60, -175/2.60 LID, -
+155/2.85, -140/2.85 LID
+NoNoIRB 6700-300/2.70, -270/2.70
+LID, -245/3.00, -220/3.00 LID
+If the synchronization marks seem to be wrong (even if the motor calibration data
+is correct), try to rotate the axis one turn, update the revolution counter and check
+the synchronization marks again (try both directions, if needed).
+Continuesonnextpage
+Product manual - IRB 6700 825
+3HAC044266-001 Revision: AL
+© Copyright 2013 - 2026 ABB. All rights reserved.
+5 Calibration
+5.3.1 Updating revolution counters on IRC5 robots

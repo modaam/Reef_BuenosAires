@@ -1,0 +1,91 @@
+6 Trouble shooting by Event log
+1513HAC020738-001  Revision: K       
+© Copyright 2005-2010 ABB. All rights reserved.
+34203, Motor current too high
+Description
+      The motor current is too high for joint arg, connected to drive 
+module arg with the drive unit at unit position arg and node arg.     
+Consequences
+No operation will be possible until the fault is corrected. The system 
+goes to Motors Off state.
+Probable causes
+1) The motor configuration is incorrect.
+2) The axis load may be too high or the motor may have stalled (maybe 
+due to a collision).
+3) The motor is too small for the drive unit.
+4) Short circuit between motor phases or ground.
+Recommended actions
+1) Check that the motor configuration is correct.
+2) Check that the robot has not collided. 
+3) If possible, reduce the speed of the user program. 
+4) Check that the axis load is not too high for the motor.
+5) Verify that the maximum motor current is not too small compared to 
+the maximum current of the drive unit.
+6) Check the motor cable and motor by measuring their resistance 
+respectively. Disconnect before measuring.
+34251, Incoming mains phase missing
+Description
+      In drive module arg, the rectifier unit at drive unit position arg has 
+detected a power loss in one phase.     
+Consequences
+The system may stop with DC link too low voltage.
+Probable causes
+1) Incoming mains voltage loss of one phase. 
+2) Some malfunction in cabling or internal 3-phase components. 
+3) The rectifier unit is faulty.
+Recommended actions
+      1) Check all incoming mains phases to the cabinet. 
+2) Check all internal 3-phase components (main switch, mains filter, 
+fuse, contactors) and cabling in the drive module.     
+34252, Incoming mains missing
+Description
+      In drive module arg, the rectifier unit at drive unit position arg has 
+detected a mains voltage loss.     
+Consequences
+No operation will be possible until the fault is corrected. The system 
+goes to Motors Off state.
+Probable causes
+1) Incoming mains voltage loss. 
+2) Some malfunction in the cabling or in internal 3-phase components. 
+3) The rectifier unit is faulty.
+Recommended actions
+      1) Check the incoming mains voltage. 
+2) Check all the internal 3-phase components (main switch, mains 
+filter, fuse, contactors) and cabling in the drive module. 
+34255, Rectifier temperature error
+Description
+      In drive module arg, the rectifier unit at drive unit position arg has 
+reached a too high temperature level.     
+Consequences
+No operation will be possible until the rectifier has cooled down. The 
+system goes to Motors Off state.
+Probable causes
+1) The cooling fans may be faulty or the air flow may be obstructed. 
+2) The ambient temperature may be too high. 
+3) The system may be running with a too high torque for extended 
+periods of time.
+Recommended actions
+      1) Verify that the fans are running and that the air flow is not 
+obstructed. 
+2) Verify that the ambient temperature does not exceed the cabinet's 
+temperature rating. 
+3) If possible, rewrite the user program to reduce the amount of hard 
+acceleration and hard deceleration. 
+4) Reduce the static torque due to gravity or external forces.     
+34256, Rectifier temperature warning
+Description
+      In drive module arg, the rectifier unit at drive unit position arg is 
+approaching a too high temperature level.     
+Consequences
+It is possible to continue but the margin to maximum allowed 
+temperature is too low to sustain long term operation.
+Probable causes
+1) The cooling fans may be faulty or the air flow may be obstructed. 
+2) The ambient temperature may be too high. 
+3) The system may be running with a too high torque for extended 
+periods of time.
+Recommended actions
+      1) Verify that the fans are running and that the air flow is not 
+obstructed. 
+2) Verify that the ambient temperature does not exceed the cabinet's 
+temperature rating. 

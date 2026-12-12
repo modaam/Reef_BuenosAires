@@ -1,0 +1,161 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Reef asset check render</title>
+<link rel="icon" href="data:,">
+<style>html,body{margin:0;background:#dfe3e8;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": {
+  "three": "/__tools/node_modules/three/build/three.module.js",
+  "three/addons/": "/__tools/node_modules/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<script type="module">
+// Minimal standalone viewer: builds the robot ONLY from <model>.geometry.json (links pos/quat, joint axis,
+// aim rule, meshes, materials) exactly as the app contract describes, then renders one frame.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const P = new URLSearchParams(location.search);
+const W = +P.get('w') || 1400, H = +P.get('h') || 1000;
+const geomUrl = P.get('geom');
+const overlay = (P.get('overlay') || '').split(',');
+const az = (+P.get('az') || 35) * Math.PI / 180, el = (+P.get('el') || 18) * Math.PI / 180;
+const zoom = +P.get('zoom') || 1;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.85;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xdfe3e8);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.75;
+const sun = new THREE.DirectionalLight(0xffffff, 1.9);
+sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096);
+scene.add(sun, sun.target);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 0.5));
+
+const geom = await (await fetch(geomUrl)).json();
+let q = geom.home;
+if (P.get('pose') === 'service') q = geom.service;
+if (P.get('pose') === 'zero') q = [0, 0, 0, 0, 0, 0];
+if (P.get('q')) q = P.get('q').split(',').map(Number);
+
+// Z-up robot -> Y-up three.js world: rotate the whole robot once.
+const robot = new THREE.Group();
+robot.rotation.x = -Math.PI / 2;
+scene.add(robot);
+
+const loader = new GLTFLoader();
+loader.setMeshoptDecoder(MeshoptDecoder);
+const frames = {};          // link name -> Object3D carrying the link frame (after joint rotation)
+const mats = {};
+for (const [name, m] of Object.entries(geom.materials)) {
+  mats[name] = new THREE.MeshStandardMaterial({ name, color: new THREE.Color(m.color), metalness: m.metalness, roughness: m.roughness });
+}
+const loads = [];
+for (const L of geom.links) {
+  const fixed = new THREE.Group();
+  fixed.name = L.name + ':fixed';
+  fixed.position.fromArray(L.pos);
+  fixed.quaternion.set(L.quat[1], L.quat[2], L.quat[3], L.quat[0]);
+  const moving = new THREE.Group();
+  moving.name = L.name;
+  if (L.joint) moving.quaternion.setFromAxisAngle(new THREE.Vector3(...L.joint.axis).normalize(), q[L.joint.index]);
+  fixed.add(moving);
+  (L.parent ? frames[L.parent] : robot).add(fixed);
+  frames[L.name] = moving;
+  const only = P.get('only') ? P.get('only').split(',') : null;
+  for (const m of (only && !only.includes(L.name)) ? [] : L.meshes) {
+    loads.push(loader.loadAsync(m.url).then((g) => {
+      g.scene.traverse((o) => {
+        if (o.isMesh) {
+          o.castShadow = o.receiveShadow = true;
+          const mn = m.material || o.material.name;
+          if (mats[mn]) o.material = mats[mn];
+          else console.warn('material not in geometry json:', mn);
+        }
+      });
+      moving.add(g.scene);
+    }));
+  }
+  if (overlay.includes('frames')) moving.add(new THREE.AxesHelper(0.15));
+}
+await Promise.all(loads);
+robot.updateMatrixWorld(true);
+
+// passive links: rotate about own origin so localAxis points at atPoint (given in link `at`)
+for (const L of geom.links) {
+  if (!L.aim) continue;
+  const obj = frames[L.name];
+  const target = new THREE.Vector3(...L.aim.atPoint).applyMatrix4(frames[L.aim.at].matrixWorld);
+  const fixed = obj.parent;
+  const local = fixed.worldToLocal(target.clone()).normalize();
+  obj.quaternion.setFromUnitVectors(new THREE.Vector3(...L.aim.localAxis).normalize(), local);
+}
+robot.updateMatrixWorld(true);
+
+if (overlay.includes('housings')) {
+  for (const j of geom.joints) {
+    const g = new THREE.CylinderGeometry(j.housingRadius, j.housingRadius, j.housingLength, 48, 1, true);
+    const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xff2200, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthTest: false }));
+    mesh.renderOrder = 10;
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...j.axis).normalize());
+    mesh.position.fromArray(j.center);
+    const edges = new THREE.LineSegments(new THREE.EdgesGeometry(g), new THREE.LineBasicMaterial({ color: 0x990000, depthTest: false }));
+    edges.renderOrder = 11;
+    mesh.add(edges);
+    frames[j.link].add(mesh);
+  }
+  robot.updateMatrixWorld(true);
+}
+
+// ground + camera framing from the actual posed meshes
+const box = new THREE.Box3().setFromObject(robot);
+const size = box.getSize(new THREE.Vector3());
+const center = box.getCenter(new THREE.Vector3());
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: 0xb9bec4, roughness: 0.9 }));
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+const grid = new THREE.GridHelper(20, 40, 0x8a9096, 0xa3a9af);
+grid.position.y = 0.001;
+scene.add(grid);
+
+const R = Math.max(size.x, size.y, size.z);
+const sphere = size.length() / 2;
+const dist = sphere / Math.sin(THREE.MathUtils.degToRad(35 / 2)) * 1.02 / zoom;
+// az measured in the robot's XY plane from +X towards +Y (robot +Y = three -Z)
+const dir = new THREE.Vector3(Math.cos(el) * Math.cos(az), Math.sin(el), -Math.cos(el) * Math.sin(az));
+const cam = new THREE.PerspectiveCamera(35, W / H, 0.01, 100);
+const look = center.clone();
+if (P.get('target')) {
+  frames[P.get('target')].getWorldPosition(look);
+  if (P.get('offset')) look.add(new THREE.Vector3(...P.get('offset').split(',').map(Number)).applyQuaternion(robot.quaternion));
+}
+cam.position.copy(look).addScaledVector(dir, dist);
+cam.lookAt(look);
+sun.position.copy(center).add(new THREE.Vector3(R * 1.5, R * 3, R * 1.2));
+sun.target.position.copy(center);
+const sc = sun.shadow.camera;
+sc.left = sc.bottom = -R * 1.5; sc.right = sc.top = R * 1.5; sc.near = 0.1; sc.far = R * 10;
+renderer.render(scene, cam);
+window.__info = { box: [box.min.toArray(), box.max.toArray()], q };
+window.__ready = true;
+</script>
+</body>
+</html>

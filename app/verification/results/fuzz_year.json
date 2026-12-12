@@ -1,0 +1,236 @@
+{
+  "simDays": 364.9999999998506,
+  "problems": [],
+  "problemCounts": {},
+  "maxima": {
+    "tempWindingC": 77.69836731317564,
+    "tempOverAmbientK": 54.69836731317564,
+    "speedOverMax": 0.8742621901941503,
+    "torqueOverPeak": 0.9228484068884588,
+    "tcpErrorMm": 0.18562792498538,
+    "busV": 702.7765157833852,
+    "powerW": 4791.828140839135
+  },
+  "stops": [],
+  "warningsByReason": {},
+  "energyKWhPerDayFirstMonth": [
+    27.73,
+    25.93,
+    26.93,
+    27.44,
+    8.42,
+    7.8,
+    7.72,
+    8.39
+  ],
+  "energyKWhPerDayLastMonth": [
+    26.75,
+    28.99,
+    27.14,
+    27.49,
+    8.42,
+    7.83,
+    7.71,
+    8.55
+  ],
+  "end": [
+    {
+      "id": "A1",
+      "mode": "running",
+      "energyKWh": 10094.3,
+      "hours": 30160,
+      "maxWindingC": 76.6,
+      "maxDamage": 0.0384,
+      "gearLifeUsed": [
+        0.339,
+        0.695,
+        0.957,
+        0.346,
+        0.393,
+        0.313
+      ],
+      "gearLifeHours": [
+        74127,
+        34768,
+        21778,
+        73184,
+        63335,
+        81086
+      ]
+    },
+    {
+      "id": "A2",
+      "mode": "running",
+      "energyKWh": 10029.6,
+      "hours": 27710,
+      "maxWindingC": 77.4,
+      "maxDamage": 0.038,
+      "gearLifeUsed": [
+        0.314,
+        0.643,
+        0.887,
+        0.32,
+        0.364,
+        0.289
+      ],
+      "gearLifeHours": [
+        72678,
+        32539,
+        21351,
+        71312,
+        65185,
+        80103
+      ]
+    },
+    {
+      "id": "A3",
+      "mode": "running",
+      "energyKWh": 10040,
+      "hours": 18560,
+      "maxWindingC": 74.4,
+      "maxDamage": 0.0384,
+      "gearLifeUsed": [
+        0.219,
+        0.454,
+        0.641,
+        0.223,
+        0.252,
+        0.201
+      ],
+      "gearLifeHours": [
+        73139,
+        33671,
+        22812,
+        72034,
+        63570,
+        80283
+      ]
+    },
+    {
+      "id": "A4",
+      "mode": "running",
+      "energyKWh": 10098.7,
+      "hours": 34429,
+      "maxWindingC": 77.1,
+      "maxDamage": 0.0381,
+      "gearLifeUsed": [
+        0.384,
+        0.785,
+        1.07,
+        0.391,
+        0.445,
+        0.354
+      ],
+      "gearLifeHours": [
+        75032,
+        34789,
+        21592,
+        73947,
+        64807,
+        81108
+      ]
+    },
+    {
+      "id": "B1",
+      "mode": "running",
+      "energyKWh": 3095.9,
+      "hours": 16160,
+      "maxWindingC": 41.8,
+      "maxDamage": 0.0876,
+      "gearLifeUsed": [
+        0.573,
+        0.217,
+        1.501,
+        0.278,
+        0.015,
+        0.328
+      ],
+      "gearLifeHours": [
+        23003,
+        60247,
+        10456,
+        60127,
+        1000000,
+        40669
+      ]
+    },
+    {
+      "id": "B2",
+      "mode": "running",
+      "energyKWh": 2842.3,
+      "hours": 20860,
+      "maxWindingC": 35.1,
+      "maxDamage": 0.0251,
+      "gearLifeUsed": [
+        0.514,
+        0.046,
+        0.367,
+        0.099,
+        0.018,
+        0.34
+      ],
+      "gearLifeHours": [
+        39115,
+        387412,
+        47031,
+        177676,
+        1000000,
+        57354
+      ]
+    },
+    {
+      "id": "B3",
+      "mode": "running",
+      "energyKWh": 2839.5,
+      "hours": 12660,
+      "maxWindingC": 35.5,
+      "maxDamage": 0.024,
+      "gearLifeUsed": [
+        0.309,
+        0.03,
+        0.235,
+        0.064,
+        0.012,
+        0.207
+      ],
+      "gearLifeHours": [
+        38268,
+        388601,
+        47571,
+        178917,
+        1000000,
+        56923
+      ]
+    },
+    {
+      "id": "B4",
+      "mode": "running",
+      "energyKWh": 3095.8,
+      "hours": 19467,
+      "maxWindingC": 43.3,
+      "maxDamage": 0.0866,
+      "gearLifeUsed": [
+        0.753,
+        0.294,
+        1.552,
+        0.297,
+        0.017,
+        0.409
+      ],
+      "gearLifeHours": [
+        19934,
+        29003,
+        11458,
+        56460,
+        1000000,
+        39418
+      ]
+    }
+  ],
+  "frameCostMs8Robots": {
+    "mean": 0.6002569269406356,
+    "p50": 0.5888340000001335,
+    "p99": 0.8173750000005384,
+    "max": 1.3532910000012635
+  }
+}

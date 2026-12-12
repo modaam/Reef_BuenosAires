@@ -1,0 +1,24 @@
+NoteAction
+CAUTION
+The motor weighs 9 kg.
+All lifting accessories used must be sized
+accordingly.
+5
+xx1200001091
+Remove the motor by lifting it straight up
+from the gear while at the same time pick-
+ing out the motor cables from the motor.
+Make sure the motor pinion is not dam-
+aged!
+6
+xx1200001096
+Disconnect the 24 VDC power supply.7
+Refitting the axis-6 motor
+Use this procedure to refit the motor.
+Continuesonnextpage
+598 Product manual - IRB 6700
+3HAC044266-001 Revision: AL
+© Copyright 2013 - 2026 ABB. All rights reserved.
+4 Repair
+4.7.6 Replacing the axis-6 motor
+Continued

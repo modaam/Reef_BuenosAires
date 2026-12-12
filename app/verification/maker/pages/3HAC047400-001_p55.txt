@@ -1,0 +1,48 @@
+Recommended line
+fusing
+VoltageRobot
+1x16 A (IRC5 Compact)at 220/230 VIRB 1200, 260, 360, 1600
+3x16 Aat 400-660 VIRB 1200, 1600, 2400, 2600, 260, 360, 390, 4400
+3x16 Aat 200-220 VIRB 1200, 1600, 2400, 2600, 260, 360, 390, 4400
+3x25 Aat 400-600 VIRB 4600, 660, 460, 760, 6650S, 8700
+3x35 Aat 200-220 VIRB 660, 760, 6650S, 8700
+3x35 Aat 200-220 VIRB 4600, 660, 460, 760, 6650S, 8700
+Note
+The label on the robot controller shows the rated voltage, the full load current,
+and the rated short-circuit current, intended for the electrical installation of the
+product. The actual power consumption in an application might be lower as it
+depends on the actual application.
+Power consumption
+See product specification for respective IRB.
+When a connected manipulator is in MOTORS OFF mode or MOTORS ON with
+the brakes engaged (stand still), the typical IRC5 power consumption is 200/250W,
+customer I/O load excluded.
+UPS
+ValueComputer system backup
+capacity (UPS)
+20 sec (maintenance free energy bank)At power interrupt
+Configuration
+The controller is very flexible and can, by using RobotStudio or the FlexPendant,
+easily be configured to suit the needs of each user:
+DescriptionConfiguration
+Password protectionAuthorization
+IRC5 includes an advanced user authorization system, UAS.
+It includes administration of users and access rights connected
+to user names and passwords. The same user can have differ-
+ent access rights for different parts of the robot system.
+User-defined lists of I/O signals.Most common I/O
+User-defined set of instructions.Instruction pick list
+User-defined instructions.Instruction builder
+Customized operator dialogs.Operator dialogs
+All text on the FlexPendant can be displayed in several lan-
+guages.
+Language
+Calendar support.Date and time
+Action taken when the power is switched on.Power on sequence
+Continues on next page
+Product specification - Controller IRC5 55
+3HAC047400-001 Revision: AO
+© Copyright 2013-2026 ABB. All rights reserved.
+1 Description of the IRC5 controller
+1.3.1 Installation
+Continued

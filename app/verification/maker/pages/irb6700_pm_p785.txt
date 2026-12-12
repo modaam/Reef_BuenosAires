@@ -1,0 +1,50 @@
+NoteAction
+CAUTION
+The axis-3 gearbox weighs .
+• 56 kg (IRB6700-235/2.65,-220/2.65
+LID,-205/2.80,-200/2.80LID,-
+175/3.05,-155/3.05LID,-150/3.20,-
+145/3.20LID,IRB6700-200/2.60,-
+175/2.60LID,-155/2.85,-140/2.85
+LID)
+• 85 kg (IRB6700-300/2.70,-270/2.70
+LID,-245/3.00,-220/3.00LID)
+All lifting accessories used must be sized
+accordingly.
+6
+Lifting accessory, gearbox:Apply the lifting accessory to the gearbox.7
+3HAC046128-001 i
+3HACxx ii
+3HAC046112-001 iii
+Note
+There will be some oil spill when the gear-
+box is removed. Put some oil absorbent
+cloth or paper below the gearbox.
+8
+With the gearbox attached to the lifting ac-
+cessory, remove the gearbox by letting it
+slide out on the guide pins.
+9
+Remove the gearbox.10
+i IRB 6700-235/2.65, -220/2.65 LID, -205/2.80, -200/2.80 LID, -175/3.05, -155/3.05 LID, -150/3.20,
+-145/3.20 LID
+ii IRB 6700-200/2.60, -175/2.60 LID, -155/2.85, -140/2.85 LID
+iii IRB 6700-300/2.70, -270/2.70 LID, -245/3.00, -220/3.00 LID
+Refitting the axis-3 gearbox
+Use these procedures to refit the axis-3 gearbox.
+Follow the order of the separate procedures according to the order they are
+presented.
+Preparations before refitting the axis-3 gearbox
+NoteAction
+DANGER
+Make sure that all supplies for electrical
+power, hydraulic pressure, and air pressure
+are turned off.
+1
+Continuesonnextpage
+Product manual - IRB 6700 785
+3HAC044266-001 Revision: AL
+© Copyright 2013 - 2026 ABB. All rights reserved.
+4 Repair
+4.8.5 Replacing the axis-3 gearbox
+Continued

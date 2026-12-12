@@ -1,0 +1,496 @@
+{
+  "model": "irb6700",
+  "displayName": "ABB IRB 6700-235/2.65",
+  "frame": "z-up-meters",
+  "mjcf": "/mujoco/irb6700.xml",
+  "links": [
+    {
+      "name": "base",
+      "parent": null,
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "quat": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "joint": null,
+      "meshes": [
+        {
+          "url": "/models/irb6700/base.glb",
+          "material": "abb_graphite_white"
+        }
+      ],
+      "mass": 240.0
+    },
+    {
+      "name": "link_1",
+      "parent": "base",
+      "pos": [
+        0.0,
+        0.0,
+        0.78
+      ],
+      "quat": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "joint": {
+        "index": 0,
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "meshes": [
+        {
+          "url": "/models/irb6700/link_1.glb",
+          "material": "abb_graphite_white"
+        }
+      ],
+      "mass": 415.0
+    },
+    {
+      "name": "balancer_cylinder",
+      "parent": "link_1",
+      "pos": [
+        -0.349,
+        -0.194,
+        -0.142
+      ],
+      "quat": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "joint": null,
+      "meshes": [
+        {
+          "url": "/models/irb6700/balancer_cylinder.glb",
+          "material": "abb_graphite_white"
+        }
+      ],
+      "mass": 127.660015,
+      "aim": {
+        "at": "link_2",
+        "atPoint": [
+          -0.213178737,
+          -0.194,
+          -0.045335859
+        ],
+        "localAxis": [
+          0.97824511,
+          0.0,
+          0.207452418
+        ]
+      }
+    },
+    {
+      "name": "link_2",
+      "parent": "link_1",
+      "pos": [
+        0.32,
+        0.0,
+        0.0
+      ],
+      "quat": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "joint": {
+        "index": 1,
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      "meshes": [
+        {
+          "url": "/models/irb6700/link_2.glb",
+          "material": "abb_graphite_white"
+        }
+      ],
+      "mass": 145.0
+    },
+    {
+      "name": "balancer_piston",
+      "parent": "link_2",
+      "pos": [
+        -0.213178737,
+        -0.194,
+        -0.045335859
+      ],
+      "quat": [
+        0.70325050828,
+        0.07374769558,
+        -0.07374769558,
+        -0.70325050828
+      ],
+      "joint": null,
+      "meshes": [
+        {
+          "url": "/models/irb6700/balancer_piston.glb",
+          "material": "abb_balancer_rod"
+        }
+      ],
+      "mass": 12.339985,
+      "aim": {
+        "at": "link_1",
+        "atPoint": [
+          -0.349,
+          -0.194,
+          -0.142
+        ],
+        "localAxis": [
+          0.0,
+          -1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "link_3",
+      "parent": "link_2",
+      "pos": [
+        0.0,
+        0.0,
+        1.135
+      ],
+      "quat": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "joint": {
+        "index": 2,
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      "meshes": [
+        {
+          "url": "/models/irb6700/link_3.glb",
+          "material": "abb_graphite_white"
+        }
+      ],
+      "mass": 194.874827
+    },
+    {
+      "name": "link_4",
+      "parent": "link_3",
+      "pos": [
+        0.0,
+        0.0,
+        0.2
+      ],
+      "quat": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "joint": {
+        "index": 3,
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "meshes": [
+        {
+          "url": "/models/irb6700/link_4.glb",
+          "material": "abb_graphite_white"
+        }
+      ],
+      "mass": 139.210522
+    },
+    {
+      "name": "link_5",
+      "parent": "link_4",
+      "pos": [
+        1.1825,
+        0.0,
+        0.0
+      ],
+      "quat": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "joint": {
+        "index": 4,
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      "meshes": [
+        {
+          "url": "/models/irb6700/link_5.glb",
+          "material": "abb_graphite_white"
+        }
+      ],
+      "mass": 20.369014
+    },
+    {
+      "name": "link_6",
+      "parent": "link_5",
+      "pos": [
+        0.2,
+        0.0,
+        0.0
+      ],
+      "quat": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "joint": {
+        "index": 5,
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "meshes": [
+        {
+          "url": "/models/irb6700/link_6.glb",
+          "material": "abb_flange_steel"
+        }
+      ],
+      "mass": 5.545637
+    },
+    {
+      "name": "payload",
+      "parent": "link_6",
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "quat": [
+        0.707106781187,
+        0.0,
+        0.707106781187,
+        0.0
+      ],
+      "joint": null,
+      "meshes": [],
+      "mass": 0.001
+    }
+  ],
+  "joints": [
+    {
+      "index": 0,
+      "label": "Axis 1",
+      "link": "link_1",
+      "center": [
+        0.0,
+        0.0,
+        -0.3917
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "housingRadius": 0.225,
+      "housingLength": 0.3027
+    },
+    {
+      "index": 1,
+      "label": "Axis 2",
+      "link": "link_2",
+      "center": [
+        0.0,
+        -0.1168,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "housingRadius": 0.1846,
+      "housingLength": 0.4343
+    },
+    {
+      "index": 2,
+      "label": "Axis 3",
+      "link": "link_3",
+      "center": [
+        0.0,
+        -0.2129,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "housingRadius": 0.1626,
+      "housingLength": 0.2016
+    },
+    {
+      "index": 3,
+      "label": "Axis 4",
+      "link": "link_4",
+      "center": [
+        0.0519,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "housingRadius": 0.1269,
+      "housingLength": 0.3219
+    },
+    {
+      "index": 4,
+      "label": "Axis 5",
+      "link": "link_5",
+      "center": [
+        0.0,
+        -0.0196,
+        0.0
+      ],
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "housingRadius": 0.1406,
+      "housingLength": 0.2729
+    },
+    {
+      "index": 5,
+      "label": "Axis 6",
+      "link": "link_6",
+      "center": [
+        -0.1554,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "housingRadius": 0.0947,
+      "housingLength": 0.1715
+    }
+  ],
+  "materials": {
+    "abb_graphite_white": {
+      "color": "#c5c7c4",
+      "metalness": 0.05,
+      "roughness": 0.48
+    },
+    "abb_flange_steel": {
+      "color": "#8d9196",
+      "metalness": 1.0,
+      "roughness": 0.32
+    },
+    "abb_balancer_rod": {
+      "color": "#d9dcdf",
+      "metalness": 1.0,
+      "roughness": 0.12
+    }
+  },
+  "tcp": {
+    "link": "link_6",
+    "pos": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "quat": [
+      0.707106781,
+      0.0,
+      0.707106781,
+      0.0
+    ]
+  },
+  "home": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.570796327,
+    0.0
+  ],
+  "service": [
+    0.0,
+    -0.7,
+    1.15,
+    0.0,
+    0.6,
+    0.0
+  ],
+  "bounds": {
+    "min": [
+      -0.76,
+      -0.456,
+      0.0
+    ],
+    "max": [
+      1.6445,
+      0.36,
+      2.3
+    ]
+  },
+  "jointLimits": [
+    {
+      "lower": -2.967059728,
+      "upper": 2.967059728,
+      "maxSpeed": 1.745329252
+    },
+    {
+      "lower": -1.134464014,
+      "upper": 1.483529864,
+      "maxSpeed": 1.570796327
+    },
+    {
+      "lower": -3.141592654,
+      "upper": 1.221730476,
+      "maxSpeed": 1.570796327
+    },
+    {
+      "lower": -5.235987756,
+      "upper": 5.235987756,
+      "maxSpeed": 2.967059728
+    },
+    {
+      "lower": -2.268928028,
+      "upper": 2.268928028,
+      "maxSpeed": 2.094395102
+    },
+    {
+      "lower": -6.283185307,
+      "upper": 6.283185307,
+      "maxSpeed": 3.316125579
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+1.6.5 Maximum TCP acceleration
+General
+Higher values can be reached with lower loads than the nominal because of our
+dynamical motion control QuickMove2. For specific values in the unique customer
+cycle, or for robots not listed in the table below, we recommend to use RobotStudio.
+Maximum Cartesian design acceleration for nominal loads
+Controlled Motion
+Max acceleration at nominal load
+COG [m/s 2]
+E-stop
+Max acceleration at nominal
+load COG [m/s 2]
+Robot type
+2241IRB 6700 - 235/2.65
+2445IRB 6700 - 205/2.8
+2542IRB 6700 - 175/3.05
+2447IRB 6700 - 150/3.2
+2351IRB 6700 - 200/2.6
+2947IRB 6700 - 155/2.85
+2139IRB 6700 - 300/2.7
+2744IRB 6700 - 245/3.0
+Note
+Acceleration levels for emergency stop and controlled motion includes
+acceleration due to gravitational forces. Nominal load is defined with nominal
+mass and cog with max offset in Z and L (see the load diagram).
+Product specification - IRB 6700 79
+3HAC044265-001 Revision: Z
+© Copyright 2013 - 2026 ABB. All rights reserved.
+1 Description
+1.6.5 Maximum TCP acceleration

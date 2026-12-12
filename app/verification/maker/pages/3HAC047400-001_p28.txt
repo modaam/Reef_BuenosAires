@@ -1,0 +1,15 @@
+HeatRobot type
+500 WIRB 2600
+700WIRB 360
+700 WIRB 4400
+700 WIRB 460
+700 WIRB 4600
+1000 WIRB 660
+1000 WIRB 6640
+1000 WIRB 760
+28 Product specification - Controller IRC5
+3HAC047400-001 Revision: AO
+© Copyright 2013-2026 ABB. All rights reserved.
+1 Description of the IRC5 controller
+1.1.3 IRC5 Panel Mounted Controller
+Continued

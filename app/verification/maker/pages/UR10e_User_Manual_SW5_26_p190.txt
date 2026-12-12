@@ -1,0 +1,12 @@
+Joint2
+(ELBOW)
+Stopping
+distancein
+metersforall
+payloads
+Stoppingtime
+insecondsfor
+allpayloads
+UR10e 193 UserManual
+14. RiskAssessment
+Copyright©2009–2026byUniversal Robots A/S.Allrightsreserved.

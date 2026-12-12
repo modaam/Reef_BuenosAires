@@ -1,0 +1,23 @@
+Main voltage [769]
+The IRC5 controller can be connected to a rated voltage of between 200 V and 600
+V, 3-phase and protective earthing.
+The options below indicate the connection and labelling at delivery.
+Servo transformer includedVoltage
+labelling
+Option
+IRB 8700IRB 4600, 660, 66XXIRB 1200 - 4400
+Yes, Size 5Yes, Size 5, (13 kVA)Yes, Size 1, (4.2 kVA)200 V769-7
+Yes, Size 5Yes, Size 5, (13 kVA)Yes, Size 1, (4.2 kVA)220 V769-1
+Yes, Size 5-Yes, Size 2, (4.2 kVA)400 V769-2
+Yes, Size 5-Yes, Size 3, (4.2 kVA)440 V769-3
+--Yes, Size 3, (4.2 kVA)480 V769-4
+Yes, Size 5Yes, Size 5, (13 kVA)Yes, Size 3, (4.2 kVA)600 V769-6
+Multi voltage transformer [931-1]
+World transformer 6 kVA transformer for robots IRB 1200-4400.
+Voltage range 200-600 V
+Product specification - Controller IRC5 109
+3HAC047400-001 Revision: AO
+© Copyright 2013-2026 ABB. All rights reserved.
+2 Specification of variants and options
+2.2.1 Controller variants
+Continued

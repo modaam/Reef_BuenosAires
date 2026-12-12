@@ -1,0 +1,36 @@
+Loads on foundation, robot
+The illustration shows the directions of the robots stress forces.
+The directions are valid for all floor mounted, suspended and inverted robots.
+xy
+xy
+z
+z
+T
+F
+F
+T
+xx1100000521
+Force in any direction in the XY planeFxy
+Force in the Z planeFz
+Bending torque in any direction in the XY planeTxy
+Bending torque in the Z planeTz
+The table shows the various forces and torques working on the robot during different
+kinds of operation.
+Note
+These forces and torques are extreme values that are rarely encountered during
+operation. The values also never reach their maximum at the same time!
+WARNING
+The robot installation is restricted to the mounting options given in following load
+table(s).
+Floor mounted
+Max. load (emergency stop)Endurance load (in operation)Force
+±19.8 kN i / ±21.8 kN ii±7.4 kNi/ ±8.7 kNiiForce xy
+14.6 ±15.7 kN i / 18.0 ±17.4 kN ii14.6 ±4.5 kN i / 18.0 ±5.4 kN iiForce z
+±37.1 kNm i / ±45.3 kNm ii±21.0 kNm i / ±24.9 kNm iiTorque xy
+Continuesonnextpage
+46 Product manual - IRB 6700
+3HAC044266-001 Revision: AL
+© Copyright 2013 - 2026 ABB. All rights reserved.
+2 Installation and commissioning
+2.2.2 Technical data
+Continued

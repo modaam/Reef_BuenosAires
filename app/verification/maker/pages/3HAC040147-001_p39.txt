@@ -1,0 +1,50 @@
+2.1.3 Technical data
+Technical data
+MU 400MU 300MU 250MU 200MU 100MU 80Parameter
+280/453280/453280/453280/453280/453280Minimum suitable bus voltage in robot control-
+ler (V DC)i
+4,7005,0004,7505,0003,3006,000Nnom: nominal speed (rpm)
+1,8802,0001,8002,0001,6503,000Nrms: speed @ rms torque (rpm)
+26171371.50.96T0: Low speed torque 0 to 10 rpm (Nm)ii
+2012.5126.41.40.96Trms: torque @ rms speed (Nm) ii
+102.621.01.00.96Tnom: torque @nominal speed (Nm) ii
+50 vi35 v28 iv14 iii4.32.5Tacc: max dynamic torque (Nm)
+(Torque absolute max)
+1.170.9671.110.760.4530.39Kt: torque constant (Nm/A)vii
+68.45839.330.5118.7iMax (A)
+140140140140140140Temp max: max allowed average winding
+temperature (deg C)
+0 to +520 to +520 to +520 to +520 to +52-5 to 55Temp amb: allowed ambient temperature (deg
+C)
+49.3x10 -416.6x10 -410.74x10 -47.5x10 -40.8x10 -40.36x10 -4Jtot: total inertia motor unit (kgm 2)
+271513.210.34.41.37m: mass (kg)
+IP 67IP 67IP 67IP 67IP 67IP 40Sealing class: IP rating acc. to IEC529
+i The minimum suitable DC bus voltage affects the available torque at high speed.
+ii During normal conditions. If ambient temperature > 40 degrees C, or poor cooling conditions,
+reductions may apply.
+Conversion factor if the ambient temeperature is higher than 40 degrees C:
+• Ambient temperature = 45 degrees C => 0.97
+• Ambient temperature = 52 degrees C => 0.94
+iii The value in the template configuration file is 7.5. See Product manual - Motor Units and Gear
+Units.
+iv The value in the template configuration file is 14. See Product manual - Motor Units and Gear Units.
+v The value in the template configuration file is 17.5. See Product manual - Motor Units and Gear
+Units.
+vi The value in the template configuration file is 25. See Product manual - Motor Units and Gear Units.
+vii Nominal value. Variations (from +5% to -20%) due to tolerances, winding temperature, and other
+factors may apply.
+Brake data
+MU 400MU 300MU 250MU 200MU 100MU 80Brake data
+241511.87.30.70.8Tbrake min: minimum brake torque (Nm)
+603025171.42Tbrake max: maximum brake torque (Nm)
+24±10%24±10%24±10%24±10%24±10%24±10%Brake voltage: brake voltage requirement (V
+DC)
+<34<28<28<228<12Brake power consumption (W)
+0.0350.0360.0360.0360.00310.64Max inertia: max allowed load inertia at Nnom
+(kgm 2)i
+i Warning! This represents the maximum brake energy that the brake is tested for.
+Product specification - Motor Units and Gear Units 39
+3HAC040147-001 Revision: AA
+© Copyright 2011-2026 ABB. All rights reserved.
+2 Technical data
+2.1.3 Technical data

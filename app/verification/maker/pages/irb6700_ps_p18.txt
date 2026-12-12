@@ -1,0 +1,45 @@
+more rapidly by a higher duty cycle than by a lower one. See Extreme usage on
+page 20.
+Note
+The duty factor impact on lifetime can be analyzed in the add-in Mechanical
+Analysis in RobotStudio (see details below) and Service Information System
+(SIS) data in the controller. Contact ABB to analyze the SIS data.
+Environmental conditions
+Following factors within environmental conditions of the robot has an impact on
+the robot lifetime:
+• Temperature:
+The robot usage at high temperatures can lead to gearbox and motor cooling
+problems. Observe operating temperature limits stated in manipulator product
+manual.
+The option to add a cooling fan to axis 1, 2, and sometimes axis 3, will allow
+the robot to run even with an extreme usage. See the description of the
+available options in section Motor cooling on page 156.
+Note
+The add-in Mechanical Analysis in RobotStudio (see details below) or
+technical support from ABB can provide recommendation on using fans.
+• Exposure to chemicals might impact sealings, which can cause oil leakage.
+• Vibrations caused by not following the foundation requirements might cause
+reduction of lifetime, for example for bearings. See Requirements, foundation
+on page 26.
+• Cleaning. Wrong cleaning can cause particles entering the sealings which
+can cause oil leakage. Proper cleaning is described in Product manual - IRB
+6700.
+Application and usage
+Following factors within robot application and usage has an impact on the robot
+lifetime:
+• Payload definition and overload:
+It is important to define the payload within specification and correctly defined
+tool data. See section Diagrams on page 49, and Technical reference
+manual - RAPID Overview.
+The service routine for load identification, LoadIdentify, is available to support
+tool data definition. See Operating manual - IRC5 with FlexPendant.
+• Acceleration/deceleration:
+The gearbox lifetime is reduced more rapidly by high
+accelerations/decelerations than by lower ones.
+Continues on next page
+18 Product specification - IRB 6700
+3HAC044265-001 Revision: Z
+© Copyright 2013 - 2026 ABB. All rights reserved.
+1 Description
+1.3 Impacting robot lifetime
+Continued

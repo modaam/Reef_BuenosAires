@@ -1,0 +1,42 @@
+Control
+Box
+ControlBoxpowersource 100-240 VAC,47-440 Hz
+ControlBoxsize(W×H×D) 460 mm×449 mm×254 mm/18.2 in×17.6 in×10 in
+ControlBoxI/Oports 16digitalin,16digitalout,2analogin,2analogout
+ControlBoxI/Opowersupply 24 V2 AinControlBox
+Systemupdatefrequency 500 Hz
+Short-CircuitCurrentRating
+(SCCR) 200A
+Communication MODBUSTCP&Ethernet/IPadapter,PROFINET,USB 2.0,USB3.0
+ToolCommunication RS-485
+Robot
+Cable
+TPcable:TeachPendantto
+ControlBox 4.5 m/177 in
+RobotCable:RobotArmto
+ControlBox(options)
+Standard(PVC)1m/39inx12.1mm.
+Standard(PVC)2m/78.7inx12.1mm.
+Standard(PVC)3m/118inx12.1mm.
+Standard(PVC)6m/236inx12.1mm.
+Standard(PVC)12m/472.4inx12.1mm.
+Highflex(PUR)6m/236inx13.4mm.
+Highflex(PUR)12m/472.4inx13.4mm.
+Highflex(PUR)6m/236inx14.6mm.
+Highflex(PUR)12m/472.4inx14.6mm.
+3.2. What Is In The Box
+Intheboxes • Robotarm
+• ControlBox
+• TeachPendantora3PE TeachPendant
+• MountingbracketfortheControlBox
+• Mountingbracketforthe3PETeachPendant
+• KeyforopeningtheControlBox
+• CableforconnectingtherobotarmandtheControlBox(multipleoptionsavailable
+dependingonrobotsize)
+• Mainscableorpowercablecompatiblewithyourregion
+• Roundslingorliftingsling(dependingonrobotsize)
+• Toolcableadapter(dependingonrobotversion)
+• Thismanual
+UR10e 19 UserManual
+3. YourRobot
+Copyright©2009–2026byUniversal Robots A/S.Allrightsreserved.

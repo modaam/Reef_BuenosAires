@@ -1,0 +1,33 @@
+E1
+E4 E3
+E2
+A
+xx1000000101
+1,000 mmA
+Power factor (cos φ)
+The power factor is above 0.95 at a steady state power consumption higher than
+2.0 kW, when the IRB 6700 is connected to the OmniCore V line.
+Main dimensions of IRB 6700
+ 780  200 
+ 1009 
+ 377 
+J
+D
+H
+A
+E
+C
+G
+F
+ 745 
+ 1009 
+ 360 360
+B
+xx1300000241
+Continues on next page
+Product specification - IRB 6700 25
+3HAC080365-001 Revision: M
+© Copyright 2021 - 2026 ABB. All rights reserved.
+1 Description
+1.4.2 Technical data
+Continued

@@ -1,0 +1,83 @@
+/* Reef design tokens — paper, ink, hairlines, one blue for the twin, one orange for what is wrong. */
+:root {
+  /* Colour */
+  --paper: #f5f4ef;
+  --paper-2: #efede6;
+  --paper-3: #e8e6de;
+  --panel: #ffffff;
+  --ink: #14140f;
+  --ink-2: #6b6a63;
+  --ink-3: #a3a198;
+  --rule: #dedcd3;
+  --rule-soft: #ecebe4;
+  --grey: #b9b7ae;
+
+  --blue: #2f5bff;
+  --blue-ink: #2448d8;
+  --blue-pale: #eef2ff;
+  --blue-line: rgba(47, 91, 255, 0.32);
+
+  --orange: #e8590c;
+  --orange-ink: #c94a07;
+  --orange-pale: #fdf1ea;
+  --orange-line: rgba(232, 89, 12, 0.42);
+
+  --green: #2f9e44;
+  --amber: #d9a106;
+  --amber-ink: #8f6a00;
+  --amber-pale: #fbf6e3;
+  --amber-line: rgba(217, 161, 6, 0.5);
+
+  /* Type */
+  --font-sans: 'Instrument Sans Variable', system-ui, -apple-system, sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, Menlo, monospace;
+  --fs-micro: 10px;
+  --fs-xs: 11px;
+  --fs-s: 12px;
+  --fs-m: 13px;
+  --fs-l: 15px;
+  --fs-xl: 18px;
+  --fs-2xl: 22px;
+  --fs-3xl: 28px;
+  --fs-4xl: 36px;
+  --track-micro: 0.09em;
+
+  /* Space (4 px grid) */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s8: 32px;
+  --s10: 40px;
+
+  /* Shape */
+  --r1: 2px;
+  --r2: 3px;
+  --r3: 4px;
+  --hair: 1px solid var(--rule);
+  --hair-soft: 1px solid var(--rule-soft);
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --t1: 120ms;
+  --t2: 180ms;
+  --t3: 240ms;
+
+  /* Layout */
+  --topbar-h: 52px;
+  --sidebar-w: 212px;
+  --page-pad: 28px;
+  --gap: 16px;
+  --pad-x: 20px;
+  --focus-ring: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--blue);
+}
+
+@media (max-width: 1360px) {
+  :root {
+    --pad-x: 16px;
+    --page-pad: 22px;
+    --gap: 14px;
+  }
+}

@@ -1,0 +1,95 @@
+6 Trouble shooting by Event log
+154 3HAC020738-001  Revision: K
+© Copyright 2005-2010 ABB. All rights reserved.
+Recommended actions
+      1) Verify that the motor data in the configuration file is correct for 
+this joint. How to check the configuration file is detailed in the Trouble 
+Shooting Manual. 
+2) Verify that the motor cables are not damaged or badly connected. 
+3) Verify that the motor cables has no short circuits internally or to 
+ground. 
+4) Verify that no DC link errors are present in the event log. 
+5) Verify that the incoming mains voltage is within the specification.     
+34304, Motor current warning
+Description
+      For joint arg, the current controller detected a too large current 
+deviation for the motor. The joint is connected to drive module arg in 
+the drive unit at unit position arg and node arg.     
+Consequences
+Operation will be possible but system is close to a stopping error.
+Probable causes
+1) The motor data in the configuration files may be wrong.
+2) The motor cables are not correctly connected or damaged. 
+3) Short circuit in motor cable between phase to phase or phase to 
+ground.
+4) The DC link voltage may be too low.
+5) The incoming mains voltage is not within specification.
+Recommended actions
+      1) Verify that the motor data in the configuration file is correct for 
+this joint. How to check the configuration file is detailed in the Trouble 
+Shooting Manual. 
+2) Verify that the motor cables are not damaged or badly connected.
+3) Verify that the motor cables has no short circuits internally or to 
+ground. 
+4) Verify that no DC link errors are present in the event log. 
+5) Verify that the incoming mains voltage is within the specification.     
+34306, Drive unit temperature error
+Description
+      The drive unit for joint arg has reached a too high temperature level. 
+The joint is connected to drive module arg with the drive unit at unit 
+position arg and node arg.     
+Consequences
+No operation will be possible until the fault is corrected. The system 
+goes to Motors Off state.
+Probable causes
+      1) The cooling fans may be faulty or the air flow may be obstructed. 
+2) The cooling fins are covered by dust reducing the cooling effect.
+3) The ambient temperature may be too high. 
+4) The joint may be running with a too high torque for extended 
+periods of time.     
+Recommended actions
+      1) Verify that the fans are running and that the air flow is not 
+obstructed. 
+2) Clean the cooling fins.
+3) Verify that the ambient temperature does not exceed the cabinet's 
+temperature rating. 
+4) If possible, rewrite the user program to reduce the amount of hard 
+acceleration and hard deceleration. 
+5) Reduce the static torque due to gravity or external forces.      
+34307, Drive unit temperature warning
+Description
+      The drive unit for joint arg is approaching a too high temperature 
+level. The joint is connected to drive module arg with the drive unit at 
+unit position arg and node arg.     
+Consequences
+It is possible to continue but the margin to maximum allowed 
+temperature is too low to sustain long term operation.
+Probable causes
+      1) The cooling fans may be faulty or the air flow may be obstructed. 
+2) The cooling fins are covered by dust reducing the cooling effect.
+3) The ambient temperature may be too high. 
+4) The joint may be running with a too high torque for extended 
+periods of time.     
+Recommended actions
+      1) Verify that the fans are running and that the air flow is not 
+obstructed. 
+2) Clean the cooling fins.
+3) Verify that the ambient temperature does not exceed the cabinet's 
+temperature rating. 
+4) If possible, rewrite the user program to reduce the amount of hard 
+acceleration and hard deceleration. 
+5) Reduce the static torque due to gravity or external forces.      
+34308, Drive unit critical temperature error
+Description
+      The drive unit for joint arg has reached a critical high temperature 
+level. The joint is connected to drive module arg with the drive unit at 
+unit position arg and node arg.     
+Consequences
+No operation will be possible until the fault is corrected. The system 
+goes to Motors Off state with zero torque.
+Probable causes
+      1) The cooling fans may be faulty or the air flow may be obstructed. 
+2) The cooling fins are covered by dust reducing the cooling effect.
+3) The ambient temperature may be too high. 
+4) The joint may be running with a too high torque for extended 
+periods of time.     

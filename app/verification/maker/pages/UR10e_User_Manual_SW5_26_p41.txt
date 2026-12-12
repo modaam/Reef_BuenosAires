@@ -1,0 +1,14 @@
+6.2. Dimensioning the Stand
+Description Thestructure(stand)onwhichtherobotarmismountedisacrucialpartoftherobot
+installation.Thestandmustbesturdyandfreeofanyvibrationsfromexternalsources.
+Eachrobotjointproducesatorquethatmovesandstopstherobotarm.Duringnormal
+uninterruptedoperationandduringstoppingmotion,thejointtorquesaretransferredtothe
+robotstandas:
+• Mz: Torquearoundthebasezaxis.
+• Fz: Forcesalongbasezaxis.
+• Mxy: Tiltingtorqueinanydirectionofthebasexyplane.
+• Fxy: Forceinanydirectioninthebasexyplane.
+Forceandmomentatbaseflangedefinition.
+UserManual 44 UR10e
+6. AssemblyandMounting
+Copyright©2009–2026byUniversal Robots A/S.Allrightsreserved.

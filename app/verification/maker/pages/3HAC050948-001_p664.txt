@@ -1,0 +1,19 @@
+6.20.3 MainsToleranceMin
+Parent
+Mains Tolerance Min belongs to the type Mains, in the topic Motion.
+Description
+Mains Tolerance Min specifies the minimum value of the mains tolerance as a
+percentage. The value is set to -15% on delivery. If the minimum tolerance is less
+than 15%, the cycle time can be improved by changing the parameter.
+For more information, see How to optimize drive system parameters on page 489.
+Allowedvalues
+A value between -1 and +1 (equals -100% and 100%).
+The default value is -0.15 (equals -15%).
+For single phase 220V systems the default value is specified as 220V -15%. If 230V
+mains is used and the tolerance is 230V -15% then set the parameter manually to
+-0.11 (220V -11% is approximately 230V -15%).
+664 Technical reference manual - System parameters
+3HAC050948-001 Revision: AD
+© Copyright 2004-2026 ABB. All rights reserved.
+6 TopicMotion
+6.20.3 Mains Tolerance Min

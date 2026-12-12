@@ -1,0 +1,17 @@
+NoteAction
+Type of oil and total amount is detailed in
+Technicalreferencemanual-Lubrication
+ingearboxes.
+Refill the gearbox with oil with the oil dis-
+penser.
+Note
+The amount of oil to be filled depends on
+the amount previously being drained.
+5
+Continuesonnextpage
+172 Product manual - IRB 6700
+3HAC044266-001 Revision: AL
+© Copyright 2013 - 2026 ABB. All rights reserved.
+3 Maintenance
+3.4.2 Changing oil, axis-1 gearbox
+Continued

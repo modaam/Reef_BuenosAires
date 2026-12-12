@@ -1,0 +1,54 @@
+NoteAction
+xx1300000656
+Remove the cable gland cover by perform-
+ing the following steps:
+1 Open the inner screw a little (the one
+the arrow is pointing at). No need to
+remove this screw from the motor.
+2 Remove the outer screw.
+3 Slide the cable gland cover away
+from the inner screw. Make sure the
+gasket is not damaged.
+Tip
+Make a note in which direction the cable
+exit hole is facing, if the motor will be re-
+moved too. The motor shall be refitted in
+the same position.
+5
+Use caution and pull out the motor cables.6
+Attaching the lifting accessories to the wrist
+NoteAction
+CAUTION
+The weight of the complete wrist is
+125 kg (IRB6700-235/2.65,-220/2.65LID,
+-205/2.80,-200/2.80LID,-175/3.05,-
+155/3.05LID,-150/3.20,-145/3.20LID,IRB
+6700-200/2.60,-175/2.60LID,-155/2.85,-
+140/2.85LID)
+140 kg (IRB6700-300/2.70,-270/2.70LID,
+-245/3.00,-220/3.00LID)
+All lifting accessories used must be sized
+accordingly.
+1
+Roundsling, 1 m: Length: 1 m, lifting capa-
+city: 1,000 kg.
+Attach a roundsling to the wrist as shown
+in the figure.
+2
+xx1300000673
+CAUTION
+It is very important that the roundsling is
+placed as shown in the figure, to keep the
+wrist balanced when it is removed. Placed
+at a different position, there is a risk of
+sudden change in the balance, which can
+cause damage or injury.
+Do not attach the roundsling around the
+axis-5 gearbox!
+Continuesonnextpage
+Product manual - IRB 6700 367
+3HAC044266-001 Revision: AL
+© Copyright 2013 - 2026 ABB. All rights reserved.
+4 Repair
+4.5.2 Replacing the wrist
+Continued

@@ -1,0 +1,89 @@
+6 Trouble shooting by Event log
+3113HAC020738-001  Revision: K       
+© Copyright 2005-2010 ABB. All rights reserved.
+50415, Motor temperature error
+Description
+      Motor temperature for joint arg is too high.     
+Consequences
+It is not possible to continue until the motor has cooled down. The 
+system goes to Motors Off state.
+Probable causes
+The user program may contain too much hard acceleration and 
+deceleration of the joint. Gravity torque or external forces for the joint 
+can also be too high.
+Recommended actions
+Rewrite the user program to reduce the motor utilization.
+50416, Motor temperature warning
+Description
+      The motor temperature for joint arg is close to maximum value.     
+Consequences
+It is possible to continue but the margin to maximum allowed 
+temperature is too low to sustain long term operation.
+Probable causes
+The user program may contain too much hard acceleration and hard 
+deceleration of the joint. The gravity torque or external forces for the 
+joint can also be too high.
+Recommended actions
+Rewrite the user program to reduce the motor utilization.
+50417, Drive unit overload error
+Description
+      The drive unit for joint arg has reached a too high temperature level. 
+The joint is connected to drive module arg with the drive unit at unit 
+position arg and node arg.     
+Consequences
+No operation will be possible until the drive has cooled down. The 
+system goes to Motors Off state.
+Probable causes
+      1) The joint may be running with a too high torque for extended 
+periods of time. 
+2) Short circuit in the manipulator using long motor cables.     
+Recommended actions
+      1) If possible, rewrite the user program to reduce the amount of hard 
+acceleration and hard deceleration. 
+2) Reduce the static torque due to gravity or external forces.
+3) Check for short circuit in the motor cable or in the motor.
+4) Check for other hardware eventlogs.     
+50418, Drive unit overload warning
+Description
+      The drive unit for joint arg, connected to drive module arg with the 
+drive unit at unit position arg and node arg is approaching a too high 
+temperature level.     
+Consequences
+It is possible to continue but margin to max temperature is too low for 
+long term operation.
+Probable causes
+      1) The joint may be running with a too high torque for extended 
+periods of time. 
+2) Short circuit in the manipulator using long motor cables.     
+Recommended actions
+      1) If possible, rewrite the user program to reduce the amount of hard 
+acceleration and hard deceleration. 
+2) Reduce the static torque due to gravity or external forces.
+3) Check for short circuit in the motor cable or in the motor.
+4) Check for other hardware eventlogs.     
+50419, Common base_frame error
+Description
+Task: arg
+The base_frame is moved by another task than the robot and could not 
+be solved, reasonarg:
+1 SingArea\Wrist not supported with MoveC.
+2 The base_frame must be moved by first synchronized motion_group.
+3 Only one common base_frame can be handled.
+4 Absacc not supported with MoveC.
+5 The common base_frame can only be solved in synchronized move.
+Program Ref. arg
+Recommended actions
+1 Use SingArea\Off. The CirPathMode can also be used.
+2,3 Check SYS.cfg and MOC.cfg.
+4 Use MoveL or remove absacc.
+5 Use MoveAbsJ.
+50420, IndCnv Mechanical Unit Error
+Description
+The mechanical unit arg is not correctly configured for IndCnv 
+functionality. 
+Consequences
+Program execution is stopped.
+Probable causes
+The mechanical unit arg consists of more than one single.
+The single connected to arg is not of type FREE_ROT.
+The single connected to arg is not defined as an Indexing Move single. 

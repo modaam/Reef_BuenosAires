@@ -1,0 +1,22 @@
+Dimensionin
+gtheStand
+Themagnitudeoftheloadsdependsonrobotmodel,programandmultipleotherfactors.
+Dimensioningofthestandshallaccountfortheloadsthattherobotarmgeneratesduring
+normaluninterruptedoperationandduringcategory0,1and2stoppingmotion.
+Duringstoppingmotion,thejointsareallowedtoexceedthemaximumnominaloperating
+torque.Theloadduringstoppingmotionisindependentofthestopcategorytype.
+Thevaluesstatedinthefollowingtablesaremaximumnominalloadsinworst-case
+movementsmultipliedwithasafetyfactorof2.5.Theactualloadswillnotexceedthese
+values.
+RobotModel Mz[Nm] Fz[N] Mxy[Nm] Fxy[N]
+UR10e 990 1700 1460 1160
+Maximumjointtorquesduringcategory0,1and2stops.
+RobotModel Mz[Nm] Fz[N] Mxy[Nm] Fxy[N]
+UR10e 830 1450 860 860
+Maximumjointtorquesduringnormaloperation.
+Thenormaloperatingloadscangenerallybereducedbyloweringtheaccelerationlimitsof
+thejoints.Actualoperatingloadsaredependentontheapplicationandrobotprogram.You
+canuseURSimtoevaluatetheexpectedloadsinyourspecificapplication.
+UR10e 45 UserManual
+6. AssemblyandMounting
+Copyright©2009–2026byUniversal Robots A/S.Allrightsreserved.

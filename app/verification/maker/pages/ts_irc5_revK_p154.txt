@@ -1,0 +1,88 @@
+6 Trouble shooting by Event log
+152 3HAC020738-001  Revision: K
+© Copyright 2005-2010 ABB. All rights reserved.
+3) If possible, rewrite the user program to reduce the amount of hard 
+acceleration and hard deceleration. 
+4) Reduce the static torque due to gravity or external forces.     
+34257, Open circuit in bleeder resistor circuit
+Description
+      In drive module arg, the bleeder resistor connected to the rectifier 
+unit at drive unit position arg has too high resistance (open circuit).     
+Consequences
+No operation will be possible until the fault is corrected. The system 
+goes to Motors Off state. 
+WARNING HIGH VOLTAGE: THE DC LINK WILL NOT BE 
+DISCHARGED WHEN THE SYSTEM IS POWERED OFF.
+Probable causes
+This may be caused by a faulty bleeder resistor cable or a faulty bleeder 
+resistor.
+Recommended actions
+      WARNING HIGH VOLTAGE CAN BE PRESENT.
+1) Make sure the bleeder resistor cable is properly connected to the 
+rectifier unit. 
+2) Disconnect the bleeder and check the cable and measure the bleeder 
+resistance. The expected resistance should be approximately arg o h m s .      
+34258, Short circuit in bleeder resistor circuit
+Description
+      In drive module arg, the bleeder resistor connected to the rectifier 
+unit at drive unit position arg is indicating a short circuit.     
+Consequences
+No operation will be possible until the fault is corrected. The system 
+goes to Motors Off state.
+WARNING HIGH VOLTAGE: THE DC LINK WILL NOT BE 
+DISCHARGED WHEN THE SYSTEM IS POWERED OFF.
+Probable causes
+This may be caused by a faulty bleeder resistor cable or a faulty bleeder 
+resistor.
+Recommended actions
+      WARNING HIGH VOLTAGE CAN BE PRESENT.
+1) Make sure the bleeder resistor cable is correctly connected to the 
+rectifier unit. 
+2) Disconnect the bleeder and check the cable and measure the bleeder 
+resistance. The expected resistance should be approximately arg ohms. 
+3) Check for bleeder short circuit against ground.     
+34261, Rectifier startup error
+Description
+      In drive module arg, the inrush control relay in the rectifier unit at 
+drive unit positionarg indicates an error.     
+Consequences
+No operation will be possible until the fault is corrected. The system 
+goes to Motors Off state.
+Probable causes
+This may be caused by a faulty rectifier inrush control relay.
+Recommended actions
+Restart the system and try again. If the problem remains then replace 
+the unit.
+34262, Incoming mains frequency warning
+Description
+      In drive module arg, the incoming mains voltage has wrong 
+frequency. The rectifier unit at drive unit position arg has reported the 
+problem.     
+Consequences
+The system may stop with DC link voltage too low.
+Probable causes
+1) The incoming mains frequency is not within specification. 
+2) Short circuit between motor phases or ground.
+Recommended actions
+1) Check and adjust incoming mains frequency. 
+2) Check the motor cable and motor by measuring their resistance 
+respectively. Disconnect before measuring.
+34263, Rectifier startup error
+Description
+      In drive module arg, the inrush control resistor in the rectifier unit 
+at drive unit position arg has too high resistance (open circuit).     
+Consequences
+No operation will be possible until the fault is corrected. The system 
+goes to Motors Off state.
+Probable causes
+This may be caused by a faulty rectifier inrush control resistor.
+Recommended actions
+Restart the system and try again. If the problem remains then replace 
+the unit.
+34264, Rectifier inrush limitation active in 
+Motors On
+Description
+      In drive module arg, the inrush control resistor in the rectifier unit 
+at drive unit position arg is wrongly engaged.     
+Consequences
+The system goes to Motors Off state to protect the hardware.

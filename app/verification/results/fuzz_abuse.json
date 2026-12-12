@@ -1,0 +1,181 @@
+{
+  "frames": 20000,
+  "actions": 750,
+  "exceptions": [],
+  "problems": [
+    {
+      "frame": 6938,
+      "robot": "LAB:A1:test",
+      "what": "energy decreased 434.4737671116207 → 1.6163612167420387"
+    },
+    {
+      "frame": 6938,
+      "robot": "LAB:A1:base",
+      "what": "energy decreased 434.4737671116207 → 1.6163612167420387"
+    },
+    {
+      "frame": 11216,
+      "robot": "LAB:B3:test",
+      "what": "energy decreased 312.596074309024 → 0.00002507234430271448"
+    },
+    {
+      "frame": 11216,
+      "robot": "LAB:B3:test",
+      "what": "hour meter decreased"
+    },
+    {
+      "frame": 11216,
+      "robot": "LAB:B3:base",
+      "what": "energy decreased 312.596074309024 → 0.00002507234430271448"
+    },
+    {
+      "frame": 11216,
+      "robot": "LAB:B3:base",
+      "what": "hour meter decreased"
+    },
+    {
+      "frame": 13597,
+      "robot": "LAB:A3:test",
+      "what": "energy decreased 1402.232728739057 → 0.000049784206284143016"
+    },
+    {
+      "frame": 13597,
+      "robot": "LAB:A3:test",
+      "what": "hour meter decreased"
+    },
+    {
+      "frame": 13597,
+      "robot": "LAB:A3:base",
+      "what": "energy decreased 1402.232728739057 → 0.000049784206284143016"
+    },
+    {
+      "frame": 13597,
+      "robot": "LAB:A3:base",
+      "what": "hour meter decreased"
+    },
+    {
+      "frame": 14214,
+      "robot": "LAB:B3:test",
+      "what": "energy decreased 0.038702548948287056 → 0.0000250715057071462"
+    },
+    {
+      "frame": 14214,
+      "robot": "LAB:B3:base",
+      "what": "energy decreased 0.038702548948287056 → 0.0000250715057071462"
+    }
+  ],
+  "problemCounts": {
+    "LAB:A1:test: #n#rgy d#cr#as#d # → #": 1,
+    "LAB:A1:base: #n#rgy d#cr#as#d # → #": 1,
+    "LAB:B3:test: #n#rgy d#cr#as#d # → #": 2,
+    "LAB:B3:test: hour m#t#r d#cr#as#d": 1,
+    "LAB:B3:base: #n#rgy d#cr#as#d # → #": 2,
+    "LAB:B3:base: hour m#t#r d#cr#as#d": 1,
+    "LAB:A3:test: #n#rgy d#cr#as#d # → #": 1,
+    "LAB:A3:test: hour m#t#r d#cr#as#d": 1,
+    "LAB:A3:base: #n#rgy d#cr#as#d # → #": 1,
+    "LAB:A3:base: hour m#t#r d#cr#as#d": 1
+  },
+  "maxima": {
+    "tempWindingC": 90.0000320701556,
+    "tempOverAmbientK": 148.1878296615884,
+    "speedOverMax": 0.8742261821663524,
+    "torqueOverPeak": 1.00142848522411,
+    "tcpErrorMm": 1052.952470296576,
+    "busV": 900,
+    "powerW": 5107.575805825695
+  },
+  "events": 334,
+  "nonFiniteEventFields": 0,
+  "stopsByReason": {
+    "joint_seized": 2,
+    "following_error": 1,
+    "phase_loss": 4,
+    "overvoltage": 9,
+    "communication_loss": 2,
+    "collision": 1,
+    "manual": 1,
+    "undervoltage": 2,
+    "overload": 1,
+    "encoder_fault": 2,
+    "overcurrent": 2,
+    "power_loss": 1
+  },
+  "watchdogResets": {
+    "A1": 0,
+    "A2": 0,
+    "A3": 0,
+    "A4": 0,
+    "B1": 0,
+    "B2": 0,
+    "B3": 0,
+    "B4": 0
+  },
+  "modesAfterAbuse": {
+    "A1": "protective_stop/overvoltage",
+    "A2": "maintenance",
+    "A3": "maintenance",
+    "A4": "maintenance",
+    "B1": "fault/overcurrent",
+    "B2": "powered_off/power_loss",
+    "B3": "fault/undervoltage",
+    "B4": "protective_stop/ambient_out_of_range"
+  },
+  "recovery": {
+    "realSeconds": 1.9999999999999978,
+    "log": [],
+    "modesAfterRecovery": {
+      "A1": "running",
+      "A2": "running",
+      "A3": "running",
+      "A4": "running",
+      "B1": "running",
+      "B2": "running",
+      "B3": "running",
+      "B4": "running"
+    },
+    "notRecovered": []
+  },
+  "lastActions": [
+    "19180: B1 triggerCollision(31.32701002061367)",
+    "19197: B2 setCalibrationOffset(0, -0.08273770865052939)",
+    "19198: A4 replaceComponent(0, encoder)",
+    "19199: B2 seizeJoint(4)",
+    "19208: A4 replaceComponent(5, encoder)",
+    "19210: B3 triggerCollision(69.29460691288114)",
+    "19214: B4 setPayload(12.02752003222704, undefined)",
+    "19215: B2 setCooling(1, 0.901359120151028)",
+    "19264: B3 endMaintenance()",
+    "19266: B1 stop(following_error)",
+    "19273: A1 setSpeedOverride(1000000000000)",
+    "19307: B1 reset() → false",
+    "19321: A4 reset() → false",
+    "19381: B1 setDamage(3, cable, 0.426078783813864)",
+    "19418: B3 setCooling(0, 0.7650768257444724)",
+    "19480: A1 setBrakeFailureMode(1, slip)",
+    "19501: A3 triggerCollision(101.02568818256259)",
+    "19532: A1 endMaintenance()",
+    "19562: B4 endMaintenance()",
+    "19564: noop",
+    "19588: B3 env.phaseUnbalancePct = 3.7051933212205768",
+    "19608: noop",
+    "19612: noop",
+    "19624: A3 setCooling(2, 0.7425021682865918)",
+    "19659: noop",
+    "19751: A3 reset() → false",
+    "19755: A4 setCalibrationOffset(4, -0.0318142218515277)",
+    "19766: A4 env.supplyVoltagePu = 1.202928926795721",
+    "19767: B2 env.powerOn = false",
+    "19774: A2 setCalibrationOffset(0, -0.029416661662980917)",
+    "19791: A4 setLubrication(99, 0.45299207512289286)",
+    "19824: B1 reset() → false",
+    "19836: A3 env.powerOn = true",
+    "19862: A1 reset() → false",
+    "19917: engine.setPaused(false)",
+    "19920: A4 setBrakeFailureMode(5, slip)",
+    "19926: B4 setBrakeFailureMode(2, drag)",
+    "19929: B1 setPayload(-36.12366523428307, 24.6201172375741)",
+    "19932: B2 setCooling(5, 0.0180529800709337)",
+    "19951: B4 triggerCollision(47.45930993929505)"
+  ]
+}

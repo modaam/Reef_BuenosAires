@@ -1,0 +1,83 @@
+Universal Robots UR10e - visual meshes for Reef (public/models/ur10e/*.glb)
+==========================================================================
+
+Source of the geometry
+  Universal Robots A/S, Universal_Robots_ROS2_Description ("ur_description" 4.4.1)
+  https://github.com/UniversalRobots/Universal_Robots_ROS2_Description  (commit d2d53bb3dd80ff343852c01464474fd2aee18453)
+  files: meshes/ur10e/visual/{base,shoulder,upperarm,forearm,wrist1,wrist2,wrist3}.dae
+         placed with config/ur10e/visual_parameters.yaml
+  Licence: BSD-3-Clause (package.xml: <license file="LICENSE">BSD-3-Clause</license>; the README restricts only the
+  UR8 Long / UR15 / UR18 / UR20 / UR30 / g-Series / Smart Panel meshes to UR's "Graphical Documentation" terms -
+  the UR10e meshes are NOT among them).
+
+Cross-check reference (same triangles, used to verify placement; not redistributed)
+  google-deepmind/mujoco_menagerie, universal_robots_ur10e (commit 526cc497b73413ecd990200b926be9357c6e6b26),
+  BSD-3-Clause, "Copyright 2018 ROS Industrial Consortium" - derived from ros-industrial/universal_robot.
+
+Modifications made by Reef (tools/assets/scripts/build_ur10e.py + compress.mjs)
+  COLLADA -> glTF 2.0 binary; vertices transformed into each URDF link frame (metres, Z-up, no Y-up conversion);
+  per-material primitives renamed (LinkGrey -> ur_tube_aluminium, JointGrey -> ur_joint_housing,
+  URBlue -> ur_blue_cap, Black -> ur_black_plastic); vertices welded and normals recomputed (32 deg crease angle);
+  KHR_mesh_quantization + EXT_meshopt_compression.  "Universal Robots" and "UR10e" are trademarks of
+  Universal Robots A/S; their use here is descriptive only.
+
+The licence texts of both upstream works follow, unmodified.
+
+------------------------------------------------------------------------------
+Universal_Robots_ROS2_Description - LICENSE (BSD-3-Clause)
+------------------------------------------------------------------------------
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+   * Redistributions of source code must retain the above copyright
+     notice, this list of conditions and the following disclaimer.
+
+   * Redistributions in binary form must reproduce the above copyright
+     notice, this list of conditions and the following disclaimer in the
+     documentation and/or other materials provided with the distribution.
+
+   * Neither the name of the copyright holder nor the names of its
+     contributors may be used to endorse or promote products derived from
+     this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+
+------------------------------------------------------------------------------
+mujoco_menagerie/universal_robots_ur10e - LICENSE (BSD-3-Clause)
+------------------------------------------------------------------------------
+Copyright 2018 ROS Industrial Consortium
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+this list of conditions and the following disclaimer in the documentation and/or
+other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors
+may be used to endorse or promote products derived from this software without
+specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

@@ -1,0 +1,38 @@
+DescriptionRevision
+The data for new robots is included in their respective product
+specification.
+• Removed duplicated pages for IRB 1010.
+Release 23C.AA
+The following robots are added:
+• IRB 1510
+The data for the CRB 1100, CRB 1300, IRB 1010, IRB 1100, IRB 1300,
+IRB 910INV, and IRB 920 robots is moved to their respective product
+specification. All documents are available on www.abb.com/robotics.
+The data for new robots is included in their respective product specific-
+ation.
+Release 24A.AB
+• Corrected the stop category 0 data for IRB 1600.
+• IRB 120 is phased out from the product offer.
+Release 24B.AC
+• IRB 1410 is phased out from the product offer.
+• IRB 910SC is phased out from the product offer.
+• The stopping data for IRB 1200 OmniCore robots is moved to
+Product specification - IRB 1200, 3HAC081417-001.
+Published in release R25.3. The following updates are made in this revi-
+sion:
+AD
+• IRB 6700 is phased out from the product offer.
+• IRB 7600 is phased out from the product offer.
+• Company name updated to reflect current legal entities.
+Company name updated to reflect current legal entities.AE
+Published in release 26B. The following updates are made in this revision:AF
+• IRB 2400 is phased out from the product offer.
+• IRB 6650S is phased out from the product offer.
+Published in release 26D. The following updates are made in this revision:AG
+• Updated the warning of measuring the robot stopping performance.
+12 Product specification - Robot stopping distances according to ISO 10218-1
+3HAC048645-001 Revision: AG
+© Copyright 2013-2026 ABB Robotics. All rights reserved.
+ABB is a trademark under license from ABB Asea Brown Boveri Ltd.
+Overview of this specification
+Continued

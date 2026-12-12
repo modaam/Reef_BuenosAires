@@ -1,0 +1,34 @@
+1.6 Load diagrams
+1.6.1 Introduction
+WARNING
+It is very important to always define correct actual load data and correct payload
+of the robot. Incorrect definitions of load data can result in overloading of the
+robot.
+If incorrect load data is used, and/or if loads outside the load diagram are used,
+the following parts can be damaged due to overload:
+• motors
+• gearboxes
+• mechanical structure
+WARNING
+In RobotWare, the service routine LoadIdentify can be used to determine correct
+load parameters. The routine automatically defines the tool and the load.
+See Operating manual - IRC5 with FlexPendant, for detailed information.
+WARNING
+Robots running with incorrect load data and/or with loads outside the load
+diagram, will not be covered by robot warranty.
+General
+The load diagrams include a nominal payload inertia, J0 of 15 kgm2, and an extra
+load of 50 kg at the upper arm housing.
+At different moment of inertia the load diagram will be changed. For robots that
+are allowed tilted, wall or inverted mounted, the load diagrams as given are valid
+and thus it is also possible to use RobotLoad within those tilt and axis limits.
+Control of load case by "RobotLoad"
+To verify a specific load case, use the RobotStudio add-in RobotLoad.
+The result from RobotLoad is only valid within the maximum loads and tilt angles.
+There is no warning if the maximum permitted arm load is exceeded. For over-load
+cases and special applications, contact ABB for further analysis.
+48 Product specification - IRB 6700
+3HAC044265-001 Revision: Z
+© Copyright 2013 - 2026 ABB. All rights reserved.
+1 Description
+1.6.1 Introduction

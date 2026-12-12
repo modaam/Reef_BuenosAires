@@ -1,0 +1,33 @@
+3. Your Robot
+3.1. Technical Specifications UR10e
+General
+specification
+Maximumpayload 10 kg/22 lbor12.5 kg/27.5 lb
+Reach 1300 mm/51.2 in
+Degreesoffreedom 6rotatingjoints
+Programming PolyScope5GUIon12"touchscreen orPolyScopeXGUIon12"touchscreen
+Powerconsumption(average) 615 W Approx. 350 Wusingatypicalprogram
+Ambienttemperaturerange
+0-50°C.Atambienttemperaturesabove35°C,the
+robotmayoperateatreducedspeedand
+performance.
+Safetyfunctions 21configurablesafetyfunctions.PLdCategory3in accordancewith:ENISO13849-1.
+Performance ForceTorquesensoraccuracy 5.5 N
+Movement
+Speed
+BaseandShoulderjoints:Max120°/s.
+Allotherjoints:Max180°/s.
+MaximumTCPspeed:Approx.4m/s/Approx.157.5
+in/s.
+Poserepeatability ±0.05 mm/±0.0019 in(1.9 mils)perISO9283
+Jointranges ±360 °foralljointsexceptElbow±160 °
+Features IPclassification IP54
+Noise RobotArm:Lessthan60 dB(A) ControlBox:Lessthan50 dB(A)
+ToolI/Oports 2digitalin,2digitalout,2analogin
+ToolI/Opowersupply&voltage 2 A(Dualpin)1 A(Singlepin)&12 V/24 V
+Physical Footprint Ø190 mm/7.5 in
+Materials Aluminium,PC/ASAplastic
+Robot armweight 33.3 kg/73.5 lb
+UserManual 18 UR10e
+3. YourRobot
+Copyright©2009–2026byUniversal Robots A/S.Allrightsreserved.

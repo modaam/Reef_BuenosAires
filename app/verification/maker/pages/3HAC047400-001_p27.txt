@@ -1,0 +1,37 @@
+Dimensions for external operator's panel
+250
+128 200
+170
+288,4
+Weight
+• Control module 12 kg
+• Drive module Small 24 kg
+• Drive module Large 40 kg
+• Transformer 13-35 kg
+• Fan unit 0.5 kg
+• Inductor for Drive module large 5 kg
+• External Operator panel 3 kg
+Power and cooling
+For PMC Small, a 4 kVA transformer is included. For PMC Large with 400-480 V,
+a single phase transformer is included. The transformer comes with rotary mains
+switch and secondary fuses.
+Also the PMC drive module only, option 700-6 intended for MultiMove, includes a
+transformer.
+For PMC Large a fan unit for internal cooling is included in the controller delivery,
+the unit force cooling air through the drive module and bleeder resistor. For PMC
+Small the fan unit is optional.
+For calculation of the enclosure temperature rise, the dissipated heat has to be
+known. Since most of the heat depends on the robot motion, the robot program
+again is dimensioning, With the above 50 % duty cycle, the generated heat is
+approximately:
+HeatRobot type
+300 WIRB 1200
+300 WIRB 1600
+500 WIRB 2400
+Continues on next page
+Product specification - Controller IRC5 27
+3HAC047400-001 Revision: AO
+© Copyright 2013-2026 ABB. All rights reserved.
+1 Description of the IRC5 controller
+1.1.3 IRC5 Panel Mounted Controller
+Continued

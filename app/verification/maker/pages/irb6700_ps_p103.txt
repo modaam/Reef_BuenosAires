@@ -1,0 +1,16 @@
+1.10 Cooling fan for axis 1 motor
+Introduction
+To be used to avoid overheating of motors and gears in applications with intensive
+motion (high average speed and /or high average torque and/or short wait time)
+of axis 1.
+Valid protection for cooling fan is IP54. Fan failure stops the robot. The option is
+not allowed to select when the robot is placed on a track motion, IRBT.
+To determine the use of cooling fan for axis 1 motor use the function Gearbox
+Heat Prediction Tool in RobotStudio. Reliable facts for the decision of need for
+fan or not will be achieved by entering the ambient temperature for a specific cycle.
+Contact your local ABB organization.
+Product specification - IRB 6700 103
+3HAC044265-001 Revision: Z
+© Copyright 2013 - 2026 ABB. All rights reserved.
+1 Description
+1.10 Cooling fan for axis 1 motor

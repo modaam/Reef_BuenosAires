@@ -1,0 +1,33 @@
+2.1.4 Performance diagrams
+Introduction
+The following diagrams shows the torque curve for the motor units.
+Below is a list of required DC Link for each robot:
+RobotType of DC Link
+IRB460, IRB660, IRB4600, IRB66X0, IRB6700, IRB7600High voltage DC Link
+IRB120, IRB140, IRB360, IRB1200, IRB1400, IRB1520, IRB1600,
+IRB2400, IRB2600, IRB4400
+Low voltage DC Link
+MU 80
+0
+0.2
+0.4
+0.6
+0.8
+1
+1.2
+1.4
+1.6
+1.8
+0 1000 2000 3000 4000 5000 6000 7000
+xx1700001336
+DescriptionPos
+Motor torqueA
+Motor speedB
+Acceleration Torque LVC
+Constant TorqueD
+Continues on next page
+40 Product specification - Motor Units and Gear Units
+3HAC040147-001 Revision: AA
+© Copyright 2011-2026 ABB. All rights reserved.
+2 Technical data
+2.1.4 Performance diagrams

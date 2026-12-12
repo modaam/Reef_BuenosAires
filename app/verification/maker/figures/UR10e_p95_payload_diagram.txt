@@ -1,0 +1,4 @@
+Source: UR10e_User_Manual_SW5_26.pdf PDF page 95, embedded raster image img100 (1600x1053 px), 'relationship between the rated payload and the center of gravity offset'.
+Calibration (image px): x=32 -> 0 mm, x=1567 -> 800 mm (grid at 416/799/1183 = 200/400/600 mm); y=1001 -> 0 kg, y=119 -> 12 kg (grid every 147 px = 2 kg). Blue curve = 'UR10e', grey = 'UR10e 12.5kg'. Line segments fitted by least squares to per-column curve centres.
+blue flat kg 10.01; break at 149.9 mm; knee 350.0 mm 8.00 kg; at 800mm 5.00 kg
+grey flat kg 12.51; break at 100.0 mm; reaches 10kg at 150.0 mm

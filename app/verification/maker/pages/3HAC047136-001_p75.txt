@@ -1,0 +1,45 @@
+Note
+UL/CSA: The line fuse is considered to be part of the main feeder circuit according
+to UL508A SB4.3.3. The controller rating is limited to 10 kA with the fuse.
+Note
+The use of three-phase power with delta connection (as sometimes used in North
+Americas and some Asian countries) voids warranty. If the facility has a substation
+with any type of delta connection, a grounded Y-configured transformer must be
+installed before the robot controller.
+Line fusing
+Recommended fuse or breaker characteristics:
+• UL/CSA: J, T, RK1I slow blowing fuse with max 5 kA peak let-through current.
+• EU/IEC: Slow-blowing fuse or circuit breaker with trip characteristic K. Max
+cut-off current max 6.5 kA, max rated conditional short circuit current 50 kA.
+I RK1 should only be used with max 25A line fusing.
+Recommended line
+fusing
+VoltageRobot
+3x16 Aat 400-660 VIRB 120, 1200, 140, 1600, 2400, 2600, 260, 360,
+390, 4400
+3x16 Aat 200-220 VIRB 120, 1200, 140, 1600, 2400, 2600, 260, 360,
+390, 4400
+3x25 Aat 400-600 VIRB 4600, 660, 460, 760, 6650S, 6700, 7600,
+8700
+3x35 Aat 200-220 VIRB 660, 66XX, 6700, 760, 7600, 8700
+3x35 Aat 200-220 VIRB 4600, 660, 460, 760, 66XX, 6700, 7600, 8700
+Note
+The label on the robot controller shows the rated voltage, the full load current,
+and the rated short-circuit current, intended for the electrical installation of the
+product. The actual power consumption in an application might be lower as it
+depends on the actual application.
+Transformer
+For information about included servo transformer, see Product
+specification - Controller IRC5.
+Note that not all voltage levels are available for all transformers, but the voltage
+tolerance is -15%...+10%.
+Note
+If another voltage is used than the one specified on the controller name plate,
+this should be replaced so the name plate has the correct information.
+Continues on next page
+Product manual - IRC5 75
+3HAC047136-001 Revision: AI
+© Copyright 2004-2026 ABB. All rights reserved.
+2 Installation and commissioning
+2.5.4 Connecting power supply to the controller
+Continued

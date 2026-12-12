@@ -1,0 +1,52 @@
+3.2.2 Maintenance schedule
+Scheduled and non-predictable maintenance
+The robot must be maintained regularly to ensure proper function. The maintenance
+activities and intervals are specified in the table below.
+Non-predictable situations also give rise to inspections of the robot. Any damages
+must be attended to immediately!
+Life of each component
+The inspection intervals donot specify the life of each component. Values for these
+are specified in the section Expectedcomponentlifeonpage125
+Activities and intervals, standard equipment
+The table below specifies the required maintenance activities and intervals:
+Reference
+Every 40,000 hours i
+Every 20,000 hours i
+Every 12,000 hours i
+Every 36 months
+Every 24 months
+Every 18 months
+Every 12 months
+Every 6 months
+Regularly
+Maintenance activities
+Cleaning activities
+CleaningtheIRB6700on
+page204xCleaning the robot
+Inspection activities
+Inspectingthemotorseal
+onpage126xInspecting the motor seal ii
+Inspect the oil level in the
+actual gearbox if there is
+a suspected leakage, after
+an oil change or a
+maintenance or repair
+activity where draining
+and filling oil is required.
+Inspecting the oil level in gearboxes
+Inspectingthebalancing
+deviceonpage147xInspecting the balancing device
+Inspectingthecable
+harnessonpage151x iiiInspecting the robot harness
+Inspectingthecable
+harnessonpage151xInspecting the velcro straps
+Inspectingtheinformation
+labelsonpage153xInspecting the information labels
+Inspectingthedampers
+onpage162xInspecting the dampers
+Continuesonnextpage
+Product manual - IRB 6700 123
+3HAC044266-001 Revision: AL
+© Copyright 2013 - 2026 ABB. All rights reserved.
+3 Maintenance
+3.2.2 Maintenance schedule

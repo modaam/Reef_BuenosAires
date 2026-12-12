@@ -1,0 +1,47 @@
+1.6.4 Wrist torque
+Note
+The wrist torque values are for reference only, and should not be used for
+calculating permitted load offset (position of center of gravity) within the load
+diagram, since those also are limited by main axes torques as well as dynamic
+loads. Furthermore, arm loads will influence the permitted load diagram. To find
+the absolute limits of the load diagram, use the RobotStudio add-in RobotLoad.
+Torque
+The table below shows the maximum permissible torque due to payload.
+Max torque valid at
+load
+Max wrist torque
+axis 6
+Max wrist torque
+axis 4 and 5
+Robot type
+225 kg650 Nm1,324 NmIRB 6700 - 235/2.65
+192 kg625 Nm1,263 NmIRB 6700 - 205/2.80
+175 kg429 Nm981 NmIRB 6700 - 200/2.60
+154 kg589 Nm1,179 NmIRB 6700 - 175/3.05
+144 kg410 Nm927 NmIRB 6700 - 155/2.85
+137 kg570 Nm1,135 NmIRB 6700 - 150/3.20
+280 kg865 Nm1,825 NmIRB 6700 - 300/2.70
+214 kg815 Nm1,693 NmIRB 6700 - 245/3.00
+280 kg865 Nm1,825 Nm
+Torque for LeanID variants
+The table below shows the maximum permissible torque due to payload.
+Max torque valid at
+load
+Max wrist torque
+axis 6
+Max wrist torque
+axis 4 and 5
+Robot type
+280 kg865 Nm1,825 NmIRB 6700 - 270/2.70 LID
+214 kg815 Nm1,693 NmIRB 6700 - 220/3.00 LID
+225 kg650 Nm1,324 NmIRB 6700 - 220/2.65 LID
+192 kg625 Nm1,263 NmIRB 6700 - 200/2.80 LID
+175 kg429 Nm981 NmIRB 6700 - 175/2.60 LID
+154 kg589 Nm1,179 NmIRB 6700 - 155/3.05 LID
+144 kg410 Nm927 NmIRB 6700 - 140/2.85 LID
+137 kg570 Nm1,135 NmIRB 6700 - 145/3.20 LID
+Product specification - IRB 6700 75
+3HAC080365-001 Revision: M
+© Copyright 2021 - 2026 ABB. All rights reserved.
+1 Description
+1.6.4 Wrist torque

@@ -1,0 +1,8 @@
+5.2.RobotArm
+Jointnames
+Figure4.1Robotarmjointnames
+Jointsizes
+Figure4.2URrobotarmjointsizes
+ServiceHandbook 21 e-Series
+5. ServiceandReplacementofParts
+Copyright©2009–2026byUniversal Robots A/S.Allrightsreserved.

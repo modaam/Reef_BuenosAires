@@ -1,0 +1,14 @@
+# Python side of the Reef asset pipeline (Python 3.13, installed into tools/assets/.venv by build_all.sh)
+mujoco==4.1.0
+trimesh==5.2.4
+numpy==2.5.5
+scipy==1.18.1
+pyyaml==6.0.4
+pycollada==0.9.3
+lxml==6.2.1
+networkx==3.7
+rtree==1.4.1
+shapely==2.2.0
+mapbox-earcut==2.1.0
+manifold3d==4.0.0
+pillow==13.0.0

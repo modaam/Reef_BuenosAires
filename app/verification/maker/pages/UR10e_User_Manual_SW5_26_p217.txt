@@ -1,0 +1,20 @@
+Description TheLogtabdisplaysinformationabouttherobotarmandControlBox.
+Readings
+andJoint
+Load
+TheReadingspanedisplaysControlBoxinformation.TheJointLoadpanedisplays
+informationforeachrobotarmjoint.
+Eachjointdisplays:
+• Temperature
+• Load
+• Status
+• Voltage
+DateLog Thefirstcolumndisplayslogentries,categorizedbytheseverity.Thesecondcolumnshowsa
+paperclipifthereisanErrorReportassociatedwiththelogentry.Thenexttwocolumns
+displaythemessages’timeofarrivalandthesourceofthemessage.Thelastcolumnshowsa
+shortdescriptionofthemessageitself.
+Somelogmessagesaredesignedtoprovidemoreinformationthatisdisplayedontheright
+side,afterselectingthelogentry.
+UserManual 220 UR10e
+18. MaintenanceandRepair
+Copyright©2009–2026byUniversal Robots A/S.Allrightsreserved.

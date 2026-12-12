@@ -1,0 +1,52 @@
+Slings attached directly onto robot
+This section details how to lift and move the robot using lifting slings when these
+are attached directly onto the robot.
+Note
+Please refer to the enclosed user instruction for instruction how to place the
+manipulator in a correct position. Attempting to lift a manipulator in any other
+position may result in the robot tipping over, causing severe damage or injury!
+NoteAction
+Run the overhead crane to a position above
+the robot.
+1
+Article number is specified in Required
+equipmentonpage76.
+Position the robot as detailed in enclosed in-
+struction!
+2
+Release the brakes, if required, as de-
+tailed in section Manuallyreleasingthe
+brakesonpage87.
+Article number is specified in Required
+equipmentonpage76.
+Fit the liftingaccessory to the robot as de-
+scribed in the enclosed instruction!
+Go to the user instructions enclosed with the
+lifting accessory.
+3
+DANGER
+Handling the tool incorrectly will cause serious
+injury.
+Read and follow enclosed user instructions
+for the tool.
+CAUTION
+The IRB 6700 robot weighs 1300 kg.
+All lifting accessories used must be sized ac-
+cordingly!
+4
+WARNING
+Personnel must not, under any circumstances,
+be present under the suspended load!
+5
+Make sure all hooks and attachments
+maintain their correct positions while
+lifting the robot!
+Raise overhead crane to lift the robot.6
+Always move the robot at very low
+speeds, making sure it does not tip.
+Product manual - IRB 6700 77
+3HAC044266-001 Revision: AL
+© Copyright 2013 - 2026 ABB. All rights reserved.
+2 Installation and commissioning
+2.4.4.2 Lifting robot with lifting accessory (recommended lifting method)
+Continued

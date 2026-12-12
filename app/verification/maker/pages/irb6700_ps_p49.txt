@@ -1,0 +1,31 @@
+1.6.2 Diagrams
+IRB 6700-235/2.65
+0,00
+0,10
+0,20
+0,30
+0,40
+0,50
+0,60
+0,70
+0,80
+0,10 0,20 0,30 0,40 0,50
+200 mm
+Z - (m)
+L - (m)
+120 kg
+225 kg
+190 kg
+140 kg
+165 kg
+230 kg
+235 kg
+240 kg
+245 kg
+xx1300000245
+Continues on next page
+Product specification - IRB 6700 49
+3HAC044265-001 Revision: Z
+© Copyright 2013 - 2026 ABB. All rights reserved.
+1 Description
+1.6.2 Diagrams

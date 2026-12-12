@@ -1,0 +1,40 @@
+1.9 Robot motion
+1.9.1 Robot motion
+Type of motion
+NoteRange of movement
+- IRB 6700
+Type of motionAxis
+±170° or ±220° (op-
+tion)
+Rotation motionAxis 1
+-65°/+85° iArm motionAxis 2
+-180°/+70°Arm motionAxis 3
+±300°Wrist motionAxis 4
+±130° iiBend motionAxis 5
+±360° iiiTurn motionAxis 6
+Maximum value.±93.7 revolutions
+The default working
+range for axis 6 can
+be extended by chan-
+ging parameter values
+in the software.
+Option 3111-1 Inde-
+pendent axis can be
+used for resetting the
+revolution counter
+after the axis has
+been rotated (no need
+for "rewinding" the
+axis).
+i Working range for variants IRB 6700-300/2.70, IRB 6700-270/2.70 LID, IRB 6700-245/3.00, IRB
+6700-220/3.00 LID:
++85° to -65° when axis 3 is within +70° to -45°
++85° to -58° when axis 3 is within +70° to -180°
+ii Working range +120° to -120° for robots with LID variants.
+iii Working range +220° to -220° for robots with LID variants.
+Continues on next page
+Product specification - IRB 6700 87
+3HAC080365-001 Revision: M
+© Copyright 2021 - 2026 ABB. All rights reserved.
+1 Description
+1.9.1 Robot motion

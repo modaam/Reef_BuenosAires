@@ -1,0 +1,88 @@
+6 Trouble shooting by Event log
+158 3HAC020738-001  Revision: K
+© Copyright 2005-2010 ABB. All rights reserved.
+WARNING HIGH VOLTAGE: THE DC LINK MAY BE 
+DISCHARGED VERY SLOWLY (APPROXIMATELY 1 HOUR) 
+WHEN THE SYSTEM IS POWERED OFF.
+Probable causes
+1) The bleeder resistor is not connected or faulty.
+2) The user program may contain too much deceleration of the 
+manipulator's axes. This fault is more likely if the system contains 
+additional axes.
+Recommended actions
+      WARNING HIGH VOLTAGE CAN BE PRESENT.
+1) Make sure the bleeder resistor cable is properly connected to the 
+rectifier unit. 
+2) Disconnect the bleeder and check the cable and measure the bleeder 
+resistance. The expected resistance should be approximately arg ohms. 
+3) Rewrite the user program to reduce the amount of hard 
+decelerations.     
+34405, DC link voltage too high warning
+Description
+      In drive module arg, the drive unit at unit position arg has a DC 
+link voltage that is close to maximum limit.     
+Consequences
+Operation will be possible but the system is close to a stopping error.
+WARNING HIGH VOLTAGE: THE DC LINK MAY BE 
+DISCHARGED VERY SLOWLY (APPROXIMATELY 1 HOUR) 
+WHEN THE SYSTEM IS POWERED OFF.
+Probable causes
+1) The bleeder resistor is not connected or faulty.
+2) The user program may contain too much deceleration of the 
+manipulator's axes. This fault is more likely if the system contains 
+additional axes.
+Recommended actions
+      WARNING HIGH VOLTAGE CAN BE PRESENT.
+1) Make sure the bleeder resistor cable is properly connected to the 
+rectifier unit. 
+2) Disconnect the bleeder and check the cable and measure the bleeder 
+resistance. The expected resistance should be approximately arg ohms. 
+3) Rewrite the user program to reduce the amount of hard 
+decelerations.     
+34406, Drive unit power supply error
+Description
+      In drive module arg, the drive unit with unit position arg has 
+detected problem with the logic power.     
+Consequences
+No operation will be possible until the fault is corrected. The system 
+goes to Motors Off state with zero torque.
+Probable causes
+      The 24V logic supply to the drive is temporary or constantly lost.
+Recommended actions
+      1) Check the event log for power supply unit error messages. 
+2) Check the cabling between the power supply unit and the drive unit.
+3) Check the 24V output from the power supply unit.     
+34407, Drive unit internal error
+Description
+In drive module arg, the drive unit at unit position arg has indicated an 
+internal error.
+Consequences
+The system goes to System Failure state with zero torque. 
+Probable causes
+An internal error has occurred in the drive unit firmware.
+Recommended actions
+Restart the system by using the main power switch.
+34408, Drive unit hardware data error
+Description
+In drive module arg, the drive unit at unit position arg has corrupt 
+information stored on the unit.
+Consequences
+The system goes to System Failure state. 
+Probable causes
+The integrity check of the drive unit information stored on the drive 
+unit has failed.
+Recommended actions
+1) Retry again by restarting the system using the main power switch.
+2) Replace the faulty drive unit.
+34409, Drive unit startup error
+Description
+The system has failed to complete the initialization phase of a drive 
+unit. The drive unit is located in drive module arg at unit position arg.
+Consequences
+The system goes to System Failure state. 
+Probable causes
+The system has failed to complete the initialization phase of the drive 
+unit.
+Recommended actions
+1) Retry by restarting the system using the main power switch.
+2) Check for other hardware eventlog messages.

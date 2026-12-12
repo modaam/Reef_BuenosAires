@@ -1,0 +1,32 @@
+Asapartoftheelectricalinstallation,providethefollowing:
+• Connectiontoground
+• Mainfuse
+• Residualcurrentdevice
+• Alockable(intheOFF position)switch
+Amainswitchshallbeinstalledtopoweroffallequipmentintherobotapplicationasan
+easymeansforlockout.Theelectricalspecificationsareshowninthetablebelow.
+Parameter Min Typ Max Unit
+Inputvoltage 90 - 264 VAC
+Externalmainsfuse(90-200V) 15 - 16 A
+Externalmainsfuse(200-264V) 8 - 16 A
+Inputfrequency 47 - 440 Hz
+Stand-bypower - - <1.5 W
+Nominaloperatingpower 90 250 500 W
+WARNING:ELECTRICITY
+Failuretofollowanyofthebelowcanresultinseriousinjuryordeathdueto
+electricalhazards.
+• Ensuretherobotisgroundedcorrectly(electricalconnectiontoground).
+Usetheunusedboltsassociatedwithgroundingsymbolsinsidethe
+ControlBoxtocreatecommongroundingofallequipmentinthesystem.
+Thegroundingconductorshallhaveatleastthecurrentratingofthe
+highestcurrentinthesystem.
+• EnsuretheinputpowertotheControlBoxisprotectedwithaResidual
+CurrentDevice(RCD)andacorrectfuse.
+• Lockoutallpowerforthecompleterobotinstallationduringservice.
+• EnsureotherequipmentshallnotsupplypowertotherobotI/Owhenthe
+robotislockedout.
+• EnsureallcablesareconnectedcorrectlybeforetheControlBoxis
+powered.Alwaysusetheoriginalpowercord.
+UserManual 56 UR10e
+6. AssemblyandMounting
+Copyright©2009–2026byUniversal Robots A/S.Allrightsreserved.

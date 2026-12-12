@@ -1,0 +1,29 @@
+NoteArt. no.DescriptionIdentificationPos.
+3HAC029818-001Main Drive UnitDSQC 663X1, X2, Y1, Y2,
+Z1, Z2 MDU-790A
+For first addition-
+al axis
+3HAC030923-001Additional drive
+unit
+DSQC 664X3
+ADU-790A
+For second addi-
+tional axis
+3HAC030923-001Additional drive
+unit
+DSQC 664Y3
+ADU-790A
+For third addi-
+tional axis
+3HAC030923-001Additional drive
+unit
+DSQC 664Z3
+ADU-790A
+* IRB 8700 uses two ADU, in addition to the MDU, for the robot. Therefore, only
+one ADU can be used for an additional axis.
+122 Product manual - IRC5
+3HAC047136-001 Revision: AI
+© Copyright 2004-2026 ABB. All rights reserved.
+2 Installation and commissioning
+2.6.2 Configuration of the drive system
+Continued

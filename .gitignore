@@ -1,0 +1,14 @@
+# dependencies and build output
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.log
+.DS_Store
+
+# large downloaded material, kept on this machine only
+# (maker manuals, upstream robot repos, sample datasets, intermediate meshes)
+source_documents/
+app/tools/assets/sources/
+app/tools/assets/build/
+app/verification/data/

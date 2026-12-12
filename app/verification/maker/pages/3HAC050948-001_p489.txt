@@ -1,0 +1,46 @@
+6.2.7 Howtooptimizedrivesystemparameters
+Thedrivesystemparameters
+The drive system can be configured so that it corresponds to the robot's installation.
+The parameters related to the drive system are organized in two types.
+...usetheparametersofthetypeTooptimizethe...
+Mainstolerance for the mains power supply
+Cablecable type and length
+Defaultandoptimalvalues
+All drive system parameters have nominal values after installation. For improving
+the robot's performance, these parameters can be adjusted according to the robot's
+actual installation.
+CAUTION
+Parameter settings outside the range of the robot's installation may negatively
+affect the robot's performance.
+Howtooptimizethemainstolerance
+To optimize the tolerance for the mains power supply:
+1 In the topic Motion, choose the type Mains.
+2 Edit the Mains Tolerance Min parameter according to the robot's installation.
+For detailed information about each parameter, see The Mains type on
+page 662.
+3 Save the changes.
+Exampletoshowhowthemainstolerancecanaffecttherobotperformance
+The systems with 220-230V single phase mains can be optimized using the mains
+tolerance. For example, for the IRB140T 6kg robot with the default settings 220V
+mains and mains tolerance min -0.15, the max speed for the corresponding joints
+become as shown in the following table.
+Maxspeed
+mainstolerancemin=0.0
+Maxspeed
+Defaultsettings
+Joint
+250 deg/s229 deg/s1
+250 deg/s228 deg/s2
+260 deg/s245 deg/s3
+360 deg/s348 deg/s4
+360 deg/s360 deg/s5
+450 deg/s450 deg/s6
+Setting the mains tolerance min to 0.0 means to have a mains of 220V single phase.
+At 230V this is equivalent to 230V -4.3%. For more detailed performance data, see
+the respective robot product specification.
+Continues on next page
+Technical reference manual - System parameters 489
+3HAC050948-001 Revision: AD
+© Copyright 2004-2026 ABB. All rights reserved.
+6 TopicMotion
+6.2.7 How to optimize drive system parameters

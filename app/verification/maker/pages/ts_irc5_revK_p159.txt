@@ -1,0 +1,94 @@
+6 Trouble shooting by Event log
+1573HAC020738-001  Revision: K       
+© Copyright 2005-2010 ABB. All rights reserved.
+Recommended actions
+         1) Verify that the fans are running and that the air flow is not 
+obstructed. 
+2) Clean the cooling fins.
+3) Verify that the ambient temperature does not exceed the cabinet's 
+temperature rating. 
+4) If possible, rewrite the user program to reduce the amount of hard 
+acceleration and hard deceleration. 
+5) Reduce the static torque due to gravity or external forces. 
+6) Check/replace cables and connectors.
+7) Check/replace motor.       
+34320, Too many drive nodes connected
+Description
+In drive module arg the system has detected more drive nodes than the 
+system can handle. The limit was reached when drive unit at unit 
+position arg was detected.
+Consequences
+No operation will be possible until the fault is corrected. The system 
+goes to System Failure state.
+Probable causes
+1) Too many drive units is connected to the drive unit communication 
+link. 
+2) Too many drive unit that are equippted with many drive nodes are 
+connected.
+Recommended actions
+1) Verify that the proper drive units types are connected to the drive 
+unit communication link. 
+2) Disconnect unused drive unit(s).
+34400, DC link voltage too high
+Description
+      In drive module arg, the drive unit at unit position arg has a DC 
+link voltage that is too high.      
+Consequences
+No operation will be possible until the fault is corrected. The system 
+goes to Motors Off state.
+WARNING HIGH VOLTAGE: THE DC LINK MAY BE 
+DISCHARGED VERY SLOWLY (APPROXIMATELY 1 HOUR) 
+WHEN THE SYSTEM IS POWERED OFF.
+Probable causes
+1) The bleeder resistor is not connected or faulty.
+2) The user program may contain too much deceleration of the 
+manipulator's axes. This fault is more likely if the system contains 
+additional axes.
+Recommended actions
+      WARNING HIGH VOLTAGE CAN BE PRESENT.
+1) Make sure the bleeder resistor cable is properly connected to the 
+rectifier unit. 
+2) Disconnect the bleeder and check the cable and measure the bleeder 
+resistance. The expected resistance should be approximately arg ohms. 
+3) Rewrite the user program to reduce the amount of hard 
+decelerations.     
+34401, DC link voltage too low warning
+Description
+In drive module arg, the drive unit at unit position arg has a DC link 
+voltage that is close to minimum limit. 
+Consequences
+Operation will be possible but the system is close to a stopping error.
+Probable causes
+The incoming mains voltage to the rectifier unit is out of specification.
+Recommended actions
+1) Check for other hardware eventlog messages regarding mains 
+voltage problem.
+2) Check incoming mains voltage.
+3) Check that the correct voltage is selected with jumpers on the 
+transformer (optional).
+4) Check all internal 3-phase components (main switch, mains filter, 
+fuse, contactors) and cabling in the drive module.
+34402, DC link voltage too low
+Description
+      In drive module arg, the DC link voltage is too low for the drive 
+unit at unit position arg.     
+Consequences
+No operation will be possible until the fault is corrected. The system 
+goes to Motors Off state.
+Probable causes
+The incoming mains voltage to the rectifier unit is out of specification.
+Recommended actions
+      1) Check for other hardware eventlog messages regarding mains 
+voltage problem.
+2) Check incoming mains voltage.
+3) Check that the correct voltage is selected with jumpers on the 
+transformer (optional).
+4) Check all internal 3-phase components (main switch, mains filter, 
+fuse, contactors) and cabling in the drive module.
+34404, DC link voltage is critically high
+Description
+      In drive module arg, the drive unit at unit position arg has a DC 
+link voltage that is critically high.     
+Consequences
+No operation will be possible until the fault is corrected. The system 
+goes to Motors Off state with zero torque.

@@ -1,0 +1,65 @@
+Max. load (emergency stop)Endurance load (in operation)Force
+±11.4 kNm i / ±15.5 kNm ii±5.0 kNm i / ±6.5 kNm iiTorque z
+i Valid for IRB 6700-200/2.60, IRB 6700-155/2.85, IRB 6700-235/2.65, IRB 6700-205/2.80, IRB
+6700-175/3.05, IRB 6700-150/3.20.
+ii Valid for IRB 6700-300/2.70, IRB 6700-245/3.00.
+Requirements, foundation
+The table shows the requirements for the foundation where the weight of the
+installed robot is included:
+NoteValueRequirement
+Flat foundations give better repeatability of the
+resolver calibration compared to original settings
+on delivery from ABB.
+0.3 mmFlatness of foundation
+surface
+The value for levelness aims at the circumstance
+of the anchoring points in the robot base.
+In order to compensate for an uneven surface,
+the robot can be recalibrated during installation.
+If resolver/encoder calibration is changed this
+will influence the absolute accuracy.
+The value is recommended for optimal perform-
+ance.
+22 Hz
+Note
+It may affect the
+manipulator life-
+time to have a
+lower resonance
+frequency than
+recommended.
+Minimum resonance
+frequency
+Due to foundation stiffness, consider robot mass
+including equipment.i
+For information about compensating for founda-
+tion flexibility, see the application manual of the
+controller software, section Motion Process
+Mode.
+i The minimum resonance frequency given should be interpreted as the frequency of the robot
+mass/inertia, robot assumed stiff, when a foundation translational/torsional elasticity is added, i.e.,
+the stiffness of the pedestal where the robot is mounted. The minimum resonance frequency should
+not be interpreted as the resonance frequency of the building, floor etc. For example, if the equivalent
+mass of the floor is very high, it will not affect robot movement, even if the frequency is well below
+the stated frequency. The robot should be mounted as rigid as possibly to the floor.
+Disturbances from other machinery will affect the robot and the tool accuracy. The robot has
+resonance frequencies in the region 10 – 20 Hz and disturbances in this region will be amplified,
+although somewhat damped by the servo control. This might be a problem, depending on the
+requirements from the applications. If this is a problem, the robot needs to be isolated from the
+environment.
+Storage conditions, robot
+The table shows the allowed storage conditions for the robot:
+ValueParameter
+-25°C (-13°F)Minimum ambient temperature
++55°C (+131°F)Maximum ambient temperature
++70°C (+158°F)Maximum ambient temperature (less than 24 hrs)
+Maximum 95% at constant temper-
+ature.
+Maximum ambient humidity
+Continues on next page
+26 Product specification - IRB 6700
+3HAC044265-001 Revision: Z
+© Copyright 2013 - 2026 ABB. All rights reserved.
+1 Description
+1.4.2 Technical data
+Continued

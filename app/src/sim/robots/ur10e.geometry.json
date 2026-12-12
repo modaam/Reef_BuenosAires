@@ -1,0 +1,422 @@
+{
+  "model": "ur10e",
+  "displayName": "Universal Robots UR10e",
+  "frame": "z-up-meters",
+  "mjcf": "/mujoco/ur10e.xml",
+  "links": [
+    {
+      "name": "base",
+      "parent": null,
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "quat": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "joint": null,
+      "meshes": [
+        {
+          "url": "/models/ur10e/base.glb"
+        }
+      ],
+      "mass": 4.0
+    },
+    {
+      "name": "shoulder",
+      "parent": "base",
+      "pos": [
+        0.0,
+        0.0,
+        0.1807
+      ],
+      "quat": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "joint": {
+        "index": 0,
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "meshes": [
+        {
+          "url": "/models/ur10e/shoulder.glb"
+        }
+      ],
+      "mass": 7.369
+    },
+    {
+      "name": "upper_arm",
+      "parent": "shoulder",
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "quat": [
+        0.707106781114,
+        0.707106781259,
+        0.0,
+        0.0
+      ],
+      "joint": {
+        "index": 1,
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "meshes": [
+        {
+          "url": "/models/ur10e/upper_arm.glb"
+        }
+      ],
+      "mass": 13.051
+    },
+    {
+      "name": "forearm",
+      "parent": "upper_arm",
+      "pos": [
+        -0.6127,
+        0.0,
+        0.0
+      ],
+      "quat": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "joint": {
+        "index": 2,
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "meshes": [
+        {
+          "url": "/models/ur10e/forearm.glb"
+        }
+      ],
+      "mass": 3.989
+    },
+    {
+      "name": "wrist_1",
+      "parent": "forearm",
+      "pos": [
+        -0.57155,
+        0.0,
+        0.17415
+      ],
+      "quat": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "joint": {
+        "index": 3,
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "meshes": [
+        {
+          "url": "/models/ur10e/wrist_1.glb"
+        }
+      ],
+      "mass": 2.1
+    },
+    {
+      "name": "wrist_2",
+      "parent": "wrist_1",
+      "pos": [
+        0.0,
+        -0.11985,
+        0.0
+      ],
+      "quat": [
+        0.707106781114,
+        0.707106781259,
+        0.0,
+        0.0
+      ],
+      "joint": {
+        "index": 4,
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "meshes": [
+        {
+          "url": "/models/ur10e/wrist_2.glb"
+        }
+      ],
+      "mass": 1.98
+    },
+    {
+      "name": "wrist_3",
+      "parent": "wrist_2",
+      "pos": [
+        0.0,
+        0.11655,
+        0.0
+      ],
+      "quat": [
+        0.707106781114,
+        -0.707106781259,
+        0.0,
+        0.0
+      ],
+      "joint": {
+        "index": 5,
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "meshes": [
+        {
+          "url": "/models/ur10e/wrist_3.glb"
+        }
+      ],
+      "mass": 0.615
+    },
+    {
+      "name": "payload",
+      "parent": "wrist_3",
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "quat": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "joint": null,
+      "meshes": [],
+      "mass": 0.001
+    }
+  ],
+  "joints": [
+    {
+      "index": 0,
+      "label": "Base",
+      "link": "shoulder",
+      "center": [
+        0.0,
+        0.0,
+        -0.0227
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "housingRadius": 0.0748,
+      "housingLength": 0.2072
+    },
+    {
+      "index": 1,
+      "label": "Shoulder",
+      "link": "upper_arm",
+      "center": [
+        0.0,
+        0.0,
+        0.1239
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "housingRadius": 0.0749,
+      "housingLength": 0.2627
+    },
+    {
+      "index": 2,
+      "label": "Elbow",
+      "link": "forearm",
+      "center": [
+        0.0,
+        0.0,
+        0.1473
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "housingRadius": 0.0578,
+      "housingLength": 0.1785
+    },
+    {
+      "index": 3,
+      "label": "Wrist 1",
+      "link": "wrist_1",
+      "center": [
+        0.0,
+        0.0,
+        -0.0877
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "housingRadius": 0.0448,
+      "housingLength": 0.1869
+    },
+    {
+      "index": 4,
+      "label": "Wrist 2",
+      "link": "wrist_2",
+      "center": [
+        0.0,
+        0.0,
+        -0.0823
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "housingRadius": 0.0449,
+      "housingLength": 0.1694
+    },
+    {
+      "index": 5,
+      "label": "Wrist 3",
+      "link": "wrist_3",
+      "center": [
+        0.0,
+        0.0,
+        -0.0918
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "housingRadius": 0.0447,
+      "housingLength": 0.1423
+    }
+  ],
+  "materials": {
+    "ur_tube_aluminium": {
+      "color": "#c9cbcd",
+      "metalness": 0.8,
+      "roughness": 0.38
+    },
+    "ur_joint_housing": {
+      "color": "#d4d6d8",
+      "metalness": 0.15,
+      "roughness": 0.45
+    },
+    "ur_blue_cap": {
+      "color": "#7dadcc",
+      "metalness": 0.0,
+      "roughness": 0.42
+    },
+    "ur_black_plastic": {
+      "color": "#1a1a1a",
+      "metalness": 0.0,
+      "roughness": 0.6
+    }
+  },
+  "tcp": {
+    "link": "wrist_3",
+    "pos": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "quat": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "home": [
+    0.0,
+    -1.570796327,
+    1.570796327,
+    -1.570796327,
+    -1.570796327,
+    0.0
+  ],
+  "service": [
+    0.0,
+    -1.570796327,
+    2.6,
+    -2.6,
+    -1.570796327,
+    0.0
+  ],
+  "bounds": {
+    "min": [
+      -0.743,
+      -0.2694,
+      0.0
+    ],
+    "max": [
+      0.095,
+      0.095,
+      0.8531
+    ]
+  },
+  "jointLimits": [
+    {
+      "lower": -6.283185307,
+      "upper": 6.283185307,
+      "maxSpeed": 2.094395102
+    },
+    {
+      "lower": -6.283185307,
+      "upper": 6.283185307,
+      "maxSpeed": 2.094395102
+    },
+    {
+      "lower": -3.141592654,
+      "upper": 3.141592654,
+      "maxSpeed": 3.141592654
+    },
+    {
+      "lower": -6.283185307,
+      "upper": 6.283185307,
+      "maxSpeed": 3.141592654
+    },
+    {
+      "lower": -6.283185307,
+      "upper": 6.283185307,
+      "maxSpeed": 3.141592654
+    },
+    {
+      "lower": -6.283185307,
+      "upper": 6.283185307,
+      "maxSpeed": 3.141592654
+    }
+  ]
+}

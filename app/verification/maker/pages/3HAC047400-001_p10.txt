@@ -1,0 +1,68 @@
+DescriptionRevision
+Published in release 21A
+• Added option Prep. for 3rd party MU [1389-1]
+• Updated IMM Interface (Further options)
+• Changed the name Local I/O to Scalable I/O
+AA
+Published in release 21C
+• PMC Large is available for IRB 390
+AB
+Published in release 21D
+• Updated the chapter Single cabinet - different views.
+• PROFIBUS DP Master [969-1] phased out.
+• PROFIBUS DP m/s CFG Tool [285-1] phased out.
+• Updated safety data.
+AC
+Published in release 22A
+• Updated information about humidity, see Operating requirements on
+page 53.
+• Updated Force sensor weight in Force sensor specification chapter.
+AD
+Published in release 22C
+• Updated description for [1389-1] Prep. for 3rd party MU.
+AE
+Published in release 22D
+• Added information about a new version of the FlexPendant.
+AF
+Published in release 23A
+• Updated lists of digital inputs and digital outputs.
+• Corrected maximum number of allowed I/O units, see I/O system on
+page 65.
+• Updated information on limitations for MultiMove on page 39.
+• Removed option [890-4] Connected Services 3G.
+AG
+Published in release 23B
+• Removed SafeMove2 limitation for Panel Mounted Controller.
+• Information about options for Integrated Vision removed. For detailed
+descriptions of the options and related hardware, see Product specific-
+ation - Integrated Vision.
+AH
+Published in release 23C
+• IRB 120 is phased out from release 23C.
+• Added IRB 1510 new values.
+AJ
+Published in release 23D
+• Added option Connected Services 4G EU [890-6].
+• Added option Connected Services 4G US [890-7].
+• IRB 910 SC is phased out from release 23D.
+• IRB 1410 is phased out from release 23D.
+AK
+Published in release 25A
+• Phased out IRB 6620, IRB 6700, IRB 7600.
+• Minor corrections.
+AL
+Published in release R25.2. The following updates are made in this revision:
+• Updated the section Cooling air filter on page 114.
+• The option WiFi/Internet [890-5] is phased out.
+AM
+Published in release R25.3. The following updates are made in this revision:
+• The option Connected Services 4G EU [890-6] is phased out.
+• Company name updated to reflect current legal entities.
+• Updated portal name from myABB to ABB Robotics One.
+AN
+Company name updated to reflect current legal entities.AO
+10 Product specification - Controller IRC5
+3HAC047400-001 Revision: AO
+© Copyright 2013-2026 ABB. All rights reserved.
+Overview of this product specification
+Continued

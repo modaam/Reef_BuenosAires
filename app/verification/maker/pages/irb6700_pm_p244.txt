@@ -1,0 +1,38 @@
+Robot position
+NoteAction
+xx1200001255
+Jog the robot to the position:
+• Axis-1: no significance
+• Axis-2: -65°
+• Axis-3: +65°
+• Axis-4: 0°
+• Axis-5: no significance
+• Axis-6: no significance
+1
+Attaching lifting accessories
+Attaching the lifting accessories to the upper arm
+Use this procedure to attach the lifting accessories to the upper arm.
+NoteAction
+CAUTION
+The weight of the complete upper arm (in-
+cluding the wrist) is
+360 kg (IRB6700-235/2.65,-205/2.80,-
+175/3.05,-150/3.20,-200/2.60,-155/2.85)
+375 kg (IRB6700-220/2.65LID,-200/2.80
+LID,-155/3.05LID,-145/3.20LID,-175/2.60
+LID,-140/2.85LID)
+465 kg (IRB6700-300/2.70,-245/3.00)
+481 kg (IRB6700-270/2.70LID,-220/3.00
+LID)
+All lifting accessories used must be sized
+accordingly.
+1
+Lifting eye: 3HAC16131-1Fit a lifting eye to the wrist.2
+xx1200001133
+Continuesonnextpage
+244 Product manual - IRB 6700
+3HAC044266-001 Revision: AL
+© Copyright 2013 - 2026 ABB. All rights reserved.
+4 Repair
+4.3.5 Attaching lifting accessories to the upper arm
+Continued

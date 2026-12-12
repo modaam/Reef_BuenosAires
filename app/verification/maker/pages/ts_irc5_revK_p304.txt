@@ -1,0 +1,76 @@
+6 Trouble shooting by Event log
+302 3HAC020738-001  Revision: K
+© Copyright 2005-2010 ABB. All rights reserved.
+Recommended actions
+Modify the parameter values in function FCRefSpiral.
+50336, Parameter error in FCGetProcessData
+Description
+Failed to retrieve process information. 
+Probable causes
+Using the optional parameter DataAtTrigTime  in instruction 
+FCGetProcessData. If no trig has occured this error is reported.
+Recommended actions
+Remove the optional parameter.
+50337, Force sensor not setup
+Description
+Error in the force sensor parameters.
+Recommended actions
+Check the force sensor configuration parameters.
+50338, Parameter error in FCCondAdvanced
+Description
+Error in parameter LogicCond in instruction FCCondAdvanced. 
+Recommended actions
+Modify the parameter LogicCond in instruction FCCondAdvanced.
+50339, Parameter error in FCCondTime
+Description
+Error in parameter Time in instruction FCCondTime.
+Recommended actions
+Change the parameter Time in instruction FCCondTime to a value 
+larger than zero. 
+50340, Error in force control box definition
+Description
+An error in the parameter Box in either FCCondPos or FCSupvPos.
+Recommended actions
+Change the parameter Box in either FCCondPos or FCSupvPos.
+50341, Error in force control cylinder definition
+Description
+An error in the parameter Cylinder in either FCCondPos or 
+FCSupvPos. 
+Recommended actions
+Change the parameter Cylinder in either FCCondPos or FCSupvPos. 
+50342, Error in force control sphere definition
+Description
+An error in the parameter Sphere in either FCCondPos or FCSupvPos.   
+Recommended actions
+Change the parameter Sphere in either FCCondPos or FCSupvPos. 
+50343, Error in force control cone definition
+Description
+An error in the parameters for either FCCondOrient or FCSupvOrient.
+Recommended actions
+Change the parameters in either FCCondOrient or FCSupvOrient.
+50344, Joints outside limits in force control
+Description
+One or more joints are outside their working range in force control.
+Recommended actions
+Modify the program to avoid the physical joint limits.
+50345, Force control supervision error
+Description
+The user specified supervision has trigged. The type is arg.
+Types:
+1: TCP position
+2: Tool Orientation
+3: TCP speed
+4: Reorientation speed
+5: Force
+6: Torque
+7: Teach TCP Speed
+8: Teach Reorientation Speed
+Consequences
+The robot will stop.
+Recommended actions
+Modify the supervision or the program.
+50346, Motor temperature error
+Description
+Motor temperature for joint arg is too high.
+Consequences
+It is not possible to continue until the motor has cooled down.

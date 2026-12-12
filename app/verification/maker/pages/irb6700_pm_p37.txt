@@ -1,0 +1,93 @@
+Elimination/ActionDescriptionWarning
+Make sure that protective gear
+like goggles and gloves are al-
+ways worn during this activity.
+Changing and draining gearbox
+oil or grease may require hand-
+ling hot lubricant heated up to
+90 °C.
+Hot oil or grease
+Make sure that protective gear
+like goggles and gloves are al-
+ways worn.
+When working with lubricants
+there is a risk of an allergic reac-
+tion.
+Allergic reaction
+Open the plug carefully and keep
+away from the opening. Do not
+overfill the gearbox when filling.
+When opening the oil or grease
+plug, there may be pressure
+present in the gearbox, causing
+hot lubricant to spray from the
+opening.
+Possible pressure
+build-up in gearbox
+Put oil absorbent cloth, bags or
+paper at appropriate locations to
+catch any oil residues.
+Use appropriate protective gear
+such as heat-resistant gloves,
+goggles/protective visor, or a
+body suit if necessary.
+Make sure not to overfill the
+gearbox when filling it with oil or
+grease.
+Overfilling of gearbox lubricant
+can lead to internal over-pres-
+sure inside the gearbox which in
+turn may:
+• damage seals and gas-
+kets
+• completely press out
+seals and gaskets
+• prevent the robot from
+moving freely.
+Do not overfill
+After filling, verify that the level
+is correct.
+When filling gearbox oil, do not
+mix different types of oil unless
+specified in the instructions. Al-
+ways use the type of oil specified
+for the product.
+Mixing types of oil may cause
+severe damage to the gearbox.
+Do not mix types of oil
+Make sure that protective gear
+like goggles/protective visor,
+gloves and arm protection are
+always worn during this activity.
+Oil residues might be present in
+a drained gearbox and spilled
+when separating a motor and
+gearbox during repair.
+Oil residues Put oil absorbent cloth, bags or
+paper at appropriate locations to
+catch any oil residues.
+Run the robot before changing
+the gearbox oil, if possible.
+Warm oil drains quicker than
+cold oil.
+Heat up the oil
+After filling, verify that the level
+is correct.
+The specified amount of oil or
+grease is based on the total
+volume of the gearbox. When
+changing the lubricant, the
+amount refilled may differ from
+the specified amount, depending
+on how much has previously
+been drained from the gearbox.
+Specified amount de-
+pends on drained
+volume
+Continuesonnextpage
+Product manual - IRB 6700 37
+3HAC044266-001 Revision: AL
+© Copyright 2013 - 2026 ABB. All rights reserved.
+1 Safety
+1.6.1 Safety during maintenance and repair
+Continued

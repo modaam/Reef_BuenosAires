@@ -1,0 +1,51 @@
+/* Tone utilities — imported last so they win over component colours of equal specificity. */
+/* Tone text */
+.t-ok {
+  color: var(--ink);
+}
+.t-muted {
+  color: var(--ink-2);
+}
+.t-warn {
+  color: var(--amber-ink);
+}
+.t-alert {
+  color: var(--orange);
+}
+.t-twin {
+  color: var(--blue);
+}
+.t-info {
+  color: var(--ink-2);
+}
+.t-off {
+  color: var(--ink-3);
+}
+.micro.t-alert {
+  color: var(--orange);
+}
+.micro.t-warn {
+  color: var(--amber-ink);
+}
+.micro.t-ok {
+  color: var(--green);
+}
+
+/* Tone fills (bars) */
+.t-bg-ok,
+.t-bg-ink {
+  background: var(--ink);
+}
+.t-bg-warn {
+  background: var(--amber);
+}
+.t-bg-alert {
+  background: var(--orange);
+}
+.t-bg-off,
+.t-bg-info {
+  background: var(--grey);
+}
+.t-bg-twin {
+  background: var(--blue);
+}

@@ -1,0 +1,26 @@
+Stopping
+distancein
+metersfor
+66%of10kg
+Stopping
+distancein
+metersfor
+maximum
+payloadof
+10kg
+Joint1
+(SHOULDER)
+Stoppingtimein
+secondsfor33%
+of10kg
+Stoppingtime
+insecondsfor
+66%of10kg
+Stoppingtime
+insecondsfor
+maximum
+payloadof
+10kg
+UserManual 192 UR10e
+14. RiskAssessment
+Copyright©2009–2026byUniversal Robots A/S.Allrightsreserved.

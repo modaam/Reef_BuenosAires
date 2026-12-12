@@ -1,0 +1,10 @@
+CAUTION
+Changing the mains tolerance min can create a situation where the system stops
+due to a too low DC-bus voltage, rectifier saturation, or some other error code.
+In this case the tolerance must be increased.
+490 Technical reference manual - System parameters
+3HAC050948-001 Revision: AD
+© Copyright 2004-2026 ABB. All rights reserved.
+6 TopicMotion
+6.2.7 How to optimize drive system parameters
+Continued

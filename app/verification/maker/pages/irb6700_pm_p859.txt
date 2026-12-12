@@ -1,0 +1,56 @@
+7 Robot description
+7.1 Type A vs type B motors
+Identifying the motor visually
+Type B motors include evacuation on the motor flange to indicate failure of primary
+sealing between the gearbox and the motor. Robots with protection type Foundry
+Plus have a sight glass installed in the evacuation holes.
+Use the images to identify which type of motor is installed on each robot axis.
+Type B motorType A motor
+xx1500001057
+xx1500001058
+The type B motor include evacuation on the
+motor flange.
+No evacuation on type A motors.
+Attachment holes M12 (axis 1, 2, 3)Attachment holes M14 (axis 1, 2, 3)
+Identifying the motor by article number
+Use the table to identify which type of motor is installed on each robot axis by
+article number. The article numbers specified are found in WebConfig.
+Contact ABB Service for further assistance regarding which motor type is installed
+on the robot, if needed.
+The columns for reach refer to the robot variant designation.
+Note
+The article numbers in the table can not be used for ordering spare parts. The
+numbers are only used for identification of installed motors.
+See Productmanual,spareparts-IRB6700/IRB6700Inv for spare part numbers.
+Reach
+/3.00
+Reach
+/2.70
+Reach
+/2.85
+Reach
+/2.60
+Reach
+/3.20
+Reach
+/3.05
+Reach
+/2.80
+Reach
+/2.65
+Article number
+Type B motor
+Article number
+Type A motor
+Robot
+axis
+XXXXXX3HAC055433-0013HAC045060-0011
+XX3HAC055442-0013HAC051321-001
+XXXXXX3HAC055434-0013HAC045061-0012
+XX3HAC055443-0013HAC051323-001
+Continuesonnextpage
+Product manual - IRB 6700 859
+3HAC044266-001 Revision: AL
+© Copyright 2013 - 2026 ABB. All rights reserved.
+7 Robot description
+7.1 Type A vs type B motors

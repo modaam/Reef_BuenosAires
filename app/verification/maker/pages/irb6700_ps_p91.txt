@@ -1,0 +1,14 @@
+Working range
+Reach (m)Handling capacity (kg)Robot
+2.65235IRB 6700
+ 1187  920 
+ 1908  2650 
+ 3114  320 
+xx1300000281
+Continues on next page
+Product specification - IRB 6700 91
+3HAC044265-001 Revision: Z
+© Copyright 2013 - 2026 ABB. All rights reserved.
+1 Description
+1.9.1 Robot motion
+Continued

@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "reef",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "/Users/mobzy/Reef/app", "run", "dev"],
+      "port": 5173
+    }
+  ]
+}

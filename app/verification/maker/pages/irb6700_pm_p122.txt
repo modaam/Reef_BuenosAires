@@ -1,0 +1,23 @@
+3.2 Maintenance schedule and expected component life
+3.2.1 Specification of maintenance intervals
+Introduction
+The intervals are specified in different ways depending on the type of maintenance
+activity to be carried out and the working conditions of the IRB 6700:
+• Calendar time: specified in months regardless of whether the system is
+running or not.
+• Operating time: specified in operating hours. More frequent running means
+more frequent maintenance activities.
+Robots with the functionality ServiceInformationSystem activated can show active
+counters in the device browser in RobotStudio, or on the FlexPendant.
+Overhaul
+Depending on application and operational environment a complete overhaul may
+be necessary in average around 40000 hours.
+ABB Connected Services and its Assessment tools can help you to identify the
+real stress level of your robot, and define the optimal ABB support to maintain your
+robot working.
+Contact your local ABB Customer Service to get more information.
+122 Product manual - IRB 6700
+3HAC044266-001 Revision: AL
+© Copyright 2013 - 2026 ABB. All rights reserved.
+3 Maintenance
+3.2.1 Specification of maintenance intervals

@@ -1,0 +1,33 @@
+2.6.2 Configuration of the drive system
+General
+The IRC5 Controller contains one Main Drive Unit and up to three Additional Drive
+Units, and in some cases an Additional Rectifier Unit. The allowed combinations
+of these, depending on the robot type, is specified below.
+The robot system may also be equipped with up to three additional drive modules,
+which are described in section Installation of additional Drive Module on page 189.
+The drive unit configuration is detailed in Application manual - Additional axes and
+standalone controller, see References on page 9.
+Location
+The drive system is located in the Single Cabinet Controller as shown below.
+xx1000000001
+Main Drive Unit MDU-790A (for large robots)A
+Main Drive Unit MDU-430A (for small robots)B
+Additional Drive Units (for additional axes)C
+Additional Rectifier Unit (only used for additional axes in combination with small
+robots)
+D
+DC bus cables
+Between the units are fitted DC bus cables, which are specified below:
+NoteArt. no.Description
+For small robots up to IRB 1600-1660
+Between drive unit and first additional drive unit3HAC036612-001DC bus cable
+Between drive unit and second additional drive unit3HAC036612-002
+Between drive unit and third additional drive unit3HAC036612-003
+For medium and large robots
+Between drive unit and additional drive units3HAC089023-001DC bus cable
+Continues on next page
+120 Product manual - IRC5
+3HAC047136-001 Revision: AI
+© Copyright 2004-2026 ABB. All rights reserved.
+2 Installation and commissioning
+2.6.2 Configuration of the drive system

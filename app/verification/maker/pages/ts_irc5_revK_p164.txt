@@ -1,0 +1,78 @@
+6 Trouble shooting by Event log
+162 3HAC020738-001  Revision: K
+© Copyright 2005-2010 ABB. All rights reserved.
+37090, Temp. too high, sensor arg
+Description
+System overheat detected. Sensors 1-7: motor 1-7, sensor 8: Serial 
+measurement board. Run chain has been opened.
+Recommended actions
+37094, Activate connection error
+Description
+Could not activate arg. Connection relay input arg indicates no 
+connection. 
+Recommended actions
+1. Check that if mechanical unit is connected. 
+2. Check the connection relay input signal setup.
+37095, Brake power fault
+Description
+The supervision of brake power on Manipulator Controller Board 
+(MCOB) has detected fault on the power signal and turned ON all 
+brakes.
+Recommended actions
+1. Check brake power on MCOB.
+2. Check brake power relay in cabinet.
+3. Check for disturbances on the brake power signal on MCOB/MCB.
+4. Check for short circuit on brakes.
+37096, Brake power fault
+Description
+The supervision of brake power on Manipulator Controller Board 
+(MCOB/MCB) has detected fault on the power signal and turned ON 
+all brakes.
+Recommended actions
+1. Check brake power on MCOB/MCB.
+2. Check brake power relay in cabinet.
+3. Check for disturbances on the brake power signal on MCOB/MCB.
+37097, Brake short circuit fault
+Description
+The supervision of brakes on Manipulator Controller Board (MCOB/
+MCB) has detected a short circuit on axis arg and turned ON all brakes. 
+Recommended actions
+1. Check for short circuit on brakes. 
+37098, Brake open circuit fault
+Description
+The supervision of brakes on Manipulator Controller Board (MCOB/
+MCB) has detected an open circuit on axis arg and turned ON all 
+brakes. 
+Recommended actions
+1. Check for open circuit on brakes. 
+37099, Temp. too high, sensor arg
+Description
+System overheat detected on motors, Serial measurement unit (SMU) 
+or process equipment. Run chain has been opened. 
+Recommended actions
+Sensors 1-8: Robot motors 1-8 
+Sensor 9: SMU 
+Sensors 10-14: Process 1-5 
+Please refer to current robot config. for more details. 
+37100, I/O node flash disk error
+Description
+Flash name: arg
+Flash disk function: arg
+Error description: arg
+Recommended actions
+Report error. 
+37101, Brake Failure
+Description
+The brakes for mechanical unit arg fail to engage.
+Consequences
+The mechanical unit may collapse when the motors are turned off.
+Probable causes
+The configuration of brake relay may be incorrect, or the brake relay 
+may be faulty If an external brake relay is being used, the relay must 
+be correctly defined in the motion configuration file.
+Recommended actions
+1) Check that the external brake relay (if used) is correctly defined in 
+the configuration file. 
+2) Check that the corresponding I/O signal is correctly defined in the 
+I/O configuration file. How to check the configuration files is detailed 
+in the Trouble Shooting Manual.

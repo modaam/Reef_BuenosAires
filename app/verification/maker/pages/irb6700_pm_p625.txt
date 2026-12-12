@@ -1,0 +1,37 @@
+NoteAction
+Guide pin, M12x150: 3HAC13056-2Fit two guide pins in opposite holes.2
+Guide pin, M12x200: 3HAC13056-3
+Tip
+Lubricate the guide pins with some grease
+to make the gearbox slide better.
+xx1700001653
+Always use guide pins in pairs.
+Lifting eye: 3HAC14457-4Fit two lifting eyes manually in opposite holes
+in the gearbox.
+3
+xx1700002193
+CAUTION
+Leave a couple of millimeters of space
+between the lug and the surface of the gear-
+box. The surface of the gearbox is a sealing
+surface, not to be damaged.
+CAUTION
+The weight of the gearbox is
+92 kg (IRB6700-235/2.65,-220/2.65LID,-
+205/2.80,-200/2.80LID,-175/3.05,-155/3.05
+LID,-150/3.20,-145/3.20LID,IRB6700-
+200/2.60,-175/2.60LID,-155/2.85,-140/2.85
+LID)
+140 kg (IRB6700-300/2.70,-270/2.70LID,-
+245/3.00,-220/3.00LID)
+All lifting accessories used must be sized
+accordingly.
+4
+Continuesonnextpage
+Product manual - IRB 6700 625
+3HAC044266-001 Revision: AL
+© Copyright 2013 - 2026 ABB. All rights reserved.
+4 Repair
+4.8.1 Replacing the axis-1 gearbox (IRB 6700-235/2.65, -220/2.65 LID, -205/2.80, -200/2.80 LID, -175/3.05,
+-155/3.05 LID, -150/3.20, -145/3.20 LID, IRB 6700-200/2.60, -175/2.60 LID, -155/2.85, -140/2.85 LID)
+Continued

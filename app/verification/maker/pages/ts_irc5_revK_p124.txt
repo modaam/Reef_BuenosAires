@@ -1,0 +1,84 @@
+6 Trouble shooting by Event log
+122 3HAC020738-001  Revision: K
+© Copyright 2005-2010 ABB. All rights reserved.
+Probable causes
+A failure of the motor contactor auxiliary contacts or the supply to 
+these.
+Recommended actions
+1) Check cables and connections. 
+2) Check the function of the auxiliary contacts.
+20252, Motor temperature high, DRV1
+Description
+Over temperature in Manipulator Motor. Make sure to let the Motor 
+cool down before ordering Motors On again.
+Recommended actions
+1) Wait until the overheated Motor has cooled down before ordering 
+Motors On again. 
+2) If optional air filter is used, check if it is clogged and has to be 
+exchanged
+20253, External device temperature high, DRV1
+Description
+Over temperature in External Device. Make sure to let the External 
+Device cool down before ordering Motors On again.
+Recommended actions
+Wait until the overheated Motor has cooled down before ordering 
+Motors On again.
+20254, Motor temperature high, DRV2
+Description
+Over temperature in Manipulator Motor. Make sure to let the Motor 
+cool down before ordering Motors On again.
+Recommended actions
+1) Wait until the overheated Motor has cooled down before ordering 
+Motors On again. 
+2) If optional air filter is used, check if it is clogged and has to be 
+exchanged
+20255, External device temperature high, DRV2
+Description
+Over temperature in External Device. Make sure to let the External 
+Device cool down before ordering Motors On again.
+Recommended actions
+Wait until the overheated Motor has cooled down before ordering 
+Motors On again.
+20256, Motor temperature high, DRV3
+Description
+Over temperature in Manipulator Motor. Make sure to let the Motor 
+cool down before ordering Motors On again.
+Recommended actions
+1) Wait until the overheated Motor has cooled down before ordering 
+Motors On again. 
+2) If optional air filter is used, check if it is clogged and has to be 
+exchanged
+20257, External device temperature high, DRV3
+Description
+Over temperature in External Device. Make sure to let the External 
+Device cool down before ordering Motors On again.
+Recommended actions
+Wait until the overheated Motor has cooled down before ordering 
+Motors On again.
+20258, Motor temperature high, DRV4
+Description
+Over temperature in Manipulator Motor. Make sure to let the Motor 
+cool down before ordering Motors On again.
+Recommended actions
+1) Wait until the overheated Motor has cooled down before ordering 
+Motors On again. 
+2) If optional air filter is used, check if it is clogged and has to be 
+exchanged
+20259, External device temperature high, DRV4
+Description
+Over temperature in External Device. Make sure to let the External 
+Device cool down before ordering Motors On again.
+Recommended actions
+Wait until the overheated Motor has cooled down before ordering 
+Motors On again.
+20260, Run Control status conflict, DRV1
+Description
+Status conflict between Run Control and Motor Contactors for drive 
+system 1.
+Consequences
+The system goes to status SYS HALT.
+Probable causes
+A failure of the Motor Contactors or the supply to these.
+Recommended actions
+1) Check cables and connections. 
+2) Do a Warm start.

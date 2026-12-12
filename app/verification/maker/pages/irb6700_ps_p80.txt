@@ -1,0 +1,26 @@
+1.7 Fitting equipment to the robot
+General
+Extra loads can be fitted on the upper arm housing, the lower arm, and on the
+frame. Definitions of distances and masses are shown in the following figures. The
+robot is supplied with holes for fitting extra equipment (see figure in Holes for fitting
+extra equipment on page 83). Maximum allowed arm load depends on center of
+gravity of arm load and robot payload.
+Note
+All equipment and cables used on the robot, must be designed and fitted not to
+damage the robot and/or its parts.
+Frame (hip load)
+Extra load can be fitted on the frame.
+Description
+JH = 100 kgm 2Permitted extra load on frame
+JH = JH0 + M4 x R 2Recommended position (see the fol-
+lowing figure) where:
+• JH0 is the moment of inertia of the equipment
+• R is the radius (m) from the center of axis 1
+• M4 is the total mass (kg) of the equipment
+including bracket and harness (≤ 250 kg)
+Continues on next page
+80 Product specification - IRB 6700
+3HAC044265-001 Revision: Z
+© Copyright 2013 - 2026 ABB. All rights reserved.
+1 Description
+1.7 Fitting equipment to the robot

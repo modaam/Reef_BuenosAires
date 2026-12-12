@@ -1,0 +1,52 @@
+Operating conditions, robot
+The table shows the allowed operating conditions for the robot:
+ValueParameter
++5°Ci (41°F)Minimum ambient temperature
++50°C (122°F)Maximum ambient temperature
+Maximum 95% at constant temper-
+ature.
+Maximum ambient humidity
+i At low environmental temperature (below 10° C) a warm-up phase is recommended to be run with
+the robot. Otherwise there is a risk that the robot stops or runs with lower performance due to
+temperature dependent oil and grease viscosity.
+Protection classes, robot
+The table shows the available protection types of the robot, with the corresponding
+protection class.
+Protection class iProtection type
+IP67Manipulator, protection type Standard
+IP67Manipulator, protection type Foundry Plus
+i According to IEC 60529.
+Airborne noise level
+NoteDescriptionData
+< 71 dB (A) Leq (acc. to ma-
+chinery directive 2006/42/EG)
+The sound pressure level out-
+side the working space.
+Airborne noise level
+Power consumption at max speed (vmax)
+INV
+245/2.90
+INV
+300/2.60
+245/3.00300/2.70150/3.20155/2.85175/3.05200/2.60205/2.80235/2.65Type of move-
+ment
+3.33.43.23.42.72.72.82.62.62.9ISO Cube
+Max. velocity
+(kW)
+INV
+245/2.90
+INV
+300/2.60
+245/3.00300/2.70150/3.20155/2.85175/3.05200/2.60205/2.80235/2.65Robot in calibra-
+tion position
+0.170.170.150.150.160.150.160.150.170.16Brakes engaged
+(kW)
+0.991.060.750.790.770.690.820.620.840.71Brakes disen-
+gaged (kW)
+Continues on next page
+Product specification - IRB 6700 27
+3HAC044265-001 Revision: Z
+© Copyright 2013 - 2026 ABB. All rights reserved.
+1 Description
+1.4.2 Technical data
+Continued

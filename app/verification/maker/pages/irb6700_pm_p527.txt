@@ -1,0 +1,50 @@
+NoteAction
+Removal tool kit M12 and M14:
+3HAC057339-002
+If needed, use removal tools to help loosen
+the motor.
+5
+Required dimension of removal tool de-
+pends on motor type A or B, see Identifying
+themotorbyarticlenumberonpage859
+Used to push out the motor, if necessary.
+Always use removal tools in pairs.
+CAUTION
+The weight of the motor is 25 kg
+All lifting accessories used must be sized
+accordingly.
+6
+Lifting accessory (chain): 3HAC15556-1Attach the lifting accessories.7
+Lifting accessory, motor: 3HAC14459-1.
+Brake release tool: 3HAC081310-001Release the brakes of the axis-1 motor with
+the brake release tool.
+1 Turn off the brake release tool.
+2 Connect the tool to the R2.MP1
+connector.
+3 Release the brakes by turning on the
+brake release tool and pressing the
+brake release button on the tool.
+DANGER
+Handling the tool incorrectly will cause
+serious injury.
+Read and follow enclosed user instructions
+for the tool.
+8
+User instructions are enclosed with the
+tool.
+xx2100000666
+Lifting accessory (chain): 3HAC15556-1Use caution and lift the motor straight up
+to get the pinion parted from the gear.
+9
+Lifting accessory, motor: 3HAC14459-1.
+xx1200001072
+Disconnect the brake release tool / 24 VDC
+power supply.
+10
+Continuesonnextpage
+Product manual - IRB 6700 527
+3HAC044266-001 Revision: AL
+© Copyright 2013 - 2026 ABB. All rights reserved.
+4 Repair
+4.7.1 Replacing the axis-1 motor
+Continued

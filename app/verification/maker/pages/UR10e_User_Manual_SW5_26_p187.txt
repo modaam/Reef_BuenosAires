@@ -1,0 +1,34 @@
+14.2. Stopping Time and Stopping Distance
+Description
+NOTICE
+Youcansetuser-definedsafetyratedmaximumstoppingtimeand
+distance.
+Ifuser-definedsettingsareused,theprogramspeedisdynamically
+adjustedtoalwayscomplywiththeselectedlimits.
+ThegraphicaldataprovidedforJoint0(base),Joint1(shoulder)andJoint2(elbow)is
+validforstoppingdistanceandstoppingtime:
+• Category0
+• Category1
+• Category2
+TheJoint0testwascarriedoutusingahorizontalmovement,wheretherotationalaxis
+wasperpendiculartotheground.FortheJoint1andJoint2tests,therobotfolloweda
+verticaltrajectory,wheretherotationalaxeswereparalleltotheground,andthestopwas
+donewhiletherobotwasmovingdownward.
+TheY-axisisthedistancefromwherethestopisinitiatedtothefinalposition.
+ThepayloadCoGisatthetoolflange.
+Thevaluesillustratedbelowrepresenttwoscenarios,robotswithamaximumpayloadof
+10kg,androbotswithamaximumpayloadof12.5kg.
+14.2.1. Robot Scenario 1: 10 kg.
+Joint0
+(BASE)
+Stopping
+distancein
+metersfor
+33%of10kg
+Stopping
+distancein
+metersfor
+66%of10kg
+UserManual 190 UR10e
+14. RiskAssessment
+Copyright©2009–2026byUniversal Robots A/S.Allrightsreserved.

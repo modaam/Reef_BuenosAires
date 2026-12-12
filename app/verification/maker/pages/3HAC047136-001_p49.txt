@@ -1,0 +1,43 @@
+2.3.2 Unpacking the controller
+General
+Read the safety regulations and other instructions before unpacking the controller,
+see Safety on page 19.
+The installation must be done by qualified installation personnel and should conform
+to all national and local codes.
+When unpacking the cabinet, inspect that it was not damaged during transport.
+Note
+If the controller is going to be stored before unpacking and installation, read the
+following information regarding storage conditions.
+Storage conditions
+The table below shows the recommended storage conditions for the IRC5 controller:
+ValueParameter
+-25°C (-13°F)Min. ambient temperature
++55°C (+131°F)Max. ambient temperature
++70°C (+158°F)Max. ambient temperature (short periods,
+max 24 h)
+After storage, the operating conditions inside the controller must be met for at least
+6 hours before switching on the controller (see Operating conditions on page 49).
+The robot controller shall only be stored indoors, in an environment that is dry and
+dust-free. In addition, wind, temperature fluctuations, and condensation shall be
+avoided.
+Operating conditions
+The table below shows the allowed operating conditions for the IRC5 controller:
+ValueParameter
+0°C (32°F)Min. ambient temperature
++45°C (113°F)Max. ambient temperature
++52°C (125.6°F)Max. ambient temperature (option)
+Note
+The humidity conditions shall apply with the environmental conditions EN
+60721-3-3, climatic class 3K3. For temperatures 0-30°C, the relative humidity
+must not exceed 85%. For temperatures exceeding 30°C, the absolute humidity
+must not exceed 25g/m3.
+If the environmental conditions in EN 60721-3-3, climatic class 3K3, are not
+possible to meet at the installation site, desiccant bags can be placed inside the
+controller to achieve corresponding conditions. The desiccant bags must be
+replaced regularly to maintain approved operating conditions.
+Continues on next page
+Product manual - IRC5 49
+3HAC047136-001 Revision: AI
+© Copyright 2004-2026 ABB. All rights reserved.
+2 Installation and commissioning
+2.3.2 Unpacking the controller

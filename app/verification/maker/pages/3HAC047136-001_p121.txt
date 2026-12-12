@@ -1,0 +1,43 @@
+Small robots (up to IRB 1600-1660)
+The following illustration shows the drive units. The table specifies which units
+may be fitted in which positions.
+en0800000293
+NoteArt. no.DescriptionIdentificationPos.
+3HAC035301-001Main Drive UnitDSQC 406Y1, Y2, Z1, Z2
+MDU-430A
+Required if any
+Additional Drive
+Unit is used.
+3HAC035381-001Additional Rectifier
+Unit
+ARU-430A
+DSQC 417X1, X2
+For first addition-
+al axis
+3HAC030923-001Additional Drive
+Unit
+DSQC 664X3
+ADU-790A
+For second addi-
+tional axis
+3HAC030923-001Additional Drive
+Unit
+DSQC 664Y3
+ADU-790A
+For third addition-
+al axis
+3HAC030923-001Additional Drive
+Unit
+DSQC 664Z3
+ADU-790A
+Medium and large robots
+The following illustration shows the drive units. The table specifies which units
+may be fitted in which positions.
+en0800000292
+Continues on next page
+Product manual - IRC5 121
+3HAC047136-001 Revision: AI
+© Copyright 2004-2026 ABB. All rights reserved.
+2 Installation and commissioning
+2.6.2 Configuration of the drive system
+Continued

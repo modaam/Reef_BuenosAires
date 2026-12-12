@@ -1,0 +1,53 @@
+Reference
+Every 40,000 hours i
+Every 20,000 hours i
+Every 12,000 hours i
+Every 36 months
+Every 24 months
+Every 18 months
+Every 12 months
+Every 6 months
+Regularly
+Maintenance activities
+Inspectingtheaxis-1
+mechanicalstoppinon
+page158
+xInspecting the mechanical stop
+Replacement/changing activities
+Changingoil,axis-1
+gearboxonpage168xChanging the oil in axis-1 gearbox
+Changingoil,axis-2
+gearboxonpage175xChanging the oil in axis-2 gearbox
+Changingoil,axis-3
+gearboxonpage180xChanging the oil in axis-3 gearbox
+Changingoil,axis-4
+gearboxonpage186xChanging the oil in axis-4 gearbox
+Changingoil,axis-5
+gearboxonpage190xChanging the oil in axis-5 gearbox
+Changingoil,axis-6
+gearboxonpage194xChanging the oil in axis-6 gearbox
+ReplacingtheSMB
+batteryonpage199x ivReplacing the SMB battery pack
+Lubrication activities
+Lubricatingthespherical
+rollerbearing,balancing
+deviceonpage202
+x vLubricating the balancing device bearings
+Overhaul
+xOverhaul of complete robot
+i Operating hours counted by the DTC = Duty time counter.
+ii Only valid for robots that are equipped with Type B motors.
+Type B motors include evacuation on the motor flange to indicate failure of primary sealing between
+the gearbox and the motor. Robots with protection type Foundry Plus have a sight glass installed
+in the evacuation holes.
+See TypeAvstypeBmotorsonpage859.
+iii Replace when damage or cracks is detected or life limit is approaching that specified in section
+Expectedcomponentlifeonpage125.
+iv The battery is to be replaced at given maintenance interval or at battery low alert.
+v Always lubricate the front eye bearing after refitting the shaft of the balancing device.
+124 Product manual - IRB 6700
+3HAC044266-001 Revision: AL
+© Copyright 2013 - 2026 ABB. All rights reserved.
+3 Maintenance
+3.2.2 Maintenance schedule
+Continued

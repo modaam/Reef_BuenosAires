@@ -1,0 +1,10 @@
+1.9.4 Robot stopping distances and times
+Introduction
+The stopping distances and times for category 0 and category 1 stops, as required
+by EN ISO 10218-1 Annex B, are listed in Product specification - Robot stopping
+distances according to ISO 10218-1 (3HAC048645-001).
+102 Product specification - IRB 6700
+3HAC044265-001 Revision: Z
+© Copyright 2013 - 2026 ABB. All rights reserved.
+1 Description
+1.9.4 Robot stopping distances and times

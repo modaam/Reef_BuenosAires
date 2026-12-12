@@ -1,0 +1,33 @@
+NoteAction
+CAUTION
+The lower and upper arms together weigh (accord-
+ing to variants) .
+510 kg (IRB6700-235/2.65,-205/2.80,-175/3.05,
+-150/3.20,-200/2.60,-155/2.85)
+525 kg (IRB6700-220/2.65LID,-200/2.80LID,-
+155/3.05LID,-145/3.20LID,-175/2.60LID,-
+140/2.85LID)
+All lifting accessories used must be sized accord-
+ingly!
+1
+Lifting eye: 3HAC16131-1Fit a lifting eye to the wrist.2
+xx1200001133
+Lifting shackle: SA-10-8-NA1Fit a lifting shackle in the wrist lifting eye.3
+xx1200001234
+xx1200001251
+Insert a M8x50 securing screw, not more than 10-
+15 mm, into the screw hole shown in the figure.
+This is done to secure the roundsling from gliding
+when lifting.
+If DressPack cable package is installed: use the
+ball joint housing instead, in the same way.
+4
+Continuesonnextpage
+Product manual - IRB 6700 233
+3HAC044266-001 Revision: AL
+© Copyright 2013 - 2026 ABB. All rights reserved.
+4 Repair
+4.3.3 Attaching lifting accessories to an un-separated lower and upper arm (IRB 6700-235/2.65, -220/2.65
+LID, -205/2.80, -200/2.80 LID, -175/3.05, -155/3.05 LID, -150/3.20, -145/3.20 LID, IRB 6700-200/2.60,
+-175/2.60 LID, -155/2.85, -140/2.85 LID)
+Continued

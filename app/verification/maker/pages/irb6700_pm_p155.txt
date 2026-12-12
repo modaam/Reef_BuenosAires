@@ -1,0 +1,51 @@
+45°
+20°
+70°
+890 50
+570 55
+ 65° 
+! !
+!
+4x
+IRB 6700, m = 1160 - 1600 kg / 2557 - 3527 lbs
+3HAC 046732-001 / 00
+4x, 2000kg, 2,5 m
+1x, 2000 kg, 2 m/2,5 m       1x, 2000 kg, 2 m 
+45°
+20°
+70°
+890 50
+570 55
+ 65° 
+xx1300001084
+Instruction label
+Lifting of robot
+C
+!
+1
+2
+3 4 5 6
+3HAC 8225-1/xx
+xx1300001083
+Instruction label
+Brake release
+Moving robot
+Brake release buttons
+D
+Oil specification labelE
+Grease specification labelF
+Complete oil specificationG
+3HAC 9526-1/04
+!
+xx1300001086
+Warning label
+Do not dismantle
+Stored energy
+H
+Continuesonnextpage
+Product manual - IRB 6700 155
+3HAC044266-001 Revision: AL
+© Copyright 2013 - 2026 ABB. All rights reserved.
+3 Maintenance
+3.3.10 Inspecting the information labels
+Continued

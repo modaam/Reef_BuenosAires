@@ -1,0 +1,23 @@
+1.4.2 Technical data
+Weight, robot
+The table shows the weight of the robot.
+The weight does not include the weight of the DressPack.
+WeightRobot model
+1300 kgIRB 6700
+Note
+The weight does not include tools and other equipment fitted on the robot.
+The weight does not include the weight of the DressPack.
+Mounting positions
+The table shows valid mounting options for the manipulator.
+NoteInstallation angleMounting option
+0°Floor mounted
+Note
+The actual mounting angle must always be configured in the system parameters,
+otherwise the performance and lifetime is affected. See the product manual for
+details.
+Continues on next page
+Product specification - IRB 6700 21
+3HAC080365-001 Revision: M
+© Copyright 2021 - 2026 ABB. All rights reserved.
+1 Description
+1.4.2 Technical data

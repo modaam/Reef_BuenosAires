@@ -1,0 +1,51 @@
+NoteAction
+Guide pin, M10x150: 3HAC15521-2Fit guide pins in opposite holes.5
+Always use guide pins in pairs.
+Tip
+Lubricate the guide pins with some grease
+to make the motor slide better.
+CAUTION
+Whenever parting/mating motor and gear-
+box, the gears may be damaged if excess-
+ive force is used.
+6
+Removal tool kit M12 and M14:
+3HAC057339-002
+If required, press the motor out of its posi-
+tion by using the removal tool in opposite
+holes of the motor.
+7
+Removal tool kit M12 and M14:
+3HAC057339-002
+Depending on motor type A or B, see
+Identifyingthemotorbyarticlenumberon
+page859
+Always use removal tools in pairs.
+Disconnect the 24 VDC power supply.8
+CAUTION
+The motor weighs 28 kg.
+All lifting accessories used must be sized
+accordingly.
+9
+Carefully lift the motor out on the guide
+pins, in order to get the pinion away from
+the gear and let it rest on the guide pins.
+10
+Lifting accessory, motor: 3HAC15534-1Fasten the lifting accessory. Attach the
+lifting chain to the accessory and an over-
+head crane.
+11
+Lifting accessory (chain): 3HAC15556-1
+Make sure the pinion is not damaged.Remove the motor by sliding it out on the
+guide pins and lift it off.
+12
+xx1200001118
+Refitting the motor
+These procedures describes how to refit the motor.
+Continuesonnextpage
+542 Product manual - IRB 6700
+3HAC044266-001 Revision: AL
+© Copyright 2013 - 2026 ABB. All rights reserved.
+4 Repair
+4.7.2 Replacing the axis-2 motor
+Continued

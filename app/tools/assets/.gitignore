@@ -1,0 +1,6 @@
+# downloaded upstream sources, environments and intermediates are recreated by scripts/build_all.sh
+sources/
+.venv/
+node_modules/
+build/
+__pycache__/

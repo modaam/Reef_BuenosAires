@@ -1,0 +1,20 @@
+6.20 TypeMains
+6.20.1 TheMainstype
+Overview
+This section describes the type Mains, which belongs to the topic Motion. Each
+parameter of the type is described in a separate information topic in this section.
+Typedescription
+The type Mains defines the drive system's mains power tolerance. The parameters
+of the Mains type have nominal values. For more information, see Mains Tolerance
+Min on page 664, Mains Tolerance Max on page 665, and How to optimize drive
+system parameters on page 489.
+The parameters of the type Mains can be used to improve the robot's performance
+by adjusting them according to the robot's actual installation.
+CAUTION
+Parameter settings outside the range of the robot's installation may negatively
+affect the robot's performance.
+662 Technical reference manual - System parameters
+3HAC050948-001 Revision: AD
+© Copyright 2004-2026 ABB. All rights reserved.
+6 TopicMotion
+6.20.1 The Mains type

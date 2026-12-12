@@ -1,0 +1,16 @@
+Payload[kg]
+Centerofgravityoffset[mm]
+Therelationshipbetweentheratedpayloadandthecenterofgravityoffset.
+Payload
+inertia
+Youcanconfigurehighinertiapayloads,ifthepayloadissetcorrectly.
+Thecontrollersoftwareautomaticallyadjustsaccelerationswhenthefollowingparameters
+arecorrecltyconfigured:
+• Payloadmass
+• Centerofgravity
+• Inertia
+YoucanusetheURSimtoevaluatetheaccelerationsandcycletimesoftherobotmotions
+withaspecificpayload.
+UserManual 98 UR10e
+9. EndEffectorIntegration
+Copyright©2009–2026byUniversal Robots A/S.Allrightsreserved.

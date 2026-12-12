@@ -1,0 +1,22 @@
+6.4.23 ThermalSupervisionSensitivityRatio
+Parent
+Thermal Supervision Sensitivity Ratio belongs to the type Arm, in the topic Motion.
+Description
+The parameter Thermal Supervision Sensitivity Ratio can be used for installation
+adjustment parameter (0.5 = approximate disconnected supervision)
+Usage
+If the error occurs, in spite of cold motor due to extra cooling or low ambient
+temperature, the sensitivity of the thermal supervision can be reduced. Decrease
+the system parameter Thermal Supervision Sensitivity Ratio in steps of 0.1. Check
+the motor temperature during and after tuning.
+Allowedvalues
+A value from 0.5 to 2.0.
+Default value is 1.0.
+Note
+With too low value the supervision is deactivated and the motor can be overheated
+and damaged.
+Technical reference manual - System parameters 523
+3HAC050948-001 Revision: AD
+© Copyright 2004-2026 ABB. All rights reserved.
+6 TopicMotion
+6.4.23 Thermal Supervision Sensitivity Ratio

@@ -1,0 +1,45 @@
+TypeDescriptionSpare part no.
+DSQC1004DeviceNet Slave Fieldbus Adapter3HAC045973-001D
+DSQC1006DeviceNet Master/Slave PCIexpress3HAC043383-001E
+DSQC1005PROFIBUS-DP Master PCIexpress3HAC044872-001E
+-Fan3HAC026525-001F
+DSQC 615RS-232/422 Converter3HAC14944-1-
+Miscellaneous parts
+The illustration below shows the placement of the Miscellaneous parts in the
+recommended spare part list.
+xx0600002683
+NoteDescriptionSpare part no.
+1.2kVATransformer unit 400-480V3HAC037015-001C
+4.2kVATransformer unit 200-220V3HAC037016-001C
+4.2kVATransformer unit 400V3HAC037017-001C
+4.2kVATransformer unit 440-600V3HAC037018-001C
+6kVATransformer unit 200-600V3HAC024180-001C
+13kVATransformer unit 200-600V3HAC024138-001C
+52°CHeat exchange unit3HAC038564-001A
+Low voltage sys-
+tems, IRB 120-
+1600
+Bleeder 1.8 kW ass.3HAC035583-001D
+High voltage sys-
+tems, IRB 2600-
+7600
+Bleeder Unit, 2 kW3HAC032586-001
+IRB 8700Bleeder 4 kW ass.3HAC050878-001
+45°C/52°CFan3HAC029105-001B
+Fan3HAC029105-001G
+Part of option
+1170-1
+Sensor controlled fan3HAC054680-001G
+Part of option
+1170-1
+Temp sensor with sensor bracket for
+sensor controlled fan
+3HAC054852-001
+OptionMoist dust filter3HAC027697-001E
+Continues on next page
+334 Product manual - IRC5
+3HAC047136-001 Revision: AI
+© Copyright 2004-2026 ABB. All rights reserved.
+7 Spare parts
+7.1 Controller parts
+Continued

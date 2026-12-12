@@ -1,0 +1,24 @@
+Operating conditions, robot
+The table shows the allowed operating conditions for the robot:
+ValueParameter
++5°Ci (41°F)Minimum ambient temperature
++50°C (122°F)Maximum ambient temperature
+Maximum 95% at constant temper-
+ature.
+Maximum ambient humidity
+i At low environmental temperature (below 10° C) a warm-up phase is recommended to be run with
+the robot. Otherwise there is a risk that the robot stops or runs with lower performance due to
+temperature dependent oil and grease viscosity.
+Protection classes, robot
+The table shows the available protection types of the robot, with the corresponding
+protection class.
+Protection class iProtection type
+IP67Manipulator, protection type Standard
+IP67Manipulator, protection type Foundry Plus
+i According to IEC 60529.
+48 Product manual - IRB 6700
+3HAC044266-001 Revision: AL
+© Copyright 2013 - 2026 ABB. All rights reserved.
+2 Installation and commissioning
+2.2.2 Technical data
+Continued

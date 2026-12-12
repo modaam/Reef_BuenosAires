@@ -1,0 +1,13 @@
+Tosecurethe
+robotarm
+1. Placetherobotarmonthesurfaceonwhichitistobemounted.Thesurface
+mustbeevenandclean.
+2. Tightenthefour8.8strength,M8boltstoatorqueof20Nm.
+(TorquevalueshavebeenupdatedSW5.18.Earlierprintedversionwillshow
+differentvalues)
+3. Ifaccuratere-mountingoftherobotisrequired,usetheØ8mm.holeandØ8x13
+mm.slotwithcorrespondingISO2338Ø8h6positioningpinsinthemounting
+plate.
+UR10e 43 UserManual
+6. AssemblyandMounting
+Copyright©2009–2026byUniversal Robots A/S.Allrightsreserved.

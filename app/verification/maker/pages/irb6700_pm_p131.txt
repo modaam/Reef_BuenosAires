@@ -1,0 +1,26 @@
+Inspecting the oil level in axis-1 gearbox
+Use this procedure to inspect the oil level in the gearbox.
+NoteAction
+DANGER
+Turn off all:
+• electric power supply
+• hydraulic pressure supply
+• air pressure supply
+to the robot, before entering the robot
+working area.
+1
+WARNING
+Handling gearbox oil involves several
+safety risks, see Gearboxlubricants(oilor
+grease)onpage36.
+2
+Make sure that the oil temperature is +25°C
+± 10°C.
+3
+Continuesonnextpage
+Product manual - IRB 6700 131
+3HAC044266-001 Revision: AL
+© Copyright 2013 - 2026 ABB. All rights reserved.
+3 Maintenance
+3.3.2 Inspecting the oil level in axis-1 gearbox
+Continued

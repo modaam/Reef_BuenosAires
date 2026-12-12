@@ -1,0 +1,32 @@
+NoteAction
+CAUTION
+The complete arm system weigh (according to
+variants) .
+1100 kg (IRB6700-235/2.65,-205/2.80,-175/3.05,
+-150/3.20,-200/2.60,-155/2.85)
+1115 kg (IRB6700-220/2.65LID,-200/2.80LID,-
+155/3.05LID,-145/3.20LID,-175/2.60LID,-
+140/2.85LID)
+All lifting accessories used must be sized accord-
+ingly.
+2
+Lifting eye: 3HAC16131-1Fit a lifting eye to the wrist.3
+xx1200001133
+Lifting shackle: SA-10-8-NA1Fit a lifting shackle in the wrist lifting eye.4
+xx1200001234
+Roundsling, 1.5 m: Length: 1.5 m.
+Lifting capacity: 2,000 kg.
+Run a roundsling through the hole in the frame.
+Attach the roundsling choked. See figure!
+5
+xx1200001209
+xx1400000730
+Continuesonnextpage
+222 Product manual - IRB 6700
+3HAC044266-001 Revision: AL
+© Copyright 2013 - 2026 ABB. All rights reserved.
+4 Repair
+4.3.1 Attaching lifting accessories to complete arm system (IRB 6700-235/2.65, -220/2.65 LID, -205/2.80,
+-200/2.80 LID, -175/3.05, -155/3.05 LID, -150/3.20, -145/3.20 LID, IRB 6700-200/2.60, -175/2.60 LID,
+-155/2.85, -140/2.85 LID)
+Continued

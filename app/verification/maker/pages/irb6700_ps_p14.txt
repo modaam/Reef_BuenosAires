@@ -1,0 +1,20 @@
+1.1.2 Different robot variants
+Robot variants
+The following standard robot variants are available.
+Reach (m)Handling capacity for LeanID (kg)Handling capacity (kg)Robot version
+2.65 m220 kg235 kgIRB 6700
+2.80 m200 kg205 kgIRB 6700
+2.60 m175 kg200 kgIRB 6700
+3.05 m155 kg175 kgIRB 6700
+2.85 m140 kg155 kgIRB 6700
+3.20 m145 kg150 kgIRB 6700
+2.70 m270 kg300 kgIRB 6700
+3.00 m220 kg245 kgIRB 6700
+Note
+If option 780-4, LeanID is selected, the payload will decrease as stated above,
+for detailed information see Load diagrams on page 48
+14 Product specification - IRB 6700
+3HAC044265-001 Revision: Z
+© Copyright 2013 - 2026 ABB. All rights reserved.
+1 Description
+1.1.2 Different robot variants

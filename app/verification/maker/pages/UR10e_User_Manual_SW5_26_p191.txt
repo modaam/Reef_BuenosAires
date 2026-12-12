@@ -1,0 +1,28 @@
+14.2.2. Robot Scenario 2: 12.5 kg.
+Joint0
+(BASE)
+Stopping
+distancein
+metersfor
+33%of
+12.5kg
+Stopping
+distancein
+metersfor
+66%of
+12.5kg
+Stopping
+distancein
+metersfor
+maximum
+payloadof
+12.5kg
+Joint0
+(BASE)
+Stoppingtime
+insecondsfor
+33%of
+12.5kg
+UserManual 194 UR10e
+14. RiskAssessment
+Copyright©2009–2026byUniversal Robots A/S.Allrightsreserved.
