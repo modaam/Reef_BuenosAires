@@ -38,11 +38,35 @@
   padding-left: 18px;
   border-bottom: var(--hair);
 }
-.sidebar__word {
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+/* Brand lockup: mark + lowercase wordmark, tagline underneath. Sized by the element's font-size. */
+.brand {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.28em;
+  color: var(--ink);
+}
+.brand__lockup {
+  display: flex;
+  align-items: center;
+  gap: 0.38em;
+}
+.brand__word {
+  font-family: 'Inter', var(--font-sans);
+  font-size: 1.1em;
+  font-weight: 800;
+  letter-spacing: -0.03em;
   line-height: 1;
+  /* lowercase letters sit low in their line box: lift them to the optical centre of the mark */
+  transform: translateY(-0.06em);
+}
+.brand__tag {
+  font-family: var(--font-mono);
+  font-size: max(8.5px, 0.4em);
+  letter-spacing: 0.16em;
+  line-height: 1;
+  color: var(--ink-2);
+  white-space: nowrap;
 }
 .sidebar__nav {
   display: flex;
@@ -182,7 +206,8 @@
     padding: 0;
     margin: 0 -8px 10px;
   }
-  .sidebar__word,
+  .sidebar__brand .brand__word,
+  .sidebar__brand .brand__tag,
   .navitem__label,
   .navitem__kbd,
   .sidebar__plant {
@@ -704,15 +729,8 @@ button.pcrumb:hover {
   text-align: center;
 }
 .startup__brand {
-  display: flex;
   align-items: center;
-  gap: 12px;
-}
-.startup__word {
-  font-size: 34px;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1;
+  margin-bottom: 4px;
 }
 .startup__tag {
   font-size: var(--fs-m);

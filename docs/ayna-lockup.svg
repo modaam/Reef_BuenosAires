@@ -1,0 +1,16 @@
+<svg viewBox="0 0 300 100" width="300" height="100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ayna, predictive maintenance">
+  <style>
+    .ink { color: #111113; fill: #111113; }
+    .sub { fill: #5d5d66; }
+    @media (prefers-color-scheme: dark) {
+      .ink { color: #f4f4f5; fill: #f4f4f5; }
+      .sub { fill: #a1a1aa; }
+    }
+  </style>
+  <g class="ink" transform="translate(4 6) scale(0.56)">
+    <polygon points="46,0 46,100 0,100" fill="currentColor"/>
+    <polygon points="57,11 57,97 94,97" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/>
+  </g>
+  <text class="ink" x="72" y="53" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="800" font-size="60" letter-spacing="-1.8">ayna</text>
+  <text class="sub" x="5" y="88" font-family="'DM Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" letter-spacing="2.6">predictive maintenance</text>
+</svg>

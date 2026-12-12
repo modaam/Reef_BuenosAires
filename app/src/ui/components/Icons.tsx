@@ -243,12 +243,28 @@ export function StepIcon({ kind, size = 16 }: { kind: ProcedureStep['kind']; siz
   return <I size={size} />;
 }
 
-/** The Reef mark: a solid square (the robot) with its blue twin outline offset behind it. */
+/**
+ * The Ayna mark ("ayna" = mirror): a solid triangle (the robot) and its outlined mirror image (the twin).
+ * Drawn in currentColor, so it follows the text colour around it.
+ */
 export function ReefMark({ size = 18 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 18 18" aria-hidden="true" className="reef-mark">
-      <rect x="5.5" y="1.5" width="11" height="11" fill="none" stroke="#2F5BFF" strokeWidth="1.1" />
-      <rect x="1.5" y="5.5" width="11" height="11" fill="#14140F" />
+    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" className="reef-mark">
+      <polygon points="46,0 46,100 0,100" fill="currentColor" />
+      <polygon points="57,11 57,97 94,97" fill="none" stroke="currentColor" strokeWidth="6" strokeLinejoin="round" />
     </svg>
+  );
+}
+
+/** The lockup: mark, lowercase wordmark to its right, optional tagline underneath. */
+export function Wordmark({ size = 20, tagline = false, className }: { size?: number; tagline?: boolean; className?: string }) {
+  return (
+    <span className={className ? `brand ${className}` : 'brand'} style={{ fontSize: size }}>
+      <span className="brand__lockup">
+        <ReefMark size={size} />
+        <span className="brand__word">ayna</span>
+      </span>
+      {tagline && <span className="brand__tag">predictive maintenance</span>}
+    </span>
   );
 }

@@ -65,7 +65,7 @@ function Chrome({ children, title }: { children: React.ReactNode; title: string 
   return (
     <div style={{ display: 'flex', height: '100%' }}>
       <div style={{ width: 200, borderRight: '1px solid #DEDCD3', background: '#fff', padding: 16 }}>
-        <div style={{ fontWeight: 600, fontSize: 15 }}>Reef</div>
+        <div style={{ fontWeight: 600, fontSize: 15 }}>Ayna</div>
         <div style={{ ...mono, marginTop: 4 }}>Plant 1</div>
       </div>
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>

@@ -11,16 +11,14 @@ const HOLD_LOADING = import.meta.env.DEV && new URLSearchParams(window.location.
 const SHOW_ERROR = import.meta.env.DEV && new URLSearchParams(window.location.search).has('ui-error');
 const MIN_INTRO_MS = 600;
 
-/** Tab icon: the Reef mark, as an SVG data URL (the page ships without one). */
+/** Tab icon: the Ayna mark (normally linked from index.html; this is the fallback). */
 function useFavicon() {
   useEffect(() => {
     if (document.querySelector('link[rel~="icon"]')) return;
-    const svg =
-      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'><rect width='18' height='18' fill='%23F5F4EF'/><rect x='5.5' y='1.5' width='11' height='11' fill='none' stroke='%232F5BFF' stroke-width='1.3'/><rect x='1.5' y='5.5' width='11' height='11' fill='%2314140F'/></svg>";
     const link = document.createElement('link');
     link.rel = 'icon';
     link.type = 'image/svg+xml';
-    link.href = `data:image/svg+xml,${svg}`;
+    link.href = '/favicon.svg';
     document.head.appendChild(link);
   }, []);
 }

@@ -1,6 +1,8 @@
-# Reef
+# Ayna
 
-**Digital twins for factory robots.** Reef runs each robot next to a physics twin, compares what the robot does with what the twin expects, finds the part that is degrading, and shows the maintenance procedure and its cost. It also lets you test changes on a copy of the twin instead of on the real machine.
+<img src="docs/ayna-lockup.svg" alt="ayna, predictive maintenance" width="240">
+
+**Digital twins for factory robots.** Ayna runs each robot next to a physics twin, compares what the robot does with what the twin expects, finds the part that is degrading, and shows the maintenance procedure and its cost. It also lets you test changes on a copy of the twin instead of on the real machine.
 
 **Live demo:** https://reef-sand-eight.vercel.app (use Chrome)
 
@@ -8,7 +10,7 @@
 
 ## Why
 
-Testing and maintaining production robots on the real machine is slow, costly and sometimes dangerous. Maintenance usually follows a fixed calendar, whatever the machine has actually been through. Reef's approach:
+Testing and maintaining production robots on the real machine is slow, costly and sometimes dangerous. Maintenance usually follows a fixed calendar, whatever the machine has actually been through. Ayna's approach:
 
 - **Test on the twin, not on the machine.** Change the payload, speed, supply voltage or room temperature and see what happens to load, heat, energy and gearbox life.
 - **Track each robot against its own twin.** The twin says what a healthy robot should draw, heat up to and consume for the same motion. The gap is the health signal.
@@ -152,7 +154,7 @@ See `reports/Physics verification.md` for what has and has not been verified.
 | UR10e model data and meshes | [Universal_Robots_ROS2_Description](https://github.com/UniversalRobots/Universal_Robots_ROS2_Description) | BSD-3-Clause |
 | ABB IRB 6700 kinematics and meshes | [ros-industrial/abb](https://github.com/ros-industrial/abb) | Apache-2.0 |
 
-Licence texts and attribution for the meshes are in `app/public/models/*/LICENSE.txt`. Product and company names are trademarks of their owners; Reef is not affiliated with ABB or Universal Robots.
+Licence texts and attribution for the meshes are in `app/public/models/*/LICENSE.txt`. Product and company names are trademarks of their owners; Ayna is not affiliated with ABB or Universal Robots.
 
 ## Licence
 

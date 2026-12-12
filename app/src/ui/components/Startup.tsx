@@ -1,17 +1,14 @@
 /** Loading and error screens. */
 import { getRuntimeError } from '../../app/runtime';
 import { LAYOUT } from '../../sim/layout';
-import { ReefMark } from './Icons';
+import { Wordmark } from './Icons';
 import { Button, cx } from './Primitives';
 
 export function LoadingScreen({ leaving }: { leaving?: boolean }) {
   return (
     <div className={cx('startup', leaving && 'is-leaving')} role="status" aria-live="polite">
       <div className="startup__center">
-        <div className="startup__brand">
-          <ReefMark size={30} />
-          <span className="startup__word">Reef</span>
-        </div>
+        <Wordmark size={34} tagline className="startup__brand" />
         <p className="startup__tag">Robots and their physics twins, side by side.</p>
         <div className="startup__bar" aria-hidden="true">
           <span />
@@ -35,10 +32,7 @@ export function ErrorScreen() {
   return (
     <div className="startup startup--error" role="alert">
       <div className="startup__center">
-        <div className="startup__brand">
-          <ReefMark size={30} />
-          <span className="startup__word">Reef</span>
-        </div>
+        <Wordmark size={34} tagline className="startup__brand" />
         <p className="startup__err-title">The plant could not start.</p>
         <p className="startup__tag">The robots and their twins did not load. Reloading usually fixes it.</p>
         {msg && <pre className="startup__msg mono">{msg}</pre>}
