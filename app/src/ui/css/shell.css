@@ -412,13 +412,9 @@
   gap: 8px;
   padding: 0 10px 0 12px;
 }
-.demobtn__label {
-  color: var(--ink);
-}
-.demobtn__sep {
-  width: 1px;
-  height: 14px;
-  background: var(--rule);
+.demobtn__icon {
+  color: var(--ink-2);
+  flex: none;
 }
 .demobtn__time {
   color: var(--ink-2);

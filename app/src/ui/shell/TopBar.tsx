@@ -1,7 +1,7 @@
 /**
  * Top bar, inside the white panel: the breadcrumb (plant first; section and item only on nested pages) on the left,
- * then findings, Ask AI and the Demo menu on the right. Everything demo-only (plant clock, speed, scenarios, resets)
- * lives in the Demo menu so the bar itself stays clean.
+ * then findings, Ask AI and the plant clock on the right. The plant clock opens time speed, scenarios and resets,
+ * so the bar itself stays clean.
  */
 import { useRef, useState } from 'react';
 import { getEngine, getOps, useTick } from '../../app/runtime';
@@ -15,7 +15,7 @@ import { routeToHash, useRoute, type Route } from '../lib/router';
 import { findingById, robotById, robotShort, sortFindings, useRevision, workOrderById } from '../lib/sim';
 import { STAGE } from '../lib/words';
 import { windowText } from '../blocks/findings';
-import { IconBell, IconChat, IconChevronDown, IconPause, IconPlay, IconSlash } from '../components/Icons';
+import { IconBell, IconChat, IconChevronDown, IconClock, IconPause, IconPlay, IconSlash } from '../components/Icons';
 import { Seg, StageBadge, cx } from '../components/Primitives';
 import { useAsk } from '../ask/store';
 import { Popover } from './Popover';
@@ -201,7 +201,7 @@ function AskButton() {
   );
 }
 
-/* ── Demo menu: plant clock, speed, scenarios, resets ──────────────────────── */
+/* ── Plant clock menu: plant time, speed, scenarios, resets ─────────────────── */
 
 const SPEEDS: { value: number; label: string; title: string }[] = [
   { value: 1, label: 'Live', title: 'Real time' },
@@ -232,15 +232,15 @@ function DemoMenu() {
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-haspopup="dialog"
-        title="Demo controls: plant time, speed and failure scenarios"
+        title="Plant time, speed and scenarios"
+        aria-label={`Plant time ${c.hm}, ${paused ? 'paused' : speedLabel(timeScale)}. Speed and scenarios`}
       >
-        <span className="demobtn__label">Demo</span>
-        <span className="demobtn__sep" aria-hidden="true" />
+        <IconClock size={14} className="demobtn__icon" />
         <span className="demobtn__time">{c.hm}</span>
         <span className={cx('demobtn__speed', paused && 'is-paused')}>{paused ? 'Paused' : speedLabel(timeScale)}</span>
         <IconChevronDown size={12} className="demobtn__chev" />
       </button>
-      <Popover open={open} onClose={() => setOpen(false)} anchor={btn} role="dialog" label="Demo controls" className="pop--demo">
+      <Popover open={open} onClose={() => setOpen(false)} anchor={btn} role="dialog" label="Plant time and scenarios" className="pop--demo">
         <DemoPanel close={() => setOpen(false)} />
       </Popover>
     </div>

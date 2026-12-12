@@ -1,5 +1,5 @@
 /**
- * A floating layer anchored to its trigger: menus, the Demo controls, the shortcuts list.
+ * A floating layer anchored to its trigger: menus, the plant clock, the shortcuts list.
  * Grows from the trigger corner (scale 0.97 + fade, 160 ms in, 120 ms out). Escape and a click outside close it;
  * arrow keys move between its items. Opened from a keyboard shortcut it appears at once.
  */

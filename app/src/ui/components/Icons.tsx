@@ -214,7 +214,7 @@ export const IconArrowUp = (p: P) => (
     <path d="M8 13V3.5M4 7.5L8 3.5l4 4" />
   </Svg>
 );
-/** The demo menu's clock. */
+/** The plant clock in the top bar. */
 export const IconClock = (p: P) => (
   <Svg {...p}>
     <circle cx="8" cy="8" r="5.5" />
