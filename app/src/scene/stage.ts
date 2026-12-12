@@ -313,14 +313,14 @@ export class StageView implements HostView {
         this.glide = null;
         return;
       }
-      // Opened on a joint or part (a finding): start wide on the whole robot, hold a moment, then
+      // Opened on a joint or part (a finding): start wide on the whole robot, hold three seconds, then
       // travel in to the part, so it is clear where on the machine it sits.
       this.robotSphere(this.rig!, _wide);
       const polWide = Math.PI / 2 - THREE.MathUtils.degToRad(set.el);
       o.snap(_wide.center, azOfRobotDir(set.az), polWide, this.fitDist(_wide.radius) * 1.12);
       [az1, pol1] = this.clearView(joint, comp);
       this.glideFrom.copy(o.target);
-      this.glide = { t0: time + 0.7, dur: 2.2, from: this.glideFrom, az0: o.az, daz: wrap(az1 - o.az), pol0: o.pol, pol1, d0: o.dist, arc: 0.12 };
+      this.glide = { t0: time + 3, dur: 2.4, from: this.glideFrom, az0: o.az, daz: wrap(az1 - o.az), pol0: o.pol, pol1, d0: o.dist, arc: 0.12 };
       return;
     }
     const daz = wrap(az1 - o.az);

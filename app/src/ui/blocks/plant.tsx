@@ -66,8 +66,13 @@ function tileState(r: RobotSim, f: Finding | undefined): TileState {
 /** One robot: its live picture (the Fleet card's `RobotThumb`), its name and its state. Click → the robot. */
 function RobotTile({ r, f, st }: { r: RobotSim; f: Finding | undefined; st: TileState }) {
   const hover = useUi((s) => s.hoverRobotId === r.id);
-  // Straight to the 3D twin; with a finding, on the part it is about, so the camera travels in to it.
-  const open = () => (f && f.joint >= 0 ? goJoint(r.id, f.joint, isComponentKind(f.component) ? f.component : undefined) : goRobot(r.id, 'twin'));
+  // Straight to the 3D twin, on the broken part when one is known: the finding's joint and component,
+  // otherwise the joint the controller stopped on. The camera then travels in to it.
+  const open = () => {
+    const joint = f && f.joint >= 0 ? f.joint : isStopped(r) && r.state.stopJoint >= 0 ? r.state.stopJoint : -1;
+    if (joint < 0) return goRobot(r.id, 'twin');
+    goJoint(r.id, joint, f && f.joint === joint && isComponentKind(f.component) ? f.component : undefined);
+  };
   return (
     <article
       className={cx('mtile', st.flag && `mtile--${st.flag}`, hover && 'is-hover')}

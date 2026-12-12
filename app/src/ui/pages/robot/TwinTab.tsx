@@ -11,7 +11,7 @@ import { findingFor, findingsForRobot, jointLabel, safe, useRevision } from '../
 import { COMPONENT, GEAR, STAGE, healthTone, healthWord, isComponentKind } from '../../lib/words';
 import { FindingActions, FindingsList, windowText } from '../../blocks/findings';
 import { ComponentsCard, RELEVANT, TwinCard, lifeText } from '../../blocks/joint';
-import { JointHealthCard } from '../../blocks/robot';
+import { JointHealthCard, statusText } from '../../blocks/robot';
 import { ViewControls, ViewerCaption, ViewerCrumbs, ViewerLegend } from '../../viewer/ViewerChrome';
 import { Card, Chip } from '../../components/Primitives';
 
@@ -111,13 +111,32 @@ function Inspector({ r }: { r: RobotSim }) {
   if (joint !== null) {
     const js = r.spec.joints[joint];
     const h = safe(() => getOps().jointHealth(r.id, joint), NaN);
+    // A stop with no broken part (a collision, say): the controller names the joint, the finding is robot-level.
+    const stopHere = (r.state.mode === 'protective_stop' || r.state.mode === 'fault') && r.state.stopJoint === joint;
+    const rf = findingsForRobot(r.id).find((x) => x.joint < 0);
     return (
       <div className="insp" key={`${joint}`}>
         <header className="insp__head">
           <h2 className="insp__title">{jointLabel(r, joint)}</h2>
           <p className="insp__sub">{js ? `${js.tag} · ${GEAR[js.gearType] ?? js.gearType} ${num(js.gearRatio, 0)}:1` : ''}</p>
-          <Chip tone={healthTone(h)}>{`${healthWord(h)} · ${pct(h)}`}</Chip>
+          <Chip tone={stopHere ? 'stop' : healthTone(h)}>{stopHere ? `Stopped here · ${statusText(r).text}` : `${healthWord(h)} · ${pct(h)}`}</Chip>
         </header>
+        {stopHere && rf && (
+          <>
+            <Sheet
+              rows={[
+                ['Cause', rf.diagnosis],
+                ['Action', rf.action],
+                ...(rf.codes[0] ? ([['Code', <span className="tcard__code">{rf.codes[0].code}</span>]] as [string, ReactNode][]) : []),
+                ['Match', pct(rf.confidence)],
+              ]}
+            />
+            <FindingActions f={rf} compact />
+            <button type="button" className="linkbtn insp__more" onClick={() => goToFinding(rf)}>
+              Full diagnosis
+            </button>
+          </>
+        )}
         <ComponentsCard r={r} joint={joint} onPick={(c) => ui.selectComponent(r.id, joint, c)} label="Parts" />
       </div>
     );
