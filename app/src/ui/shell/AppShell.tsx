@@ -1,6 +1,8 @@
 /** The app: sidebar, top bar, routed page area (quick cross-fade between pages), scenario drawer. */
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { useUi } from '../../app/uiStore';
+import { AskDrawer } from '../ask/AskDrawer';
+import { useAsk } from '../ask/store';
 import { Guard } from '../components/Guard';
 import { robotById } from '../lib/sim';
 import { navigate, useRoute, type Route } from '../lib/router';
@@ -67,13 +69,16 @@ export function AppShell() {
   useEffect(() => {
     useUi.getState().setHover(null);
   }, [route.page]);
-  const drawer = useUi((s) => s.scenariosOpen);
+  const scenarios = useUi((s) => s.scenariosOpen);
+  const asking = useAsk((s) => s.open);
+  const drawer = scenarios || asking;
   return (
     <div className={drawer ? 'app is-drawer' : 'app'}>
       <Sidebar />
       <TopBar />
       <PageArea route={route} />
       <ScenarioDrawer />
+      <AskDrawer />
       <FindingWatcher />
     </div>
   );

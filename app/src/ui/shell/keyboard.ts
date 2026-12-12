@@ -2,6 +2,7 @@
 import { useEffect } from 'react';
 import { getEngine } from '../../app/runtime';
 import { useUi, type ViewMode } from '../../app/uiStore';
+import { useAsk } from '../ask/store';
 import { useLocal } from '../lib/localStore';
 import { goFleet, goLab, goMaintenance, goOverview, goRobot, upOneLevel } from '../lib/nav';
 import { getRoute } from '../lib/router';
@@ -47,6 +48,7 @@ export function useKeyboard(enabled: boolean) {
         e.preventDefault();
         if (local.findingsMenuOpen) return local.setFindingsMenuOpen(false);
         if (local.shortcutsOpen) return local.setShortcutsOpen(false);
+        if (useAsk.getState().open) return useAsk.getState().close();
         if (ui.scenariosOpen) return ui.setScenariosOpen(false);
         upOneLevel();
         return;

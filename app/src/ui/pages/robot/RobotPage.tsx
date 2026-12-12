@@ -1,4 +1,5 @@
 /** Robot page: header (identity, status with maker code, actions, previous / next) and six tabs synced to the route. */
+import { useAsk } from '../../ask/store';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { getOps, useTick } from '../../../app/runtime';
 import { useUi } from '../../../app/uiStore';
@@ -84,6 +85,9 @@ export function RobotPage({ robotId, tab }: { robotId: string; tab: RobotTab }) 
             </p>
           </div>
           <div className="rhead__actions">
+            <Button variant="secondary" onClick={() => useAsk.getState().openPanel(r.id)}>
+              Ask AI about this robot
+            </Button>
             <Button variant="secondary" icon={<IconLab size={14} />} onClick={() => goLab(r.id)}>
               Open in Test Lab
             </Button>
