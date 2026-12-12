@@ -13,6 +13,7 @@ import { goJoint, goMaintenance, goRobot, goToFinding } from '../lib/nav';
 import { plantSeries, type PlantSignal } from '../lib/plantHistory';
 import { cycleResidual, jointLabel, lineShort, robotShort, robots, safe, sortFindings, useRevision } from '../lib/sim';
 import { PROGRAM, STAGE_ORDER, type Tone } from '../lib/words';
+import { IconChevron } from '../components/Icons';
 import { Card, Dot, Micro, cx } from '../components/Primitives';
 import { predictText } from './findings';
 import { statusText } from './robot';
@@ -350,6 +351,7 @@ export function WatchList() {
             <th className="ptable__n">Life used</th>
             <th className="ptable__n">Est. remaining</th>
             <th aria-label="Share of rated life" />
+            <th aria-label="Open" />
           </tr>
         </thead>
         <tbody>
@@ -370,6 +372,9 @@ export function WatchList() {
               <td className="ptable__n num">{Number.isFinite(it.left) ? `${num(it.left, 0)}${NB}h` : '—'}</td>
               <td className="ptable__bar">
                 <LimitBar share={it.used} />
+              </td>
+              <td className="ptable__go">
+                <IconChevron size={14} />
               </td>
             </tr>
           ))}

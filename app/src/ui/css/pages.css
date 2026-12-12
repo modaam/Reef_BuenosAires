@@ -1688,6 +1688,21 @@ button.hmatrix__cell:hover {
 .ptable__bar {
   width: 24%;
 }
+/* the chevron says the row opens that joint */
+.ptable .ptable__go {
+  width: 1%;
+  padding-left: 2px;
+  color: var(--ink-3);
+  line-height: 0;
+  transition:
+    color var(--t1) var(--ease),
+    transform var(--t1) var(--ease);
+}
+.ptable tbody tr:hover .ptable__go,
+.ptable tbody tr:focus-visible .ptable__go {
+  color: var(--accent);
+  transform: translateX(2px);
+}
 .ptable__bar .lbar {
   width: 100%;
   min-width: 90px;
