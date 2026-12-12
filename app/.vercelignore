@@ -6,3 +6,4 @@ handoff
 .venv
 src/**/dev
 BUILD_SPEC.md
+.impeccable
