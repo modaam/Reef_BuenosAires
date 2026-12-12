@@ -1592,7 +1592,7 @@ button.hmatrix__cell:hover {
   min-height: 48px;
 }
 .tcard__title {
-  font-size: var(--fs-l);
+  font-size: 21px;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
@@ -1685,16 +1685,8 @@ button.hmatrix__cell:hover {
 .ptable__v {
   font-weight: 600;
 }
-.ptable__note {
-  display: block;
-  font-size: var(--fs-xs);
-  color: var(--ink-2);
-}
 .ptable__bar {
   width: 24%;
-}
-.ptable td:first-child {
-  width: 46%;
 }
 .ptable__bar .lbar {
   width: 100%;

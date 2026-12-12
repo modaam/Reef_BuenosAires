@@ -280,8 +280,6 @@ export function DiagnoseCard() {
 
 /** A bar is full at 1.25 × the limit, so the limit tick always sits at 80 % of the bar. */
 const BAR_SCALE = 1.25;
-/** A reading explains wear, or is worth a word, from this share of its limit. */
-const NEAR = 0.8;
 
 /** Load, winding temperature and current against the twin of one joint, each as a share of its limit (1 = at the limit). */
 function jointReadings(r: RobotSim, joint: number): { key: 'load' | 'winding' | 'twin'; share: number; text: string }[] {
@@ -308,9 +306,9 @@ function overLimit(): { robot: RobotSim; joint: number; text: string; share: num
   return out.sort((a, b) => b.share - a.share);
 }
 
-type GearRow = { robot: RobotSim; joint: number; used: number; left: number; reason?: string };
+type GearRow = { robot: RobotSim; joint: number; used: number; left: number };
 
-/** The gearboxes with the most life used. A joint reading near its limit is given as the reason for the wear. */
+/** The gearboxes with the most life used. */
 function gearRows(count = 4): GearRow[] {
   const rows: GearRow[] = [];
   for (const r of robots())
@@ -318,10 +316,7 @@ function gearRows(count = 4): GearRow[] {
       if (!Number.isFinite(j.gearLifeUsed)) return;
       // Life at the present duty × the share not yet used; the engine caps the life figure at 1e6 h.
       const left = Number.isFinite(j.gearLifeHours) && j.gearLifeHours < 999_999 && j.gearLifeUsed < 1 ? j.gearLifeHours * (1 - j.gearLifeUsed) : NaN;
-      const why = jointReadings(r, i)
-        .filter((x) => x.share >= NEAR)
-        .sort((a, b) => b.share - a.share)[0];
-      rows.push({ robot: r, joint: i, used: j.gearLifeUsed, left, reason: why && `wearing faster: ${why.text}` });
+      rows.push({ robot: r, joint: i, used: j.gearLifeUsed, left });
     });
   return rows.sort((a, b) => b.used - a.used).slice(0, count);
 }
@@ -370,7 +365,6 @@ export function WatchList() {
             >
               <td>
                 {robotShort(it.robot)} · {jointLabel(it.robot, it.joint)}
-                {it.reason && <span className="ptable__note">{it.reason}</span>}
               </td>
               <td className="ptable__n ptable__v num">{pct(Math.min(it.used, 2))}</td>
               <td className="ptable__n num">{Number.isFinite(it.left) ? `${num(it.left, 0)}${NB}h` : '—'}</td>
