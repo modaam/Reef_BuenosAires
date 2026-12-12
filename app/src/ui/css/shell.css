@@ -345,6 +345,26 @@ button.pcrumb:hover {
   color: var(--ink-3);
   letter-spacing: 0.03em;
 }
+.topbar__place {
+  flex: none;
+  font-size: var(--fs-m);
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+}
+/* Controls menu: everything that is not date, time and place */
+.ctl__btn {
+  padding: 0 8px;
+  margin-left: 4px;
+}
+.ctl__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: var(--hair-soft);
+}
 .timectl {
   display: flex;
   align-items: center;

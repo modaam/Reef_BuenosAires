@@ -94,7 +94,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin: 0 0 16px;
+  margin: 4px 0 26px;
   min-height: 34px;
 }
 .greet__title {
@@ -121,9 +121,10 @@
 }
 
 /* Three small cards under the greeting */
+/* same columns as the robots / watch list row below, so the edges line up */
 .duo {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 57fr) minmax(0, 43fr);
   gap: var(--gap);
   margin-bottom: var(--gap);
 }
@@ -354,6 +355,7 @@
 .mtile--stop.is-hover {
   border-color: var(--red);
   box-shadow: 0 0 0 2px var(--red);
+  animation: stop-blink-tile 1.4s ease-in-out infinite;
 }
 /* 4:3 at least; grows when the data panel beside it is taller */
 .mtile__pic {
@@ -399,7 +401,7 @@
   align-items: center;
   gap: 18px;
   min-width: 0;
-  padding: 10px 16px 11px;
+  padding: 12px 18px 13px;
   background: var(--panel);
   border: var(--hair);
 }
@@ -411,7 +413,28 @@
   box-shadow: inset 3px 0 0 var(--amber);
 }
 .pcard--stop {
-  box-shadow: inset 3px 0 0 var(--red);
+  border-color: var(--red);
+  box-shadow: inset 3px 0 0 var(--red), 0 0 0 1px var(--red);
+  animation: stop-blink-card 1.4s ease-in-out infinite;
+}
+/* A stopped robot blinks slowly, on its tile and on Diagnose, until someone deals with it */
+@keyframes stop-blink-card {
+  50% {
+    border-color: var(--rule);
+    box-shadow: inset 3px 0 0 var(--red), 0 0 0 1px transparent;
+  }
+}
+@keyframes stop-blink-tile {
+  50% {
+    border-color: var(--rule);
+    box-shadow: 0 0 0 2px transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pcard--stop,
+  .mtile--stop {
+    animation: none !important;
+  }
 }
 .pcard__main {
   flex: 1;
@@ -431,9 +454,16 @@
   font-weight: 500;
   color: var(--ink-2);
 }
+.pcard__title {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin-bottom: 3px;
+}
 .pcard__big {
-  font-size: 18px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.15;
 }
@@ -442,35 +472,15 @@
   line-height: 1.4;
   color: var(--ink);
 }
-.pcard__small {
-  font-size: var(--fs-s);
-  color: var(--ink-2);
-}
-.pcard__code {
-  font-family: var(--font-code);
-}
 .pcard .lbar {
   width: 150px;
   margin-top: 8px;
 }
-.pcard__money {
-  margin-top: 2px;
-  font-weight: 600;
-}
-.pcard__money .pcard__small {
-  font-weight: 400;
-}
-.pcard__save {
-  margin-left: 10px;
-  padding: 2px 7px;
-  border-radius: var(--r1);
-  background: var(--accent);
-  color: #fff;
-  font-size: var(--fs-m);
-  font-weight: 600;
-}
 .pcard__btn {
-  height: 28px;
+  height: 40px;
+  padding: 0 20px;
+  font-size: 15px;
+  font-weight: 600;
 }
 .pcard__hint {
   font-weight: 400;

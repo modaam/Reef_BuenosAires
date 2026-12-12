@@ -1,8 +1,9 @@
-/** Top bar: the Ayna lockup, page title / breadcrumb, sim clock and time controls, fleet status chips, findings bell, Scenarios. */
+/** Top bar: the Ayna lockup, page title / breadcrumb, then date, time and place. Everything else (time controls, fleet status, Scenarios, findings) is in the controls menu. */
 import { useEffect, useRef } from 'react';
 import { getEngine, getOps, useTick } from '../../app/runtime';
 import { useUi } from '../../app/uiStore';
 import { clockParts, elapsed } from '../lib/format';
+import { LAYOUT } from '../../sim/layout';
 import { useLocal } from '../lib/localStore';
 import { goFleet, goLab, goMaintenance, goOverview, goRobot, goToFinding } from '../lib/nav';
 import { useRoute, type Route } from '../lib/router';
@@ -10,32 +11,31 @@ import { findingById, robotById, robotShort, robots, sortFindings, useRevision, 
 import { STAGE, type Tone } from '../lib/words';
 import { modeCounts } from '../blocks/plant';
 import { StageTag, windowText } from '../blocks/findings';
-import { IconBell, IconChevron, IconPause, IconPlay, Wordmark } from '../components/Icons';
+import { IconChevron, IconPause, IconPlay, IconSettings, Wordmark } from '../components/Icons';
 import { Dot, Seg, cx } from '../components/Primitives';
 import { Toasts } from './Notify';
 
 export function TopBar() {
-  // The Overview says "8/8 robots running" itself, so the fleet chips would only repeat it there.
+  // The Overview greets the user itself; its name in the bar would only repeat the sidebar.
   const onOverview = useRoute().page === 'overview';
   return (
     <header className="topbar">
       <button type="button" className="topbar__brand" onClick={goOverview} title="Ayna · Overview" aria-label="Ayna, overview">
         <Wordmark size={20} tagline />
       </button>
-      <span className="topbar__rule" />
-      <PageCrumbs />
-      <div className="topbar__spacer" />
-      <SimClock />
-      <TimeControls />
-      <span className="topbar__rule" />
       {!onOverview && (
         <>
-          <PlantStatus />
           <span className="topbar__rule" />
+          <PageCrumbs />
         </>
       )}
-      <FindingsBell />
-      <ScenariosButton />
+      <div className="topbar__spacer" />
+      <SimClock />
+      <span className="topbar__rule" />
+      <span className="topbar__place" title={`${LAYOUT.name} · ${LAYOUT.lines.length} lines · ${LAYOUT.cells.length} robots`}>
+        {LAYOUT.name}
+      </span>
+      <ControlsMenu />
     </header>
   );
 }
@@ -190,9 +190,9 @@ function PlantStatus() {
   );
 }
 
-/* ── Findings bell ─────────────────────────────────────────────────────────── */
+/* ── Controls menu: time, fleet status, Scenarios, findings ────────────────── */
 
-function FindingsBell() {
+function ControlsMenu() {
   useRevision();
   useTick(2);
   const open = useLocal((s) => s.findingsMenuOpen);
@@ -226,18 +226,30 @@ function FindingsBell() {
       <button
         ref={btn}
         type="button"
-        className={cx('bell__btn', list.length > 0 && `bell__btn--${tone}`, open && 'is-open')}
+        className={cx('bell__btn ctl__btn', list.length > 0 && `bell__btn--${tone}`, open && 'is-open')}
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-haspopup="menu"
-        title="Open findings"
+        aria-label="Controls and findings"
+        title="Controls and findings"
       >
-        <IconBell size={16} />
-        <span className="bell__label">Findings</span>
-        <span className={cx('bell__n', list.length > 0 && 'has')}>{list.length}</span>
+        <IconSettings size={16} />
+        {list.length > 0 && <span className="bell__n has">{list.length}</span>}
       </button>
       {open && (
-        <div className="menu bell__menu" role="menu">
+        <div className="menu bell__menu ctl" role="menu">
+          <div className="ctl__row">
+            <span className="micro">Time</span>
+            <TimeControls />
+          </div>
+          <div className="ctl__row">
+            <span className="micro">Robots</span>
+            <PlantStatus />
+          </div>
+          <div className="ctl__row" onClick={() => setOpen(false)}>
+            <span className="micro">Failure scenarios</span>
+            <ScenariosButton />
+          </div>
           <div className="menu__head">
             <span className="micro">Open findings</span>
             <button type="button" className="linkbtn" onClick={() => (setOpen(false), goMaintenance())}>

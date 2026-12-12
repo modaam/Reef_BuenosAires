@@ -154,6 +154,13 @@ export const IconMaintenance = (p: P) => (
     <path d="M10.2 2.6a3 3 0 0 0-3.6 3.9L2.7 10.4a1.2 1.2 0 0 0 0 1.7l1.2 1.2a1.2 1.2 0 0 0 1.7 0l3.9-3.9a3 3 0 0 0 3.9-3.6l-1.9 1.9-1.8-.3-.3-1.8z" />
   </Svg>
 );
+export const IconSettings = (p: P) => (
+  <Svg {...p}>
+    <path d="M2.5 4.5h6M11.5 4.5h2M2.5 11.5h2M7.5 11.5h6" />
+    <circle cx="10" cy="4.5" r="1.5" />
+    <circle cx="6" cy="11.5" r="1.5" />
+  </Svg>
+);
 export const IconBell = (p: P) => (
   <Svg {...p}>
     <path d="M4 11.5V7.5a4 4 0 0 1 8 0v4l1 1.2H3z" />

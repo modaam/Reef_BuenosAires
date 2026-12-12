@@ -11,7 +11,7 @@ import { TrendChart } from '../charts/TrendChart';
 import { NB, dev, lcFirst, money, num, pct } from '../lib/format';
 import { goJoint, goMaintenance, goRobot, goToFinding } from '../lib/nav';
 import { plantSeries, type PlantSignal } from '../lib/plantHistory';
-import { cycleResidual, jointLabel, robotShort, robots, safe, sortFindings, useRevision } from '../lib/sim';
+import { cycleResidual, jointLabel, robotShort, robots, sortFindings, useRevision } from '../lib/sim';
 import { STAGE_ORDER, type Tone } from '../lib/words';
 import { Card, Dot, Micro, cx } from '../components/Primitives';
 import { predictText } from './findings';
@@ -233,10 +233,8 @@ export function PredictCard() {
     return (
       <section className="pcard">
         <div className="pcard__main">
-          <span className="pcard__label">
-          Predict <span className="pcard__hint">before a failure</span>
-        </span>
-          <h2 className="pcard__big num">{hasLife ? `${pct(life)} of gearbox life used` : `${pct(ind.value)} health`}</h2>
+          <h2 className="pcard__title">Predict</h2>
+          <p className="pcard__big num">{hasLife ? `${pct(life)} of gearbox life used` : `${pct(ind.value)} health`}</p>
           <p className="pcard__line">
             {robotShort(r)} · {f.title}
             {f.rulHours ? ` · failure predicted ${pred.text}` : ''}
@@ -266,10 +264,8 @@ export function PredictCard() {
   return (
     <section className="pcard">
       <div className="pcard__main">
-        <span className="pcard__label">
-          Predict <span className="pcard__hint">before a failure</span>
-        </span>
-        <h2 className="pcard__big num">{pct(pick.used)} of gearbox life used</h2>
+        <h2 className="pcard__title">Predict</h2>
+        <p className="pcard__big num">{pct(pick.used)} of gearbox life used</p>
         <p className="pcard__line">
           {robotShort(pick.robot)} · {jointLabel(pick.robot, pick.joint)}
           {Number.isFinite(left) ? ` · about ${num(left, 0)}${NB}h left at this duty` : ''}
@@ -282,7 +278,7 @@ export function PredictCard() {
   );
 }
 
-/** DIAGNOSE: what broke, how sure the diagnosis is, and what repairing now saves against running to failure. */
+/** DIAGNOSE: only what happened; the code, the confidence and the costs are one click away. */
 export function DiagnoseCard() {
   useRevision();
   const ops = getOps();
@@ -293,10 +289,8 @@ export function DiagnoseCard() {
     return (
       <section className="pcard pcard--ok">
         <div className="pcard__main">
-          <span className="pcard__label">
-          Diagnose <span className="pcard__hint">after a failure</span>
-        </span>
-          <h2 className="pcard__big">Every robot matches its twin.</h2>
+          <h2 className="pcard__title">Diagnose</h2>
+          <p className="pcard__big">Every robot matches its twin.</p>
           {gap && (
             <p className="pcard__line">
               Largest gap: {robotShort(gap.robot)} {jointLabel(gap.robot, gap.joint)}, current {pct(Math.min(gap.gap, 1))} off its twin.
@@ -307,37 +301,14 @@ export function DiagnoseCard() {
     );
   }
   const { robot: r, finding: f, stopped } = sub;
-  const codes = f?.codes.length ? f.codes : safe(() => ops.codesFor(r.id), [] as { code: string; text: string }[]);
-  const proc = f ? safe(() => ops.getProcedure(f.id), null) : null;
-  const save = proc ? proc.runToFailureCost - proc.totalCost : NaN;
   return (
     <section className={cx('pcard', stopped ? 'pcard--stop' : 'pcard--warn')}>
       <div className="pcard__main">
-        <span className="pcard__label">
-          Diagnose <span className="pcard__hint">after a failure</span>
-        </span>
-        <h2 className="pcard__big">
+        <h2 className="pcard__title">Diagnose</h2>
+        <p className="pcard__big">
           {robotShort(r)} {stopped ? 'stopped' : 'needs attention'}
-        </h2>
-        <p className="pcard__line">
-          {f ? `${f.title}, ${lcFirst(f.diagnosis)}` : statusText(r).text}
-          <span className="pcard__small">
-            {codes[0] && (
-              <>
-                {' '}
-                · code <span className="pcard__code">{codes[0].code}</span>
-              </>
-            )}
-            {f && ` · ${pct(f.confidence)} match`}
-          </span>
         </p>
-        {proc && (
-          <p className="pcard__line pcard__money num">
-            Repair now {money(proc.totalCost, cur, 0)}
-            <span className="pcard__small"> · run to failure {money(proc.runToFailureCost, cur, 0)}</span>
-            {save > 0 && <span className="pcard__save">Save {money(save, cur, 0)}</span>}
-          </p>
-        )}
+        <p className="pcard__line">{f ? `${f.title}, ${lcFirst(f.diagnosis)}` : statusText(r).text}</p>
       </div>
       <div className="pcard__side">
         <button type="button" className="btn btn--primary pcard__btn" onClick={() => (f ? goToFinding(f) : goRobot(r.id, 'health'))}>

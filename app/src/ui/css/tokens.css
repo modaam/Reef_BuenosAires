@@ -112,7 +112,7 @@
   --topbar-h: 52px;
   --sidebar-w: 212px;
   --page-pad: 28px;
-  --gap: 16px;
+  --gap: 20px;
   --pad-x: 20px;
 }
 
@@ -120,6 +120,6 @@
   :root {
     --pad-x: 16px;
     --page-pad: 22px;
-    --gap: 14px;
+    --gap: 16px;
   }
 }
