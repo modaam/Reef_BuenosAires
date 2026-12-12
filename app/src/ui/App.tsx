@@ -17,8 +17,8 @@ function useFavicon() {
     if (document.querySelector('link[rel~="icon"]')) return;
     const link = document.createElement('link');
     link.rel = 'icon';
-    link.type = 'image/svg+xml';
-    link.href = '/favicon.svg';
+    link.type = 'image/png';
+    link.href = '/favicon.png';
     document.head.appendChild(link);
   }, []);
 }

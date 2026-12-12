@@ -1,5 +1,6 @@
 /** Minimal line icons, drawn on a 16 px grid with a 1.25 px stroke in currentColor. */
 import type { ProcedureStep } from '../../sim/contract';
+import markUrl from '../assets/ayna-mark.png';
 
 type P = { size?: number; className?: string };
 
@@ -257,23 +258,19 @@ export function StepIcon({ kind, size = 16 }: { kind: ProcedureStep['kind']; siz
 }
 
 /**
- * The Ayna mark ("ayna" = mirror): a solid triangle (the robot) and its outlined mirror image (the twin).
- * Drawn in currentColor, so it follows the text colour around it.
+ * The Ayna mark: the four letters a-y-n-a cut into a 2 x 2 block.
+ * The artwork is a PNG used as a mask, so it is painted in currentColor and follows the text colour around it.
  */
 export function ReefMark({ size = 18 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" className="reef-mark">
-      <polygon points="46,0 46,100 0,100" fill="currentColor" />
-      <polygon className="reef-mark__twin" points="57,11 57,97 94,97" fill="none" strokeWidth="6" strokeLinejoin="round" />
-    </svg>
-  );
+  const mask = `url(${markUrl}) center / contain no-repeat`;
+  return <span aria-hidden="true" className="reef-mark" style={{ width: size, height: size, WebkitMask: mask, mask }} />;
 }
 
 /** The lockup: mark, lowercase wordmark to its right, optional tagline left-aligned under the word. */
 export function Wordmark({ size = 20, tagline = false, className }: { size?: number; tagline?: boolean; className?: string }) {
   return (
     <span className={className ? `brand ${className}` : 'brand'} style={{ fontSize: size }}>
-      <ReefMark size={size} />
+      <ReefMark size={Math.round(size * 1.5)} />
       <span className="brand__word">ayna</span>
       {tagline && <span className="brand__tag">predictive maintenance</span>}
     </span>

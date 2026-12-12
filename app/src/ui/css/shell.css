@@ -19,7 +19,7 @@
 
 /* ── Sidebar ── */
 .sidebar {
-  grid-row: 1 / -1;
+  grid-row: span 2;
   grid-column: 1;
   display: flex;
   flex-direction: column;
@@ -80,11 +80,11 @@
   /* lowercase letters sit low in their line box: lift them to the optical centre of the mark */
   transform: translateY(-0.06em);
 }
-.reef-mark__twin {
-  stroke: var(--brand-twin, currentColor);
-}
-.topbar__brand {
-  --brand-twin: var(--accent);
+.reef-mark {
+  display: block;
+  flex: none;
+  grid-row: span 2;
+  background: currentColor;
 }
 .topbar__brand .brand {
   color: var(--ink);
