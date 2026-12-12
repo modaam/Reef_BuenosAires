@@ -15,6 +15,8 @@ import { Dot, Seg, cx } from '../components/Primitives';
 import { Toasts } from './Notify';
 
 export function TopBar() {
+  // The Overview says "8/8 robots running" itself, so the fleet chips would only repeat it there.
+  const onOverview = useRoute().page === 'overview';
   return (
     <header className="topbar">
       <PageCrumbs />
@@ -22,8 +24,12 @@ export function TopBar() {
       <SimClock />
       <TimeControls />
       <span className="topbar__rule" />
-      <PlantStatus />
-      <span className="topbar__rule" />
+      {!onOverview && (
+        <>
+          <PlantStatus />
+          <span className="topbar__rule" />
+        </>
+      )}
       <FindingsBell />
       <ScenariosButton />
     </header>

@@ -1,21 +1,20 @@
 /**
- * Plant blocks for the Overview: KPI cards, needs attention (or the calm "closest to a limit" view),
- * fleet health tiles, plant power over time, environment cards, lines, recent events.
+ * Plant blocks for the Overview: the robot tiles, the status panel (one calm sentence, or the open
+ * findings), and the quiet secondary cards (plant power, closest to a limit, figures, room strip).
  */
-import type { ReactNode } from 'react';
-import { getEngine, getOps } from '../../app/runtime';
+import { getOps } from '../../app/runtime';
 import { useUi } from '../../app/uiStore';
-import type { PlantEvent, RobotSim } from '../../sim/contract';
+import type { Finding, RobotSim } from '../../sim/contract';
 import { LAYOUT } from '../../sim/layout';
-import { Sparkline } from '../charts/Sparkline';
+import { RobotThumb } from '../../scene';
 import { TrendChart } from '../charts/TrendChart';
-import { NB, dev, devFrac, money, num, pct, stamp, u } from '../lib/format';
-import { goRobot } from '../lib/nav';
+import { NB, money, num, pct } from '../lib/format';
+import { goRobot, goToFinding } from '../lib/nav';
 import { plantSeries, type PlantSignal } from '../lib/plantHistory';
-import { cycleResidual, lineName, robotShort, robots, safe, sortFindings, useRevision } from '../lib/sim';
-import { MODE, healthTone, type Tone } from '../lib/words';
-import { Card, Dot, HealthBar, JointStrip, Micro, cx } from '../components/Primitives';
-import { FindingsList } from './findings';
+import { cycleResidual, jointLabel, robotShort, robots, sortFindings, useRevision } from '../lib/sim';
+import { STAGE_ORDER, type Tone } from '../lib/words';
+import { Card, Dot, Micro, cx } from '../components/Primitives';
+import { statusText } from './robot';
 
 /* ── Counts ────────────────────────────────────────────────────────────────── */
 
@@ -34,140 +33,230 @@ export function modeCounts(list: RobotSim[] = robots()) {
   return { running, reduced, stopped, service, total: list.length };
 }
 
-/* ── KPI cards ─────────────────────────────────────────────────────────────── */
+/* ── Robot tiles ───────────────────────────────────────────────────────────── */
 
-function Kpi({ label, children, tone, className }: { label: string; children: ReactNode; tone?: Tone; className?: string }) {
+type TileState = { word: 'Running' | 'Paused' | 'Stopped'; tone: Tone; flag: 'stop' | 'warn' | null; rank: number };
+
+function isStopped(r: RobotSim): boolean {
+  const m = r.state.mode;
+  return m === 'protective_stop' || m === 'fault' || m === 'powered_off';
+}
+
+/** Worst open finding of a robot, if any. */
+function worstFinding(r: RobotSim, findings: Finding[]): Finding | undefined {
+  return sortFindings(findings.filter((f) => f.robotId === r.id))[0];
+}
+
+/**
+ * The three words a tile can say, and whether it is flagged. Red is only for stopped robots; an open
+ * finding or reduced speed is amber. `rank` orders the grid: stopped first, then flagged, then the rest.
+ */
+function tileState(r: RobotSim, f: Finding | undefined): TileState {
+  const m = r.state.mode;
+  if (isStopped(r)) return { word: 'Stopped', tone: 'stop', flag: 'stop', rank: 100 };
+  const paused = m === 'idle' || m === 'maintenance';
+  const word = paused ? 'Paused' : 'Running';
+  if (f) return { word, tone: 'warn', flag: 'warn', rank: 50 + STAGE_ORDER[f.stage] };
+  if (m === 'reduced') return { word, tone: 'warn', flag: 'warn', rank: 40 };
+  return { word, tone: paused ? 'off' : 'ok', flag: null, rank: 0 };
+}
+
+/** One robot: its live picture (the Fleet card's `RobotThumb`), its name and its state. Click → the robot. */
+function RobotTile({ r, f, st }: { r: RobotSim; f: Finding | undefined; st: TileState }) {
+  const hover = useUi((s) => s.hoverRobotId === r.id);
+  const open = () => (f ? goToFinding(f) : goRobot(r.id, 'summary'));
   return (
-    <section className={cx('kcard', tone && tone !== 'ok' && `kcard--${tone}`, className)}>
-      <Micro>{label}</Micro>
-      {children}
+    <article
+      className={cx('mtile', st.flag && `mtile--${st.flag}`, hover && 'is-hover')}
+      role="link"
+      tabIndex={0}
+      aria-label={`${robotShort(r)}, ${st.word}${st.flag === 'warn' ? ', needs attention' : ''}`}
+      onClick={open}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') open();
+      }}
+      onMouseEnter={() => useUi.getState().setHover(r.id)}
+      onMouseLeave={() => useUi.getState().setHover(null)}
+    >
+      <div className="mtile__pic">
+        <RobotThumb robotId={r.id} />
+      </div>
+      <div className="mtile__foot">
+        <span className="mtile__name">{robotShort(r)}</span>
+        <span className="mtile__state">
+          <Dot tone={st.tone} />
+          {st.word}
+        </span>
+      </div>
+    </article>
+  );
+}
+
+/** The machines: one tile per robot, four per row; robots that need attention move to the front. */
+export function MachineGrid() {
+  useRevision();
+  const findings = getOps().findings;
+  const list = robots().map((r, i) => {
+    const f = worstFinding(r, findings);
+    return { r, f, st: tileState(r, f), i };
+  });
+  list.sort((a, b) => b.st.rank - a.st.rank || a.i - b.i);
+  return (
+    <section className="machines" aria-label="Robots">
+      {list.map(({ r, f, st }) => (
+        <RobotTile key={r.id} r={r} f={f} st={st} />
+      ))}
     </section>
   );
 }
 
-export function KpiCards() {
-  const k = getOps().kpis;
-  const all = robots();
-  const c = modeCounts(all);
-  const moving = c.running + c.reduced;
-  const powerDev = devFrac(k.powerKW, k.powerExpectedKW);
-  const cur = k.currency;
+/* ── Status panel ──────────────────────────────────────────────────────────── */
+
+type StatusItem = { key: string; tone: 'stop' | 'warn'; robot: string; part: string; text: string; rank: number; open: () => void; robotId: string; joint: number | null };
+
+/** Everything that is wrong right now, most severe first: open findings, plus robots that stopped or slowed without one. */
+function statusItems(): StatusItem[] {
+  const findings = getOps().findings;
+  const items: StatusItem[] = [];
+  for (const f of findings) {
+    const r = robots().find((x) => x.id === f.robotId);
+    const stopped = !!r && isStopped(r);
+    items.push({
+      key: f.id,
+      tone: stopped ? 'stop' : 'warn',
+      robot: robotShort(r),
+      part: f.title,
+      text: f.diagnosis,
+      rank: (stopped ? 100 : 0) + STAGE_ORDER[f.stage] * 10 + (f.rulHours ? 1 : 0),
+      open: () => goToFinding(f),
+      robotId: f.robotId,
+      joint: f.joint >= 0 ? f.joint : null,
+    });
+  }
+  for (const r of robots()) {
+    if (findings.some((f) => f.robotId === r.id)) continue;
+    const stopped = isStopped(r);
+    if (!stopped && r.state.mode !== 'reduced') continue;
+    const j = r.state.stopJoint;
+    items.push({
+      key: `mode:${r.id}`,
+      tone: stopped ? 'stop' : 'warn',
+      robot: robotShort(r),
+      part: j >= 0 ? jointLabel(r, j) : '',
+      text: statusText(r).text,
+      rank: stopped ? 90 : 5,
+      open: () => goRobot(r.id, 'summary'),
+      robotId: r.id,
+      joint: j >= 0 ? j : null,
+    });
+  }
+  return items.sort((a, b) => b.rank - a.rank);
+}
+
+/** The message of the page: one calm sentence when all is well, otherwise what is wrong, most severe first. */
+export function StatusPanel() {
+  useRevision();
+  const items = statusItems();
+  if (!items.length)
+    return (
+      <section className="status status--ok" aria-live="polite">
+        <span className="status__mark" aria-hidden="true" />
+        <p className="status__all">Every robot matches its twin.</p>
+      </section>
+    );
   return (
-    <>
-      <Kpi label="Robots running" tone={c.stopped > 0 ? 'alert' : c.reduced > 0 ? 'warn' : 'ok'}>
-        <span className="kcard__value">
-          {moving}
-          <span className="kcard__of">/{all.length}</span>
-        </span>
-        <span className="kcard__robots" aria-hidden="true">
-          {all.map((r) => (
-            <span key={r.id} className={`kcard__robot kcard__robot--${MODE[r.state.mode].tone}`} title={`${r.id} · ${MODE[r.state.mode].label}`} />
-          ))}
-        </span>
-        <span className="kcard__sub">
-          {c.reduced || c.stopped || c.service
-            ? [c.reduced && `${c.reduced} at reduced speed`, c.stopped && `${c.stopped} stopped`, c.service && `${c.service} in service`]
-                .filter(Boolean)
-                .join(' · ')
-            : 'all at programmed speed'}
-        </span>
-      </Kpi>
-      <Kpi label="Availability" tone={k.availability < 0.85 ? 'alert' : k.availability < 0.97 ? 'warn' : 'ok'}>
-        <span className="kcard__value">
-          {num(k.availability * 100, 0)}
-          <span className="kcard__unit">%</span>
-        </span>
-        <span className="kbar">
-          <span style={{ transform: `scaleX(${Number.isFinite(k.availability) ? Math.max(0, Math.min(1, k.availability)) : 0})` }} />
-        </span>
-        <span className="kcard__sub">performance {pct(k.performance)}</span>
-      </Kpi>
-      <Kpi label="Plant power" tone={Math.abs(powerDev) > 0.1 ? 'alert' : 'ok'}>
-        <span className="kcard__value">
-          {num(k.powerKW, k.powerKW < 100 ? 1 : 0)}
-          <span className="kcard__unit">kW</span>
-        </span>
-        <span className={cx('kcard__sub', Math.abs(powerDev) > 0.08 && 't-alert')}>
-          twin {num(k.powerExpectedKW, 1)}
-          {NB}kW · {dev(k.powerKW, k.powerExpectedKW)}
-        </span>
-        <Sparkline get={() => plantSeries('powerKW')} height={22} minSpan={0.5} />
-      </Kpi>
-      <Kpi label="Energy cost">
-        <span className="kcard__value">
-          {money(k.energyCostHour, cur, 2)}
-          <span className="kcard__unit">/h</span>
-        </span>
-        <span className="kcard__sub">
-          {money(k.energyCostHour * 24, cur, 0)} per day at this rate · {money(k.pricePerKWh, cur, 3)}/kWh
-        </span>
-      </Kpi>
-      <Kpi label="Throughput · per hour" className="kcard--wide">
-        <div className="tput">
-          {LAYOUT.lines.map((l) => {
-            const t = k.throughput[l.id];
-            const actual = t?.actual ?? NaN;
-            const planned = t?.planned ?? l.plannedUnitsPerHour;
-            const ratio = planned > 0 ? actual / planned : NaN;
-            const tone: Tone = !Number.isFinite(ratio) ? 'off' : ratio >= 0.97 ? 'ok' : ratio >= 0.85 ? 'warn' : 'alert';
-            return (
-              <div key={l.id} className="tput__row">
-                <span className="tput__line mono">{l.id}</span>
-                <span className="tput__nums">
-                  <span className={cx('tput__actual', tone !== 'ok' && `t-${tone}`)}>{num(actual, 0)}</span>
-                  <span className="tput__plan">/ {num(planned, 0)}</span>
+    <section className="status" aria-live="polite" aria-label="Open findings">
+      <ul className="status__list">
+        {items.map((it) => (
+          <li key={it.key}>
+            <button
+              type="button"
+              className={`status__row status__row--${it.tone}`}
+              onClick={it.open}
+              onMouseEnter={() => useUi.getState().setHover(it.robotId, it.joint)}
+              onMouseLeave={() => useUi.getState().setHover(null)}
+            >
+              <Dot tone={it.tone} />
+              <span className="status__main">
+                <span className="status__head">
+                  <span className="status__robot">{it.robot}</span>
+                  {it.part && <span className="status__part">{it.part}</span>}
                 </span>
-                <span className="tput__bar">
-                  <span className={`t-bg-${tone}`} style={{ transform: `scaleX(${Number.isFinite(ratio) ? Math.min(1, Math.max(0, ratio)) : 0})` }} />
-                </span>
-                <span className="tput__prod">{l.product.toLowerCase()}</span>
-              </div>
-            );
-          })}
-        </div>
-      </Kpi>
-    </>
+                <span className="status__text">{it.text}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
-/* ── Needs attention ───────────────────────────────────────────────────────── */
+/* ── Secondary figures ─────────────────────────────────────────────────────── */
 
-/** Open findings ranked by stage; when there are none, the measurements closest to a limit. */
-export function AttentionCard() {
-  useRevision();
-  const findings = sortFindings(getOps().findings);
+/** Small quiet figures: energy cost, availability, throughput per line. */
+export function PlantFigures() {
+  const k = getOps().kpis;
+  const avTone: Tone = k.availability < 0.85 ? 'stop' : k.availability < 0.97 ? 'warn' : 'ok';
   return (
-    <Card
-      label="Needs attention"
-      meta={<span className={cx('mono card__meta-text', findings.length > 0 && 't-alert')}>{findings.length ? `${findings.length} open` : 'all clear'}</span>}
-      flush
-      className="attention"
-    >
-      {findings.length > 0 ? (
-        <>
-          <FindingsList list={findings.slice(0, 6)} />
-          {findings.length < 4 && (
-            <div className="allclear allclear--more">
-              <span className="micro">Closest to a limit elsewhere</span>
-              <ClosestToLimit />
-            </div>
-          )}
-        </>
-      ) : (
-        <div className="allclear">
-          <div className="allclear__head">
-            <span className="allclear__mark">
-              <Dot tone="ok" />
-            </span>
-            <span>
-              <span className="allclear__title">Every robot matches its twin.</span>
-              <span className="allclear__sub">No open findings. Closest to a limit right now:</span>
+    <section className="card card--quiet pfigs">
+      <div className="pfig">
+        <Micro>Energy cost</Micro>
+        <span className="pfig__v num">
+          {money(k.energyCostHour, k.currency, 2)}
+          <span className="pfig__u">/h</span>
+        </span>
+      </div>
+      <div className="pfig">
+        <Micro>Availability</Micro>
+        <span className={cx('pfig__v num', avTone !== 'ok' && `t-${avTone}`)}>{pct(k.availability)}</span>
+      </div>
+      {LAYOUT.lines.map((l) => {
+        const t = k.throughput[l.id];
+        const actual = t?.actual ?? NaN;
+        const planned = t?.planned ?? l.plannedUnitsPerHour;
+        const ratio = planned > 0 ? actual / planned : NaN;
+        const tone: Tone = !Number.isFinite(ratio) || ratio >= 0.97 ? 'ok' : ratio >= 0.85 ? 'warn' : 'stop';
+        return (
+          <div key={l.id} className="pfig">
+            <Micro>Line {l.id} · per hour</Micro>
+            <span className={cx('pfig__v num', tone !== 'ok' && `t-${tone}`)}>
+              {num(actual, 0)}
+              <span className="pfig__u">/ {num(planned, 0)}</span>
             </span>
           </div>
-          <ClosestToLimit />
-        </div>
-      )}
+        );
+      })}
+    </section>
+  );
+}
+
+/** Closest to a limit, as a quiet card. */
+export function ClosestCard() {
+  return (
+    <Card label="Closest to a limit" className="card--quiet closestcard" flush>
+      <ClosestToLimit />
     </Card>
+  );
+}
+
+/** Room temperature and humidity in one line. */
+export function RoomStrip() {
+  const tiles = envTiles().filter((t) => t.key === 'amb' || t.key === 'hum');
+  return (
+    <section className="roomstrip" aria-label="Room">
+      {tiles.map((t) => (
+        <span key={t.key} className="roomstrip__item">
+          <Dot tone={t.tone === 'alert' ? 'stop' : t.tone} />
+          <span className="roomstrip__label">{t.label}</span>
+          <span className={cx('roomstrip__v num', t.tone !== 'ok' && `t-${t.tone === 'alert' ? 'stop' : t.tone}`)}>
+            {t.value}
+            {NB}
+            {t.unit}
+          </span>
+        </span>
+      ))}
+    </section>
   );
 }
 
@@ -244,63 +333,20 @@ export function ClosestToLimit() {
   );
 }
 
-/* ── Fleet health tiles ────────────────────────────────────────────────────── */
-
-export function FleetHealthCard() {
-  useRevision();
-  const ops = getOps();
-  const hover = useUi((s) => s.hoverRobotId);
-  return (
-    <Card label="Fleet health" meta={<span className="mono card__meta-text">health · joints</span>}>
-      <div className="fhealth">
-        {robots().map((r) => {
-          const h = safe(() => ops.robotHealth(r.id), NaN);
-          const joints = r.state.joints.map((_, i) => safe(() => ops.jointHealth(r.id, i), NaN));
-          const m = MODE[r.state.mode];
-          const f = sortFindings(ops.findings.filter((x) => x.robotId === r.id))[0];
-          const bad = f && f.stage !== 'watch';
-          return (
-            <button
-              key={r.id}
-              type="button"
-              className={cx('fhealth__tile', (bad || m.tone === 'alert') && 'is-alert', hover === r.id && 'is-hover')}
-              onClick={() => goRobot(r.id, f ? 'health' : 'summary')}
-              onMouseEnter={() => useUi.getState().setHover(r.id)}
-              onMouseLeave={() => useUi.getState().setHover(null)}
-            >
-              <span className="fhealth__top">
-                <span className="fhealth__id mono">{r.id}</span>
-                <span className="fhealth__name">{robotShort(r)}</span>
-                <Dot tone={m.tone} />
-              </span>
-              <span className={cx('fhealth__h num', `t-${healthTone(h)}`)}>{pct(h)}</span>
-              <HealthBar value={h} thin />
-              <JointStrip values={joints} />
-              <span className={cx('fhealth__state', m.tone !== 'ok' && `t-${m.tone}`, bad && 't-alert')}>{f ? f.title : m.short}</span>
-            </button>
-          );
-        })}
-      </div>
-    </Card>
-  );
-}
-
 /* ── Plant power over time ─────────────────────────────────────────────────── */
 
-export function PlantPowerCard({ height = 180 }: { height?: number }) {
-  const k = getOps().kpis;
+/**
+ * Plant power, measured against the twin. The y-axis always spans at least half of the plant's power, so
+ * ordinary noise stays small, and the gap between the two lines is shaded.
+ */
+export function PlantPowerCard({ height = 150 }: { height?: number }) {
   return (
-    <Card
-      label="Plant power · measured vs twin"
-      meta={
-        <span className="mono card__meta-text">
-          now {num(k.powerKW, 1)} kW · twin {num(k.powerExpectedKW, 1)} kW
-        </span>
-      }
-    >
+    <Card label="Plant power · kW" className="card--quiet">
       <TrendChart
         dp={1}
         minSpan={1}
+        relSpan={0.5}
+        band
         height={height}
         fps={2}
         emptyText="Collecting plant power"
@@ -402,120 +448,4 @@ export function envTiles(): EnvTileDef[] {
       range: 'RMS at the robot bases',
     },
   ];
-}
-
-/** One environment card (room temperature, humidity, supply, floor vibration) with its trend. */
-export function EnvCard({ t }: { t: EnvTileDef }) {
-  return (
-    <section className={cx('envcard', t.tone !== 'ok' && `envcard--${t.tone}`)}>
-      <div className="envcard__top">
-        <Micro>{t.label}</Micro>
-        <span className={cx('envcard__state', t.tone !== 'ok' && `t-${t.tone}`)}>
-          <Dot tone={t.tone} />
-          {t.state}
-        </span>
-      </div>
-      <span className="envcard__value">
-        {t.value}
-        <span className="envcard__unit">{t.unit}</span>
-      </span>
-      <Sparkline
-        get={() => plantSeries(t.series)}
-        band={t.band}
-        tone={t.tone === 'ok' ? 'ink' : t.tone === 'warn' ? 'warn' : 'alert'}
-        height={30}
-        minSpan={t.minSpan}
-        k={t.k ?? 1}
-      />
-      <span className="envcard__range">{t.range}</span>
-    </section>
-  );
-}
-
-/* ── Lines ─────────────────────────────────────────────────────────────────── */
-
-export function LinesCard() {
-  const k = getOps().kpis;
-  return (
-    <Card label="Lines" meta={<span className="mono card__meta-text">{LAYOUT.lines.length} lines</span>} flush>
-      <ul className="lines">
-        {LAYOUT.lines.map((l) => {
-          const list = robots().filter((r) => r.lineId === l.id);
-          const c = modeCounts(list);
-          const power = list.reduce((a, r) => a + r.state.powerW, 0) / 1000;
-          const t = k.throughput[l.id];
-          return (
-            <li key={l.id} className="lines__row">
-              <span className="lines__name">
-                <span className="lines__title">{lineName(l.id)}</span>
-                <span className="lines__sub">
-                  {list.length} × {list[0]?.spec.displayName ?? '–'} · {l.product.toLowerCase()}
-                </span>
-              </span>
-              <span className="lines__fig">
-                <Micro>Running</Micro>
-                <span className={cx('num', c.stopped > 0 && 't-alert')}>
-                  {c.running + c.reduced}/{list.length}
-                </span>
-              </span>
-              <span className="lines__fig">
-                <Micro>Units/h</Micro>
-                <span className="num">
-                  {num(t?.actual, 0)} <span className="muted">/ {num(t?.planned ?? l.plannedUnitsPerHour, 0)}</span>
-                </span>
-              </span>
-              <span className="lines__fig">
-                <Micro>Power</Micro>
-                <span className="num">{u(power, 1, 'kW')}</span>
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-    </Card>
-  );
-}
-
-/* ── Events ────────────────────────────────────────────────────────────────── */
-
-const SEV_TONE: Record<PlantEvent['severity'], 'info' | 'warn' | 'alert' | 'ok'> = { info: 'info', warning: 'warn', alarm: 'alert', ok: 'ok' };
-
-/** Event log, newest first, with maker codes. Rows for a robot open its page. */
-export function EventLog({ filter, max = 30, compact }: { filter?: (e: PlantEvent) => boolean; max?: number; compact?: boolean }) {
-  useRevision();
-  const all = getOps().events;
-  const now = getEngine().clock.simHours;
-  const list: PlantEvent[] = [];
-  for (let i = all.length - 1; i >= 0 && list.length < max; i--) if (!filter || filter(all[i])) list.push(all[i]);
-  if (!list.length)
-    return (
-      <div className="empty">
-        <span className="empty__title">Quiet so far</span>
-        <span className="empty__body">Warnings, stops, repairs and scenario changes appear here as they happen.</span>
-      </div>
-    );
-  return (
-    <ol className={cx('elog', compact && 'elog--compact')}>
-      {list.map((e) => (
-        <li key={e.id}>
-          <button
-            type="button"
-            className={cx('elog__row', `elog__row--${e.severity}`)}
-            title={e.detail}
-            disabled={!e.robotId}
-            onClick={() => e.robotId && goRobot(e.robotId, e.severity === 'alarm' || e.severity === 'warning' ? 'health' : 'summary')}
-          >
-            <span className="elog__time mono">{stamp(e.simHours, now)}</span>
-            <Dot tone={SEV_TONE[e.severity]} />
-            <span className="elog__robot mono">{e.robotId ?? 'Plant'}</span>
-            <span className="elog__text">
-              <span className="elog__title">{e.title}</span>
-              {e.detail && !compact && <span className="elog__detail">{e.detail}</span>}
-            </span>
-            {e.code ? <span className="elog__code mono">{e.code}</span> : <span />}
-          </button>
-        </li>
-      ))}
-    </ol>
-  );
 }

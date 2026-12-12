@@ -13,6 +13,8 @@ export const TWIN = '#2F5BFF';
 export const ORANGE = '#E8590C';
 export const ORANGE_RED = '#C2340A';
 export const AMBER = '#D9A106';
+/** Stopped / fault. Never the colour of a warning or of a flagged part. */
+export const RED = '#D11A2A';
 
 /* ── Shells (the GLB link meshes) ── */
 

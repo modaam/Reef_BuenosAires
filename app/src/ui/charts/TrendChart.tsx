@@ -44,6 +44,34 @@ const TONE: Record<LineTone | Threshold['tone'], string> = {
   warn: C.amber,
 };
 
+const BAND = 'rgba(47, 91, 255, 0.16)';
+
+/** Add a series' points in [t0, t1] to the current path (optionally backwards, continuing the path). Returns the count. */
+function tracePoints(
+  ctx: CanvasRenderingContext2D,
+  s: Series,
+  x: (t: number) => number,
+  y: (v: number) => number,
+  t0: number,
+  t1: number,
+  k: number,
+  reverse: boolean,
+  joined: boolean,
+): number {
+  const start = (s.head - s.length + s.capacity) % s.capacity;
+  let n = 0;
+  for (let i = 0; i < s.length; i++) {
+    const idx = (start + (reverse ? s.length - 1 - i : i)) % s.capacity;
+    const t = s.t[idx];
+    const v = s.v[idx] * k;
+    if (t < t0 || t > t1 || !Number.isFinite(v)) continue;
+    if (n === 0 && !joined) ctx.moveTo(x(t), y(v));
+    else ctx.lineTo(x(t), y(v));
+    n++;
+  }
+  return n;
+}
+
 export function TrendChart({
   lines,
   thresholds = [],
@@ -52,6 +80,8 @@ export function TrendChart({
   minSpan = 1,
   fps = 4,
   emptyText = 'Collecting trend',
+  band = false,
+  relSpan = 0,
 }: {
   lines: TrendLine[];
   thresholds?: Threshold[];
@@ -60,13 +90,17 @@ export function TrendChart({
   minSpan?: number;
   fps?: number;
   emptyText?: string;
+  /** Shade the gap between the first two lines (measured vs twin). */
+  band?: boolean;
+  /** The y-axis spans at least this share of the data's level (0.5 = half of it), so small noise stays small. */
+  relSpan?: number;
 }) {
   const range = useRef(new StableRange(0.15, minSpan));
-  const props = useRef({ lines, thresholds, dp });
-  props.current = { lines, thresholds, dp };
+  const props = useRef({ lines, thresholds, dp, band, relSpan });
+  props.current = { lines, thresholds, dp, band, relSpan };
 
   const ref = useChartCanvas((ctx, w, h) => {
-    const { lines: ls, thresholds: th, dp: valueDp } = props.current;
+    const { lines: ls, thresholds: th, dp: valueDp, band: showBand, relSpan: rel } = props.current;
     const padL = 34;
     const padR = 64;
     const padT = 8;
@@ -90,6 +124,15 @@ export function TrendChart({
 
     const acc: [number, number] = [Infinity, -Infinity];
     series.forEach((s, i) => seriesRange(s, tA, tB, ls[i].k ?? 1, acc));
+    if (rel > 0 && Number.isFinite(acc[0])) {
+      // Widen the range around the data to a share of its level.
+      const mid = (acc[0] + acc[1]) / 2;
+      const want = Math.abs(mid) * rel;
+      if (acc[1] - acc[0] < want) {
+        acc[0] = mid - want / 2;
+        acc[1] = mid + want / 2;
+      }
+    }
     const dataSpan = Math.max(acc[1] - acc[0], minSpan);
     // Pull thresholds that are close to the data into view; others get an off-chart marker.
     for (const t of th) {
@@ -129,6 +172,19 @@ export function TrendChart({
         hairline(ctx, x0, py, x1, py, col, [4, 3]);
         label(ctx, t.label, x0 + 4, py - 6, { color: col, bg: 'rgba(255,255,255,0.85)' });
       }
+    }
+
+    // Shaded gap between the first two lines
+    if (showBand && series[0] && series[1]) {
+      ctx.save();
+      ctx.beginPath();
+      const n = tracePoints(ctx, series[0], x, y, tA, tB, ls[0].k ?? 1, false, false);
+      if (n > 1 && tracePoints(ctx, series[1], x, y, tA, tB, ls[1].k ?? 1, true, true) > 1) {
+        ctx.closePath();
+        ctx.fillStyle = BAND;
+        ctx.fill();
+      }
+      ctx.restore();
     }
 
     // Lines (draw secondary first so measured sits on top)

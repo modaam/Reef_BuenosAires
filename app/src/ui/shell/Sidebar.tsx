@@ -26,8 +26,8 @@ export function Sidebar() {
   const toPlan = ops.findings.filter((f) => !f.workOrderId).length;
   const running = ops.workOrders.filter((w) => w.status === 'in_progress').length;
   const active = route.page === 'robot' ? 'fleet' : route.page;
-  const badge = (p: PageId): { n: number; tone: 'alert' | 'twin' } | null => {
-    if (p === 'fleet' && stopped > 0) return { n: stopped, tone: 'alert' };
+  const badge = (p: PageId): { n: number; tone: 'alert' | 'stop' | 'twin' } | null => {
+    if (p === 'fleet' && stopped > 0) return { n: stopped, tone: 'stop' };
     if (p === 'maintenance' && toPlan > 0) return { n: toPlan, tone: 'alert' };
     if (p === 'maintenance' && running > 0) return { n: running, tone: 'twin' };
     return null;

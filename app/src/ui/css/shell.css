@@ -129,6 +129,9 @@
   color: #fff;
   background: var(--orange);
 }
+.navitem__badge--stop {
+  background: var(--red);
+}
 .navitem__badge--twin {
   background: var(--blue);
 }

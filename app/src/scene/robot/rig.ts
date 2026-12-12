@@ -19,7 +19,7 @@ import { JointInternals, type KindState, type ViewWeights } from './internals';
 import { boltGeometry, PIECE_RADIUS, type Angles } from './parts';
 import { buildTool, TOOL_FINISH, type Tool } from './tools';
 import { LabelSet, Layer, type LabelSpec } from './overlay';
-import { AMBER, HAIRLINE, INK, MUTED, ORANGE, ORANGE_RED, TWIN, heatColor, heatFraction, makeGhostMaterial, noRaycast, radialAlphaTexture, recede, shellFinish } from './look';
+import { AMBER, HAIRLINE, INK, MUTED, ORANGE, ORANGE_RED, RED, TWIN, heatColor, heatFraction, makeGhostMaterial, noRaycast, radialAlphaTexture, recede, shellFinish } from './look';
 
 const Z = new THREE.Vector3(0, 0, 1);
 const _v = new THREE.Vector3();
@@ -107,8 +107,8 @@ const MODE_COLOR: Record<string, string | null> = {
   idle: null,
   powered_off: null,
   reduced: AMBER,
-  protective_stop: ORANGE,
-  fault: ORANGE,
+  protective_stop: RED,
+  fault: RED,
   maintenance: TWIN,
 };
 
