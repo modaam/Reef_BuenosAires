@@ -1,6 +1,7 @@
 /** Design-system building blocks. All styling lives in css/; these only pick classes. */
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
-import { healthTone, type Tone } from '../lib/words';
+import type { FindingStage, RobotMode } from '../../sim/contract';
+import { MODE, STAGE, healthTone, type Tone } from '../lib/words';
 import { pct } from '../lib/format';
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
@@ -51,6 +52,17 @@ export function Chip({ tone, children, title, solid }: { tone: Tone; children: R
       {children}
     </span>
   );
+}
+
+/** The robot's machine state, everywhere it is shown: Running, Reduced, Stopped, Fault, Service, Off, Idle. */
+export function ModeBadge({ mode, long }: { mode: RobotMode; long?: boolean }) {
+  const m = MODE[mode] ?? MODE.idle;
+  return <Chip tone={m.tone}>{long ? m.label : m.short}</Chip>;
+}
+
+/** A finding's severity, everywhere it is shown: Watch, Degrading, Critical, Failed. */
+export function StageBadge({ stage }: { stage: FindingStage }) {
+  return <span className={cx('stagetag', `stagetag--${stage}`)}>{STAGE[stage].label}</span>;
 }
 
 export function Code({ code, text }: { code: string; text?: string }) {

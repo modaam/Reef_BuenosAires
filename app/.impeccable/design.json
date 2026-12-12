@@ -1,0 +1,924 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-12T16:39:06+00:00",
+  "title": "Design System: Ayna",
+  "extensions": {
+    "colorMeta": {
+      "shell": {
+        "role": "neutral",
+        "displayName": "Shell Grey",
+        "tonalRamp": [
+          "#171b22",
+          "#4b5361",
+          "#667080",
+          "#b8bfc9",
+          "#d0d5dc",
+          "#e3e6ea",
+          "#eff1f4",
+          "#f7f8fa"
+        ]
+      },
+      "page": {
+        "role": "neutral",
+        "displayName": "Panel White",
+        "tonalRamp": [
+          "#171b22",
+          "#4b5361",
+          "#667080",
+          "#b8bfc9",
+          "#d0d5dc",
+          "#e3e6ea",
+          "#eff1f4",
+          "#f7f8fa"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel White (cards, menus)",
+        "tonalRamp": [
+          "#171b22",
+          "#4b5361",
+          "#667080",
+          "#b8bfc9",
+          "#d0d5dc",
+          "#e3e6ea",
+          "#eff1f4",
+          "#f7f8fa"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "tonalRamp": [
+          "#171b22",
+          "#4b5361",
+          "#667080",
+          "#b8bfc9",
+          "#d0d5dc",
+          "#e3e6ea",
+          "#eff1f4",
+          "#f7f8fa"
+        ]
+      },
+      "paper-2": {
+        "role": "neutral",
+        "displayName": "Paper 2",
+        "tonalRamp": [
+          "#171b22",
+          "#4b5361",
+          "#667080",
+          "#b8bfc9",
+          "#d0d5dc",
+          "#e3e6ea",
+          "#eff1f4",
+          "#f7f8fa"
+        ]
+      },
+      "paper-3": {
+        "role": "neutral",
+        "displayName": "Paper 3",
+        "tonalRamp": [
+          "#171b22",
+          "#4b5361",
+          "#667080",
+          "#b8bfc9",
+          "#d0d5dc",
+          "#e3e6ea",
+          "#eff1f4",
+          "#f7f8fa"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "tonalRamp": [
+          "#171b22",
+          "#4b5361",
+          "#667080",
+          "#b8bfc9",
+          "#d0d5dc",
+          "#e3e6ea",
+          "#eff1f4",
+          "#f7f8fa"
+        ]
+      },
+      "rule-soft": {
+        "role": "neutral",
+        "displayName": "Soft Hairline",
+        "tonalRamp": [
+          "#171b22",
+          "#4b5361",
+          "#667080",
+          "#b8bfc9",
+          "#d0d5dc",
+          "#e3e6ea",
+          "#eff1f4",
+          "#f7f8fa"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "tonalRamp": [
+          "#171b22",
+          "#4b5361",
+          "#667080",
+          "#b8bfc9",
+          "#d0d5dc",
+          "#e3e6ea",
+          "#eff1f4",
+          "#f7f8fa"
+        ]
+      },
+      "grey": {
+        "role": "neutral",
+        "displayName": "Mark Grey",
+        "tonalRamp": [
+          "#171b22",
+          "#4b5361",
+          "#667080",
+          "#b8bfc9",
+          "#d0d5dc",
+          "#e3e6ea",
+          "#eff1f4",
+          "#f7f8fa"
+        ]
+      },
+      "bar": {
+        "role": "neutral",
+        "displayName": "Bar Grey",
+        "tonalRamp": [
+          "#171b22",
+          "#4b5361",
+          "#667080",
+          "#b8bfc9",
+          "#d0d5dc",
+          "#e3e6ea",
+          "#eff1f4",
+          "#f7f8fa"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "tonalRamp": [
+          "#171b22",
+          "#4b5361",
+          "#667080",
+          "#b8bfc9",
+          "#d0d5dc",
+          "#e3e6ea",
+          "#eff1f4",
+          "#f7f8fa"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink 2",
+        "tonalRamp": [
+          "#171b22",
+          "#4b5361",
+          "#667080",
+          "#b8bfc9",
+          "#d0d5dc",
+          "#e3e6ea",
+          "#eff1f4",
+          "#f7f8fa"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Ink 3",
+        "tonalRamp": [
+          "#171b22",
+          "#4b5361",
+          "#667080",
+          "#b8bfc9",
+          "#d0d5dc",
+          "#e3e6ea",
+          "#eff1f4",
+          "#f7f8fa"
+        ]
+      },
+      "ink-inv": {
+        "role": "neutral",
+        "displayName": "Inverse Ink",
+        "tonalRamp": [
+          "#171b22",
+          "#4b5361",
+          "#667080",
+          "#b8bfc9",
+          "#d0d5dc",
+          "#e3e6ea",
+          "#eff1f4",
+          "#f7f8fa"
+        ]
+      },
+      "brand-blue": {
+        "role": "primary",
+        "displayName": "Brand Blue",
+        "canonical": "oklch(56.9% 0.159 253)",
+        "tonalRamp": [
+          "#0c121a",
+          "#182a3f",
+          "#1e446d",
+          "#225f9f",
+          "#237bd5",
+          "#6aa2e3",
+          "#afcef2",
+          "#e6f0fb"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Action Blue",
+        "tonalRamp": [
+          "#0c121a",
+          "#182a3f",
+          "#1e446d",
+          "#225f9f",
+          "#237bd5",
+          "#6aa2e3",
+          "#afcef2",
+          "#e6f0fb"
+        ]
+      },
+      "accent-hover": {
+        "role": "primary",
+        "displayName": "Pressed Blue",
+        "tonalRamp": [
+          "#0c121a",
+          "#182a3f",
+          "#1e446d",
+          "#225f9f",
+          "#237bd5",
+          "#6aa2e3",
+          "#afcef2",
+          "#e6f0fb"
+        ]
+      },
+      "blue-ink": {
+        "role": "primary",
+        "displayName": "Link Blue",
+        "tonalRamp": [
+          "#0c121a",
+          "#182a3f",
+          "#1e446d",
+          "#225f9f",
+          "#237bd5",
+          "#6aa2e3",
+          "#afcef2",
+          "#e6f0fb"
+        ]
+      },
+      "blue-pale": {
+        "role": "primary",
+        "displayName": "Selection Wash",
+        "tonalRamp": [
+          "#0c121a",
+          "#182a3f",
+          "#1e446d",
+          "#225f9f",
+          "#237bd5",
+          "#6aa2e3",
+          "#afcef2",
+          "#e6f0fb"
+        ]
+      },
+      "blue-line": {
+        "role": "primary",
+        "displayName": "Selection Line",
+        "tonalRamp": [
+          "#0c121a",
+          "#182a3f",
+          "#1e446d",
+          "#225f9f",
+          "#237bd5",
+          "#6aa2e3",
+          "#afcef2",
+          "#e6f0fb"
+        ]
+      },
+      "ok": {
+        "role": "status",
+        "displayName": "Running Green (solid)",
+        "canonical": "oklch(61.7% 0.150 153)",
+        "tonalRamp": [
+          "#0b140e",
+          "#172f1f",
+          "#1a4e2d",
+          "#166f3d",
+          "#08924d",
+          "#67b27e",
+          "#afd6b9",
+          "#e6f2e9"
+        ]
+      },
+      "ok-ink": {
+        "role": "status",
+        "displayName": "Running Green (ink)",
+        "tonalRamp": [
+          "#0b140e",
+          "#172f1f",
+          "#1a4e2d",
+          "#166f3d",
+          "#08924d",
+          "#67b27e",
+          "#afd6b9",
+          "#e6f2e9"
+        ]
+      },
+      "ok-fill": {
+        "role": "status",
+        "displayName": "Running Green (fill)",
+        "tonalRamp": [
+          "#0b140e",
+          "#172f1f",
+          "#1a4e2d",
+          "#166f3d",
+          "#08924d",
+          "#67b27e",
+          "#afd6b9",
+          "#e6f2e9"
+        ]
+      },
+      "ok-line": {
+        "role": "status",
+        "displayName": "Running Green (line)",
+        "tonalRamp": [
+          "#0b140e",
+          "#172f1f",
+          "#1a4e2d",
+          "#166f3d",
+          "#08924d",
+          "#67b27e",
+          "#afd6b9",
+          "#e6f2e9"
+        ]
+      },
+      "watch": {
+        "role": "status",
+        "displayName": "Watch Amber (solid)",
+        "canonical": "oklch(73.7% 0.150 75)",
+        "tonalRamp": [
+          "#161009",
+          "#35260f",
+          "#5a3b03",
+          "#7e5403",
+          "#a46e02",
+          "#c5944c",
+          "#e1c6a2",
+          "#f6ede2"
+        ]
+      },
+      "watch-ink": {
+        "role": "status",
+        "displayName": "Watch Amber (ink)",
+        "tonalRamp": [
+          "#161009",
+          "#35260f",
+          "#5a3b03",
+          "#7e5403",
+          "#a46e02",
+          "#c5944c",
+          "#e1c6a2",
+          "#f6ede2"
+        ]
+      },
+      "watch-fill": {
+        "role": "status",
+        "displayName": "Watch Amber (fill)",
+        "tonalRamp": [
+          "#161009",
+          "#35260f",
+          "#5a3b03",
+          "#7e5403",
+          "#a46e02",
+          "#c5944c",
+          "#e1c6a2",
+          "#f6ede2"
+        ]
+      },
+      "watch-line": {
+        "role": "status",
+        "displayName": "Watch Amber (line)",
+        "tonalRamp": [
+          "#161009",
+          "#35260f",
+          "#5a3b03",
+          "#7e5403",
+          "#a46e02",
+          "#c5944c",
+          "#e1c6a2",
+          "#f6ede2"
+        ]
+      },
+      "alert": {
+        "role": "status",
+        "displayName": "Degrading Orange (solid)",
+        "canonical": "oklch(64.9% 0.183 44)",
+        "tonalRamp": [
+          "#1a0e0a",
+          "#3e2012",
+          "#6a2e10",
+          "#9a3d03",
+          "#c75002",
+          "#e18257",
+          "#f2bda6",
+          "#fceae3"
+        ]
+      },
+      "alert-ink": {
+        "role": "status",
+        "displayName": "Degrading Orange (ink)",
+        "tonalRamp": [
+          "#1a0e0a",
+          "#3e2012",
+          "#6a2e10",
+          "#9a3d03",
+          "#c75002",
+          "#e18257",
+          "#f2bda6",
+          "#fceae3"
+        ]
+      },
+      "alert-fill": {
+        "role": "status",
+        "displayName": "Degrading Orange (fill)",
+        "tonalRamp": [
+          "#1a0e0a",
+          "#3e2012",
+          "#6a2e10",
+          "#9a3d03",
+          "#c75002",
+          "#e18257",
+          "#f2bda6",
+          "#fceae3"
+        ]
+      },
+      "alert-line": {
+        "role": "status",
+        "displayName": "Degrading Orange (line)",
+        "tonalRamp": [
+          "#1a0e0a",
+          "#3e2012",
+          "#6a2e10",
+          "#9a3d03",
+          "#c75002",
+          "#e18257",
+          "#f2bda6",
+          "#fceae3"
+        ]
+      },
+      "stop": {
+        "role": "status",
+        "displayName": "Stop Red (solid)",
+        "canonical": "oklch(57.7% 0.207 27)",
+        "tonalRamp": [
+          "#1b0d0c",
+          "#421c19",
+          "#712521",
+          "#a42b28",
+          "#da2e2e",
+          "#ec766b",
+          "#fab7af",
+          "#ffe9e6"
+        ]
+      },
+      "stop-ink": {
+        "role": "status",
+        "displayName": "Stop Red (ink)",
+        "tonalRamp": [
+          "#1b0d0c",
+          "#421c19",
+          "#712521",
+          "#a42b28",
+          "#da2e2e",
+          "#ec766b",
+          "#fab7af",
+          "#ffe9e6"
+        ]
+      },
+      "stop-fill": {
+        "role": "status",
+        "displayName": "Stop Red (fill)",
+        "tonalRamp": [
+          "#1b0d0c",
+          "#421c19",
+          "#712521",
+          "#a42b28",
+          "#da2e2e",
+          "#ec766b",
+          "#fab7af",
+          "#ffe9e6"
+        ]
+      },
+      "stop-line": {
+        "role": "status",
+        "displayName": "Stop Red (line)",
+        "tonalRamp": [
+          "#1b0d0c",
+          "#421c19",
+          "#712521",
+          "#a42b28",
+          "#da2e2e",
+          "#ec766b",
+          "#fab7af",
+          "#ffe9e6"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles and the Overview status headline."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Lead panel part name, Demo clock."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "Section titles inside a page, drawer titles."
+      },
+      "card-title": {
+        "displayName": "Card title",
+        "purpose": "Card headers, robot tile names."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text and page sublines; tabular figures."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Sidebar items, breadcrumbs, underline tabs."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "Table rows, secondary lines, popover items (13 px data floor)."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Button and segmented labels."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels, table headers, badges; sentence case, untracked (12 px floor)."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Figure subtitles, meta, units in tertiary ink."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Key numbers."
+      },
+      "figure-large": {
+        "displayName": "Figure large",
+        "purpose": "Large key numbers."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Geist Mono, machine codes and error text only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card",
+        "value": "none",
+        "purpose": "Cards, tiles, tables: border only."
+      },
+      {
+        "name": "contact-primary",
+        "value": "0 1px 2px rgba(16, 24, 40, 0.12)",
+        "purpose": "Primary button."
+      },
+      {
+        "name": "contact-secondary",
+        "value": "0 1px 2px rgba(16, 24, 40, 0.05)",
+        "purpose": "Secondary button."
+      },
+      {
+        "name": "raised-key",
+        "value": "0 0 0 1px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.1)",
+        "purpose": "Selected segmented option."
+      },
+      {
+        "name": "pop",
+        "value": "0 0 0 1px rgba(16, 24, 40, 0.06), 0 4px 8px -2px rgba(16, 24, 40, 0.08), 0 16px 32px -8px rgba(16, 24, 40, 0.14)",
+        "purpose": "Popovers and toasts."
+      },
+      {
+        "name": "drawer",
+        "value": "0 0 0 1px rgba(16, 24, 40, 0.06), 0 24px 48px -12px rgba(16, 24, 40, 0.2)",
+        "purpose": "Side drawers."
+      },
+      {
+        "name": "focus-ring",
+        "value": "0 0 0 2px #ffffff, 0 0 0 4px #1f78d1",
+        "purpose": "Keyboard focus on every element; follows its corners."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Entering and state changes."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.77, 0, 0.175, 1)",
+        "purpose": "Movement on screen: tab underline, re-sorts, 3D camera."
+      },
+      {
+        "name": "ease-drawer",
+        "value": "cubic-bezier(0.32, 0.72, 0, 1)",
+        "purpose": "Drawer slide."
+      },
+      {
+        "name": "t1",
+        "value": "120ms",
+        "purpose": "Colour and hover."
+      },
+      {
+        "name": "press",
+        "value": "scale(0.97) over 160ms ease-out",
+        "purpose": "Press on buttons, tiles, bar buttons."
+      },
+      {
+        "name": "t2",
+        "value": "180ms",
+        "purpose": "Small state changes (switch)."
+      },
+      {
+        "name": "t3",
+        "value": "240ms",
+        "purpose": "Bars (scaleX), toasts in."
+      },
+      {
+        "name": "t-drawer",
+        "value": "320ms in / 200ms out",
+        "purpose": "Drawer."
+      },
+      {
+        "name": "page-fade",
+        "value": "140ms in / 120ms out, opacity only",
+        "purpose": "Page and tab changes (tabs 160/120)."
+      },
+      {
+        "name": "popover",
+        "value": "scale 0.97 + fade, 160ms in / 120ms out, from trigger corner",
+        "purpose": "Menus and popovers."
+      },
+      {
+        "name": "tile-attention",
+        "value": "620ms x 2, ease-out",
+        "purpose": "Ring pulse when a tile first turns bad; once per robot per session."
+      },
+      {
+        "name": "camera-intro",
+        "value": "0.4s wide settle, then 0.9s ease-in-out flight",
+        "purpose": "3D twin opened on a finding (first open per robot per session)."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animations and transitions 1ms; fade only; camera cuts",
+        "purpose": "prefers-reduced-motion: reduce."
+      },
+      {
+        "name": "keyboard",
+        "value": "0ms",
+        "purpose": "Anything opened or navigated by keyboard appears at once."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "two-tiles",
+        "value": "899px"
+      },
+      {
+        "name": "narrow-attention",
+        "value": "1099px"
+      },
+      {
+        "name": "fleet-table-scroll",
+        "value": "1199px"
+      },
+      {
+        "name": "four-tiles",
+        "value": "1280px"
+      },
+      {
+        "name": "compact-padding",
+        "value": "1360px"
+      },
+      {
+        "name": "four-fleet-cards",
+        "value": "1400px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action in a region (Open diagnosis, Plan repair).",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Open diagnosis</button>",
+      "css": ".ds-btn { font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 14px; border-radius: 8px; border: 1px solid transparent; font-size: 13px; font-weight: 500; line-height: 1; cursor: pointer; transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-btn:active { transform: scale(0.97); } .ds-btn:focus-visible { outline: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--blue, #1f78d1); } .ds-btn-primary { background: var(--accent, #1b6ec2); color: #fff; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.12); } .ds-btn-primary:hover { background: var(--accent-hover, #175fa8); }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Default button: white with a strong hairline.",
+      "html": "<button class=\"ds-btn2\">Open 3D twin</button>",
+      "css": ".ds-btn2 { font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--rule-strong, #d0d5dc); background: #fff; color: var(--ink, #171b22); font-size: 13px; font-weight: 500; line-height: 1; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05); cursor: pointer; transition: background-color 120ms ease, border-color 120ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-btn2:hover { background: var(--paper, #f7f8fa); border-color: var(--grey, #b8bfc9); } .ds-btn2:active { transform: scale(0.97); } .ds-btn2:focus-visible { outline: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--blue, #1f78d1); }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Lowest-weight action; fills on hover.",
+      "html": "<button class=\"ds-btn3\">Open 3D twin</button>",
+      "css": ".ds-btn3 { font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--ink-2, #4b5361); font-size: 13px; font-weight: 500; line-height: 1; cursor: pointer; transition: background-color 120ms ease, color 120ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-btn3:hover { background: var(--paper-2, #eff1f4); color: var(--ink, #171b22); } .ds-btn3:active { transform: scale(0.97); } .ds-btn3:focus-visible { outline: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--blue, #1f78d1); }"
+    },
+    {
+      "name": "Machine State Badge",
+      "kind": "chip",
+      "refersTo": "status-badge-ok",
+      "description": "ModeBadge: the robot state as a pill with a dot (Running, Reduced, Stopped, Service, Off).",
+      "html": "<span class=\"ds-chip ds-chip-ok\"><i></i>Running</span> <span class=\"ds-chip ds-chip-watch\"><i></i>Reduced</span> <span class=\"ds-chip ds-chip-stop\"><i></i>Stopped</span> <span class=\"ds-chip ds-chip-info\"><i></i>Service</span> <span class=\"ds-chip ds-chip-off\"><i></i>Off</span>",
+      "css": ".ds-chip { font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border: 1px solid; border-radius: 999px; font-size: 12px; font-weight: 500; line-height: 1; white-space: nowrap; } .ds-chip i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; } .ds-chip-ok { color: var(--ok-ink, #13723f); background: var(--ok-fill, #e9f6ee); border-color: var(--ok-line, #bfe3cc); } .ds-chip-ok i { background: var(--ok, #1e9e57); } .ds-chip-watch { color: var(--watch-ink, #8a5a06); background: var(--watch-fill, #fdf4e1); border-color: var(--watch-line, #f2d9a6); } .ds-chip-watch i { background: var(--watch, #e09a1a); } .ds-chip-stop { color: var(--stop-ink, #b42323); background: var(--stop-fill, #fdecec); border-color: var(--stop-line, #f4c4c4); } .ds-chip-stop i { background: var(--stop, #d92d2d); } .ds-chip-info { color: var(--blue-ink, #1a66b5); background: var(--blue-pale, #e8f1fb); border-color: rgba(31, 120, 209, 0.32); } .ds-chip-info i { background: var(--blue, #1f78d1); } .ds-chip-off { color: var(--ink-2, #4b5361); background: var(--paper, #f7f8fa); border-color: var(--rule, #e3e6ea); } .ds-chip-off i { background: transparent; box-shadow: inset 0 0 0 1.5px var(--grey, #b8bfc9); }"
+    },
+    {
+      "name": "Severity Tag",
+      "kind": "chip",
+      "refersTo": "severity-tag-failed",
+      "description": "StageBadge: a finding severity as a pill without a dot; Failed is the only solid.",
+      "html": "<span class=\"ds-stage ds-stage-watch\">Watch</span> <span class=\"ds-stage ds-stage-degrading\">Degrading</span> <span class=\"ds-stage ds-stage-critical\">Critical</span> <span class=\"ds-stage ds-stage-failed\">Failed</span>",
+      "css": ".ds-stage { font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border: 1px solid transparent; border-radius: 999px; font-size: 12px; font-weight: 500; line-height: 1; white-space: nowrap; } .ds-stage-watch { color: var(--watch-ink, #8a5a06); background: var(--watch-fill, #fdf4e1); border-color: var(--watch-line, #f2d9a6); } .ds-stage-degrading { color: var(--alert-ink, #b03d0a); background: var(--alert-fill, #fdede3); border-color: var(--alert-line, #f6c9ae); } .ds-stage-critical { color: var(--stop-ink, #b42323); background: var(--stop-fill, #fdecec); border-color: var(--stop-line, #f4c4c4); } .ds-stage-failed { color: #fff; background: var(--stop, #d92d2d); border-color: var(--stop, #d92d2d); }"
+    },
+    {
+      "name": "Maker Code",
+      "kind": "custom",
+      "refersTo": "code-id",
+      "description": "A controller code in Geist Mono with its meaning beside it.",
+      "html": "<span class=\"ds-code\"><span class=\"ds-code-id\">50056</span><span class=\"ds-code-text\">Joint collision</span></span>",
+      "css": ".ds-code { display: inline-flex; align-items: stretch; height: 22px; border: 1px solid var(--rule, #e3e6ea); border-radius: 6px; overflow: hidden; background: #fff; font-size: 12px; } .ds-code-id { display: inline-flex; align-items: center; padding: 0 6px; font-family: 'Geist Mono Variable', ui-monospace, Menlo, monospace; background: var(--paper-2, #eff1f4); color: var(--ink, #171b22); border-right: 1px solid var(--rule, #e3e6ea); } .ds-code-text { font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; display: inline-flex; align-items: center; padding: 0 8px; color: var(--ink-2, #4b5361); white-space: nowrap; }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "custom",
+      "refersTo": "segmented-option-on",
+      "description": "Filters and view switches: grey track, selected option a raised white key.",
+      "html": "<div class=\"ds-seg\" role=\"radiogroup\"><button class=\"ds-seg-opt is-on\">All <span>8</span></button><button class=\"ds-seg-opt\">ABB <span>4</span></button><button class=\"ds-seg-opt\">Needs attention <span class=\"ds-seg-alert\">2</span></button></div>",
+      "css": ".ds-seg { font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; display: inline-flex; gap: 2px; padding: 2px; border-radius: 8px; background: var(--paper-2, #eff1f4); } .ds-seg-opt { height: 26px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; font: inherit; font-size: 13px; font-weight: 500; color: var(--ink-2, #4b5361); cursor: pointer; transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease; } .ds-seg-opt span { font-weight: 400; color: var(--ink-2, #4b5361); margin-left: 4px; } .ds-seg-opt .ds-seg-alert { font-weight: 500; color: var(--alert-ink, #b03d0a); } .ds-seg-opt:hover { color: var(--ink, #171b22); } .ds-seg-opt.is-on { background: #fff; color: var(--ink, #171b22); box-shadow: 0 0 0 1px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.1); } .ds-seg-opt:focus-visible { outline: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--blue, #1f78d1); }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Flat white card with a hairline and 12 px corners; a card in trouble takes its status line on the whole border.",
+      "html": "<section class=\"ds-card\"><header class=\"ds-card-head\"><span>Joints</span><span class=\"ds-card-meta\">Health</span></header><div class=\"ds-kv\"><span>J2 Axis 2</span><b>0 %</b></div></section> <section class=\"ds-card ds-card-stop\"><header class=\"ds-card-head\"><span>Axis 2 \u00b7 Gearbox</span></header><p class=\"ds-card-lede\">Gear wear: friction and play are rising</p></section>",
+      "css": ".ds-card { font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; background: #fff; border: 1px solid var(--rule, #e3e6ea); border-radius: 12px; padding: 16px 20px 20px; color: var(--ink, #171b22); margin-bottom: 12px; } .ds-card-stop { border-color: var(--stop-line, #f4c4c4); } .ds-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 14px; font-weight: 600; letter-spacing: -0.005em; } .ds-card-meta { font-size: 12px; font-weight: 400; color: var(--ink-3, #667080); } .ds-kv { display: flex; justify-content: space-between; font-size: 13px; padding: 8px 0; } .ds-kv span { color: var(--ink-2, #4b5361); } .ds-kv b { font-weight: 500; color: var(--stop-ink, #b42323); font-variant-numeric: tabular-nums; } .ds-card-lede { margin: 0; font-size: 14px; color: var(--ink-2, #4b5361); }"
+    },
+    {
+      "name": "Data Table",
+      "kind": "custom",
+      "refersTo": "table-row",
+      "description": "13 px rows, 12 px medium header on paper, hairline dividers, numbers right-aligned.",
+      "html": "<div class=\"ds-tbl-wrap\"><table class=\"ds-tbl\"><thead><tr><th>Robot</th><th>State</th><th class=\"r\">Health</th><th class=\"r\">Power</th></tr></thead><tbody><tr><td>ABB 1 <span class=\"id\">A1</span></td><td>Fault</td><td class=\"r t-stop\">0 %</td><td class=\"r\">160 W</td></tr><tr class=\"is-sel\"><td>ABB 2 <span class=\"id\">A2</span></td><td>Running</td><td class=\"r\">100 %</td><td class=\"r\">886 W</td></tr></tbody></table></div>",
+      "css": ".ds-tbl-wrap { border: 1px solid var(--rule, #e3e6ea); border-radius: 12px; overflow: clip; background: #fff; } .ds-tbl { font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--ink, #171b22); } .ds-tbl th { height: 36px; padding: 0 12px; text-align: left; font-size: 12px; font-weight: 500; color: var(--ink-2, #4b5361); background: var(--paper, #f7f8fa); border-bottom: 1px solid var(--rule, #e3e6ea); } .ds-tbl td { height: 40px; padding: 0 12px; border-bottom: 1px solid var(--rule-soft, #eceef1); } .ds-tbl th:first-child, .ds-tbl td:first-child { padding-left: 16px; } .ds-tbl tr:last-child td { border-bottom: 0; } .ds-tbl .r { text-align: right; } .ds-tbl .id { font-size: 12px; color: var(--ink-3, #667080); margin-left: 4px; } .ds-tbl .t-stop { color: var(--stop-ink, #b42323); } .ds-tbl tbody tr { cursor: pointer; transition: background-color 120ms ease; } .ds-tbl tbody tr:hover { background: var(--paper, #f7f8fa); } .ds-tbl tbody tr.is-sel { background: var(--blue-pale, #e8f1fb); }"
+    },
+    {
+      "name": "Sidebar Navigation",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "32 px items with a 16 px line icon; active fills paper-3; count pills toned by severity.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item is-active\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.25\"><rect x=\"2.5\" y=\"2.5\" width=\"4.5\" height=\"4.5\" rx=\"1\"/><rect x=\"9\" y=\"2.5\" width=\"4.5\" height=\"4.5\" rx=\"1\"/><rect x=\"2.5\" y=\"9\" width=\"4.5\" height=\"4.5\" rx=\"1\"/><rect x=\"9\" y=\"9\" width=\"4.5\" height=\"4.5\" rx=\"1\"/></svg><span>Overview</span></a><a class=\"ds-nav-item\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.25\"><path d=\"M3 13h10M5 13V8l3-3 3 3v5\"/></svg><span>Fleet</span><em class=\"ds-pill-stop\">2</em></a><a class=\"ds-nav-item\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.25\"><path d=\"M10.5 2.5l3 3-7 7H3.5v-3z\"/></svg><span>Maintenance</span><em class=\"ds-pill-stop\">1</em></a></nav>",
+      "css": ".ds-nav { font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; display: flex; flex-direction: column; gap: 2px; width: 208px; padding: 8px; background: var(--shell, #f3f4f6); } .ds-nav-item { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 8px; border-radius: 8px; font-size: 14px; font-weight: 500; line-height: 1; color: var(--ink-2, #4b5361); cursor: pointer; transition: background-color 120ms ease, color 120ms ease; } .ds-nav-item span { flex: 1; } .ds-nav-item:hover:not(.is-active) { background: rgba(16, 24, 40, 0.05); color: var(--ink, #171b22); } .ds-nav-item.is-active { background: var(--paper-3, #e5e8ec); color: var(--ink, #171b22); } .ds-pill-stop { display: inline-grid; place-items: center; min-width: 20px; height: 18px; padding: 0 6px; border-radius: 999px; border: 1px solid var(--stop-line, #f4c4c4); background: var(--stop-fill, #fdecec); color: var(--stop-ink, #b42323); font-size: 12px; font-style: normal; font-weight: 500; line-height: 1; }"
+    },
+    {
+      "name": "Popover Menu",
+      "kind": "custom",
+      "refersTo": "popover",
+      "description": "A floating layer: white, 8 px corners, the Pop shadow; items fill paper-2 on hover.",
+      "html": "<div class=\"ds-pop\" role=\"menu\"><div class=\"ds-pop-label\">Speed</div><button class=\"ds-pop-item\">1 min/s</button><button class=\"ds-pop-item\">1 h/s</button><div class=\"ds-pop-sep\"></div><button class=\"ds-pop-item\">Reset demo</button></div>",
+      "css": ".ds-pop { font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; width: 220px; padding: 6px; background: #fff; border-radius: 8px; box-shadow: 0 0 0 1px rgba(16, 24, 40, 0.06), 0 4px 8px -2px rgba(16, 24, 40, 0.08), 0 16px 32px -8px rgba(16, 24, 40, 0.14); } .ds-pop-label { padding: 8px 8px 4px; font-size: 12px; font-weight: 500; color: var(--ink-2, #4b5361); } .ds-pop-item { display: flex; align-items: center; width: 100%; height: 32px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; font: inherit; font-size: 13px; color: var(--ink, #171b22); text-align: left; cursor: pointer; transition: background-color 120ms ease; } .ds-pop-item:hover, .ds-pop-item:focus-visible { outline: none; background: var(--paper-2, #eff1f4); } .ds-pop-sep { height: 1px; margin: 6px -6px; background: var(--rule-soft, #eceef1); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Calm Instrument",
+    "overview": "Ayna is a light, neutral professional tool in the register of the dashboards engineers already trust. It plays the category standard straight: a cool grey shell, one white content panel, hairline borders, Geist throughout, and one brand blue that only ever means \"act here\". Nothing on screen competes for attention until something is wrong; when it is, the urgent robot, the part, the cause and the next action come first, and everything healthy recedes into plain ink.\n\nDensity is that of a working instrument, not a marketing page: 13 px data rows, 14 px body, 22 px page titles, 4 px spacing grid, compact tiles. Colour is reserved for state. A real four-step status scale (ok, watch, alert, stop) gives every state one word and one hue, each with its own ink, fill and line so that tinted surfaces stay legible. Light mode only, by the owner's decision; there is no dark theme and none should be added.\n\nMotion is functional: it shows that something changed (a drawer opened, a list re-sorted, a tile turned bad, the camera flew to a flagged part) and then stops. The 3D twin with its ringed part and smooth camera moves is the one place where the product is allowed to be cinematic.",
+    "keyCharacteristics": [
+      "Grey shell, one white panel inset 8 px with a 12 px radius and a hairline border.",
+      "Brand blue for actions, links, selection, focus and the twin's graphics only; never for status, and never for twin values set as text.",
+      "Four-step status scale with ink, fill and line per step; status always carries a word.",
+      "Geist for all UI text with tabular figures; Geist Mono only for real codes and IDs.",
+      "Fixed type scale with a 12 px floor; hierarchy at the small end from weight and ink.",
+      "Cards flat with a border; only floating layers cast shadows.",
+      "Motion marks change of state; no decorative loops; keyboard-triggered changes are instant."
+    ],
+    "rules": [
+      {
+        "name": "The Blue Means Act Rule",
+        "body": "Blue is interaction only: primary actions, links, selection, focus, and the twin. It never marks a status; a robot in service reads blue because service is the team acting on it, not a health state. The twin is blue only as a graphic (the 3D ghost, a dashed chart line with a dashed legend swatch); its values as text stay in ink 3 (ink 2 on a tint), because blue text means \"click me\".",
+        "section": "colors"
+      },
+      {
+        "name": "The One Word, One Colour Rule",
+        "body": "Each state has one word and one hue everywhere it appears: green ok, amber watch, orange alert, red stop. Status is never shown by colour alone; a word or icon always sits beside the hue.",
+        "section": "colors"
+      },
+      {
+        "name": "The Healthy Recedes Rule",
+        "body": "Healthy values render in plain ink, healthy bars and joint cells in the neutral bar grey (--bar, #9aa3b0), and zero counts stay grey; colour is spent only on what is out of band. Ink 3 never sits on paper-2 or darker, and never on a status tint (use ink 2 there).",
+        "section": "colors"
+      },
+      {
+        "name": "The Twelve Pixel Floor Rule",
+        "body": "Nothing is set below 12 px and data is 13 px. Label-sized and extra-small text are the same size on purpose; at the small end, hierarchy comes from weight (400/500/600) and ink (ink, ink 2, ink 3), never from a smaller size.",
+        "section": "typography"
+      },
+      {
+        "name": "The Codes Speak Mono Rule",
+        "body": "Geist Mono appears only on real codes and IDs from the machine. Numbers, units and robot IDs like \"A1\" stay in Geist with tabular figures.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sentence Case Label Rule",
+        "body": "Labels are sentence case, medium weight, secondary ink, untracked. Never uppercase, never letter-spaced, never a small label floating above a heading as a kicker.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Panel Rule",
+        "body": "The app is a grey shell holding one white panel. Pages never add a second frame, a page background colour or a hero band; structure inside the panel comes from hairlines, spacing and cards.",
+        "section": "layout"
+      },
+      {
+        "name": "The Worst First Rule",
+        "body": "Wherever robots or findings are listed, the worst sort first and the healthy follow; a re-sort slides items into place rather than jumping.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat At Rest Rule",
+        "body": "Anything that lives in the page is flat: border only, no shadow. Only what floats above the page (popovers, toasts, drawers) casts a shadow.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Border Carries Severity Rule",
+        "body": "A card or tile in trouble takes its status line colour on the whole border, and a robot header takes its status fill; severity is never a coloured stripe down one side.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Pill Means Status Rule",
+        "body": "A pill is a status or a count. Buttons and inputs are never pills, and a status is never shown in a square-cornered box.",
+        "section": "shapes"
+      },
+      {
+        "name": "The One Pill Per Row Rule",
+        "body": "A robot's row in a list (the Overview attention rows) carries one pill. With a finding, the severity tag is the pill and the machine state is a plain word at the start of the meta line (\"Fault \u00b7 IRB 6700-235/2.65 \u00b7 Line A\", in its status ink when stopped, faulted or reduced); with no finding, the machine-state badge is the pill. A Failed finding shows no match with the twin anywhere.",
+        "section": "components"
+      },
+      {
+        "name": "The Counts Are The Filter Rule",
+        "body": "Where a strip of counts sits over a list (Maintenance: Watch, Degrading, Critical, Failed), the strip cells are the filter: buttons with aria-pressed, the picked cell on the selection wash with its label in link blue, the same cell again (or a small \"Show all\" link at the right under the strip) clears it. No second control repeats the counts. Empty table cells say what is missing in ink 3 (\"Not planned\").",
+        "section": "components"
+      },
+      {
+        "name": "The Motion Means Change Rule",
+        "body": "Motion shows a change of state and then stops. Nothing loops for decoration; a loop is only allowed while something is genuinely loading or in progress.",
+        "section": "components"
+      },
+      {
+        "name": "The Keyboard Is Instant Rule",
+        "body": "Anything opened or navigated with the keyboard appears at once: popovers, drawers, tab changes, page switches and the camera skip their animation.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do keep the grey shell with one white panel inset 8 px, 12 px corners and a hairline; put everything else inside it.",
+      "Do use Action Blue (#1b6ec2) only for the one primary action in a region, and Link Blue (#1a66b5) for links and selection.",
+      "Do show every status with its word and the matching hue from the ok, watch, alert, stop scale, using the ink for text, the fill for tints and the line for borders.",
+      "Do keep healthy values in plain ink and zero counts in grey, so colour only appears where something is wrong.",
+      "Do set numbers in Geist with tabular figures, right-aligned in tables, units in 13 px tertiary ink after the value.",
+      "Do show a controller code in the Code chip with its meaning beside it.",
+      "Do use the machine-state badge (with dot) for the robot and the severity tag (no dot) for the finding, side by side when both apply.",
+      "Do give floating layers (popovers, toasts, drawers) the Pop or Drawer shadow and keep everything in the page border-only.",
+      "Do animate only on a change of state, with the ease-out or ease-in-out curves at 120 to 320 ms, and honour reduced motion."
+    ],
+    "donts": [
+      "Don't add a dark mode or dark surfaces; the system is light mode only.",
+      "Don't use blue, or any status hue, as decoration or as a section accent.",
+      "Don't put eyebrows or kickers (small uppercase or tracked labels) above titles; labels are sentence case, 12 px, untracked.",
+      "Don't mark severity with a coloured side stripe; use the full border in the status line colour or a tinted header.",
+      "Don't give cards, tiles or tables a shadow.",
+      "Don't set any text below 12 px, or use the ok, watch or alert solids as text colours.",
+      "Don't use Geist Mono for anything but real machine codes and error text.",
+      "Don't loop, blink or pulse anything for decoration, and don't animate what the keyboard opened.",
+      "Don't use em dashes in interface copy; use a middle dot (\u00b7) between facts and a colon or full stop elsewhere.",
+      "Don't use pills for buttons or inputs, or square boxes for status."
+    ]
+  }
+}

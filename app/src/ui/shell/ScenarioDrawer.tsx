@@ -1,6 +1,6 @@
 /**
- * Scenario drawer: real-world causes grouped as Machine, Power, Environment, Operation.
- * Each row has a target picker, a toggle and — once running — a severity slider with a live readout.
+ * Scenario drawer (demo): real-world causes grouped as Machine, Power, Environment, Operation.
+ * Each row has a switch, a target picker and, once running, a severity slider with a live readout.
  */
 import { useEffect, useRef, useState } from 'react';
 import { getEngine, getOps, useTick } from '../../app/runtime';
@@ -13,66 +13,57 @@ import { fleetRobotId, jointLabel, lineShort, robotById, robotShort, robots, use
 import { GROUP } from '../lib/words';
 import { IconClose, IconPlus } from '../components/Icons';
 import { Guard } from '../components/Guard';
-import { Button, Toggle, cx } from '../components/Primitives';
+import { Button, Seg, Toggle, cx } from '../components/Primitives';
+import { Drawer } from './Drawer';
 
 const GROUPS: ScenarioGroup[] = ['machine', 'power', 'environment', 'operation'];
 
 export function ScenarioDrawer() {
   const open = useUi((s) => s.scenariosOpen);
   const setOpen = useUi((s) => s.setScenariosOpen);
+  return (
+    <Drawer
+      open={open}
+      label="Failure scenarios"
+      title="Failure scenarios"
+      sub="Switch on a real-world cause. The physics produces the effects, and Ayna has to find them."
+      onClose={() => setOpen(false)}
+      closeHint="Close (S)"
+      className="scendrawer"
+    >
+      <ScenarioContent />
+    </Drawer>
+  );
+}
+
+function ScenarioContent() {
   useRevision();
   const ops = getOps();
   const [confirmReset, setConfirmReset] = useState(false);
-  // Keep the rows mounted only while the drawer is (or is sliding) open.
-  const [mounted, setMounted] = useState(open);
-  useEffect(() => {
-    if (open) {
-      setMounted(true);
-      return;
-    }
-    setConfirmReset(false);
-    const id = window.setTimeout(() => setMounted(false), 300);
-    return () => window.clearTimeout(id);
-  }, [open]);
-
   return (
-    <aside className={cx('drawer', open && 'is-open')} aria-hidden={!open} aria-label="Scenarios" inert={!open}>
-      <header className="drawer__head">
-        <div className="drawer__titles">
-          <span className="micro">Scenarios</span>
-          <h2 className="drawer__title">Switch on a real-world cause</h2>
-          <p className="drawer__sub">The physics produces the effects. The diagnosis has to find them.</p>
-        </div>
-        <button type="button" className="iconbtn" onClick={() => setOpen(false)} aria-label="Close scenarios" title="Close (S)">
-          <IconClose />
-        </button>
-      </header>
-
-      {mounted && <ActiveList confirmReset={confirmReset} setConfirmReset={setConfirmReset} />}
-
-      {mounted && (
-        <div className="drawer__body">
-          {GROUPS.map((g) => {
-            const defs = ops.catalog.filter((d) => d.group === g);
-            if (!defs.length) return null;
-            return (
-              <section key={g} className="sgroup">
-                <header className="sgroup__head">
-                  <span className="micro">{GROUP[g].label}</span>
-                  <span className="sgroup__hint">{GROUP[g].hint}</span>
-                </header>
-                {defs.map((d) => (
-                  <Guard key={d.id} label={d.title}>
-                    <ScenarioRow def={d} />
-                  </Guard>
-                ))}
-              </section>
-            );
-          })}
-          {ops.catalog.length === 0 && <p className="drawer__empty">No scenarios are available for this plant.</p>}
-        </div>
-      )}
-    </aside>
+    <>
+      <ActiveList confirmReset={confirmReset} setConfirmReset={setConfirmReset} />
+      <div className="drawer__body">
+        {GROUPS.map((g) => {
+          const defs = ops.catalog.filter((d) => d.group === g);
+          if (!defs.length) return null;
+          return (
+            <section key={g} className="sgroup" aria-label={GROUP[g].label}>
+              <header className="sgroup__head">
+                <h3 className="sgroup__title">{GROUP[g].label}</h3>
+                <span className="sgroup__hint">{GROUP[g].hint}</span>
+              </header>
+              {defs.map((d) => (
+                <Guard key={d.id} label={d.title}>
+                  <ScenarioRow def={d} />
+                </Guard>
+              ))}
+            </section>
+          );
+        })}
+        {ops.catalog.length === 0 && <p className="drawer__empty">No scenarios are available for this plant.</p>}
+      </div>
+    </>
   );
 }
 
@@ -82,25 +73,29 @@ function ActiveList({ confirmReset, setConfirmReset }: { confirmReset: boolean; 
   useTick(4);
   const ops = getOps();
   const active = ops.active;
+  const nothing = active.length === 0 && ops.findings.length === 0 && ops.workOrders.every((w) => w.status === 'done');
   return (
     <div className="sactive">
       <div className="sactive__head">
-        <span className="micro">Active · {active.length}</span>
-        {!confirmReset ? (
-          <Button
-            size="s"
-            variant="ghost"
-            onClick={() => setConfirmReset(true)}
-            disabled={active.length === 0 && ops.findings.length === 0 && ops.workOrders.every((w) => w.status === 'done')}
-          >
+        <span className="sactive__title">
+          Running <span className="sactive__n">{active.length}</span>
+        </span>
+        {!confirmReset && (
+          <Button size="s" variant="ghost" onClick={() => setConfirmReset(true)} disabled={nothing}>
             Reset all
           </Button>
-        ) : (
-          <span className="sactive__confirm">
-            <span>Restore every robot, the supply and the room?</span>
+        )}
+      </div>
+      {confirmReset && (
+        <div className="sactive__confirm" role="group" aria-label="Reset all">
+          <span>Stop every scenario and restore all robots, the supply and the room?</span>
+          <span className="sactive__confirm-actions">
+            <Button size="s" variant="ghost" onClick={() => setConfirmReset(false)}>
+              Cancel
+            </Button>
             <Button
               size="s"
-              variant="primary"
+              variant="danger"
               onClick={() => {
                 ops.resetAll();
                 setConfirmReset(false);
@@ -108,12 +103,9 @@ function ActiveList({ confirmReset, setConfirmReset }: { confirmReset: boolean; 
             >
               Reset
             </Button>
-            <Button size="s" variant="ghost" onClick={() => setConfirmReset(false)}>
-              Cancel
-            </Button>
           </span>
-        )}
-      </div>
+        </div>
+      )}
       {active.length === 0 ? (
         <p className="sactive__empty">Nothing running. Every robot works in a healthy plant.</p>
       ) : (
@@ -122,10 +114,9 @@ function ActiveList({ confirmReset, setConfirmReset }: { confirmReset: boolean; 
             const def = ops.catalog.find((d) => d.id === a.defId);
             return (
               <li key={a.id} className="sactive__item">
-                <span className="live-dot" aria-hidden="true" />
                 <span className="sactive__label">{a.label}</span>
-                <span className="sactive__val mono">{def ? severityText(def, a.severity) : ''}</span>
-                <span className="sactive__lvl" aria-hidden="true">
+                <span className="sactive__val">{def ? severityText(def, a.severity) : ''}</span>
+                <span className="sactive__lvl" title={`Level ${Math.round(clamp01(a.level) * 100)}${NB}%`} aria-hidden="true">
                   <span style={{ transform: `scaleX(${clamp01(a.level)})` }} />
                 </span>
                 <button type="button" className="iconbtn iconbtn--s" onClick={() => ops.deactivate(a.id)} aria-label={`Stop ${a.label}`} title="Stop">
@@ -202,7 +193,7 @@ function ScenarioRow({ def }: { def: ScenarioDef }) {
         <div className="srow__text">
           <span className="srow__title">{def.title}</span>
           <span className="srow__summary">{def.summary}</span>
-          <span className="srow__meta mono">
+          <span className="srow__meta">
             <span>{paceWord(def.develops)}</span>
             {def.progressive && <span>grows by itself</span>}
             <span>{scopeWord(def)}</span>
@@ -271,30 +262,23 @@ function scopeWord(def: ScenarioDef): string {
 
 function TargetPicker({ def, target, onChange }: { def: ScenarioDef; target: ScenarioTarget; onChange: (t: ScenarioTarget) => void }) {
   if (def.scope === 'plant' || def.scope === 'line') {
+    const options = [
+      ...(def.scope === 'plant' ? [{ value: '', label: 'Whole plant' }] : []),
+      ...LAYOUT.lines.map((l) => ({ value: l.id, label: lineShort(l.id) })),
+    ];
     return (
       <div className="tpick">
-        <span className="tpick__label micro">Target</span>
-        <div className="tpick__seg">
-          {def.scope === 'plant' && (
-            <button type="button" className={cx('tpick__opt', !target.lineId && 'is-on')} onClick={() => onChange({})}>
-              Whole plant
-            </button>
-          )}
-          {LAYOUT.lines.map((l) => (
-            <button key={l.id} type="button" className={cx('tpick__opt', target.lineId === l.id && 'is-on')} onClick={() => onChange({ lineId: l.id })}>
-              {lineShort(l.id)}
-            </button>
-          ))}
-        </div>
+        <span className="tpick__label">Target</span>
+        <Seg size="s" label="Target" value={target.lineId ?? ''} onChange={(v) => onChange(v ? { lineId: v } : {})} options={options} />
       </div>
     );
   }
   const r = robotById(target.robotId);
   return (
     <div className="tpick">
-      <span className="tpick__label micro">Target</span>
+      <span className="tpick__label">Target</span>
       <select
-        className="select"
+        className="select select--s"
         value={target.robotId ?? ''}
         onChange={(e) => {
           const nr = robotById(e.target.value);
@@ -309,12 +293,12 @@ function TargetPicker({ def, target, onChange }: { def: ScenarioDef; target: Sce
       >
         {robots().map((x) => (
           <option key={x.id} value={x.id} disabled={!fits(def, x.model)}>
-            {x.id} · {robotShort(x)}
+            {robotShort(x)} ({x.id})
           </option>
         ))}
       </select>
       {def.scope === 'joint' && r && (
-        <select className="select" value={target.joint ?? 0} onChange={(e) => onChange({ robotId: r.id, joint: Number(e.target.value) })} aria-label="Joint">
+        <select className="select select--s" value={target.joint ?? 0} onChange={(e) => onChange({ robotId: r.id, joint: Number(e.target.value) })} aria-label="Joint">
           {r.spec.joints.map((j) => (
             <option key={j.index} value={j.index}>
               {j.tag} · {j.label}
@@ -347,7 +331,7 @@ function ActiveInstance({ def, a }: { def: ScenarioDef; a: ActiveScenario }) {
   return (
     <div className="sinst">
       <div className="sinst__target">
-        <span className="micro">On</span>
+        <span className="sinst__k">On</span>
         <span className="sinst__target-text">{targetText}</span>
         <Retarget def={def} target={t} onChange={retarget} />
       </div>
@@ -355,14 +339,14 @@ function ActiveInstance({ def, a }: { def: ScenarioDef; a: ActiveScenario }) {
         <SeveritySlider def={def} a={a} />
       ) : (
         <div className="sinst__readout">
-          <span className="micro">Level</span>
-          <span className="mono">
+          <span className="sinst__k">Level</span>
+          <span className="sinst__v">
             {Math.round(clamp01(a.level) * 100)}
             {NB}%
           </span>
         </div>
       )}
-      <div className="sinst__since mono">running for {sinceText(getEngine().clock.simHours - a.startedSimHours)}</div>
+      <div className="sinst__since">Running for {sinceText(getEngine().clock.simHours - a.startedSimHours)}</div>
     </div>
   );
 }
@@ -413,7 +397,7 @@ function SeveritySlider({ def, a }: { def: ScenarioDef; a: ActiveScenario }) {
   return (
     <div className="sev">
       <div className="sev__head">
-        <span className="micro">{def.severityLabel ?? 'Severity'}</span>
+        <span className="sinst__k">{def.severityLabel ?? 'Severity'}</span>
         <span className="sev__val">{severityText(def, value)}</span>
       </div>
       <input
@@ -439,7 +423,7 @@ function SeveritySlider({ def, a }: { def: ScenarioDef; a: ActiveScenario }) {
         }}
         aria-label={def.severityLabel ?? 'Severity'}
       />
-      <div className="sev__scale mono">
+      <div className="sev__scale">
         <span>{severityText(def, min)}</span>
         <span>{severityText(def, max)}</span>
       </div>

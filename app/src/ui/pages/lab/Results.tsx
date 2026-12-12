@@ -40,7 +40,7 @@ export function Results() {
     <div className="lab-results">
       <header className="lab-results__head">
         <span className="micro">Results</span>
-        <span className="lab-key mono">
+        <span className="lab-key">
           <span className="lab-key__t">test</span>
           <span className="lab-key__b">baseline</span>
           <span className="lab-key__d">change</span>
@@ -66,7 +66,7 @@ export function Results() {
       <section className="lab-cost">
         <header className="lab-cost__head">
           <span className="micro">Energy cost</span>
-          <span className="lab-cost__price mono">
+          <span className="lab-cost__price">
             {money(price, currency, 3)}/kWh · {num(hoursPerYear(line), 0)}
             {NB}h a year
           </span>
@@ -228,8 +228,8 @@ function CostFig({ label, get, fmt, big }: { label: string; get: Pair; fmt: (v: 
         {DASH}
       </span>
       <span className="lab-cfig__row">
-        <span className="lab-cfig__b mono" ref={bEl} />
-        <span className="lab-cfig__d mono">
+        <span className="lab-cfig__b" ref={bEl} />
+        <span className="lab-cfig__d">
           <span className="lab-m__dot" />
           <span ref={dEl} />
         </span>
@@ -249,9 +249,9 @@ function JointTable() {
     <section className="lab-jt">
       <header className="lab-jt__head">
         <span className="micro">Joints</span>
-        <span className="lab-jt__hint mono">click a joint for every figure</span>
+        <span className="lab-jt__hint">click a joint for every figure</span>
       </header>
-      <div className="lab-jt__cols mono" aria-hidden="true">
+      <div className="lab-jt__cols" aria-hidden="true">
         <span />
         <span>Load vs limit</span>
         <span>Current</span>
@@ -265,7 +265,7 @@ function JointTable() {
         return (
           <div key={j} className={cx('lab-jrow', open && 'is-open')}>
             <button type="button" className="lab-jrow__main" onClick={() => ctx.view.setState(open ? { joint: -1, focus: false } : { joint: j, focus: true })} aria-expanded={open}>
-              <span className="lab-jrow__tag mono">{js.tag}</span>
+              <span className="lab-jrow__tag">{js.tag}</span>
               <LoadBar j={j} />
               <JCell get={(c) => [c.snap.t.joints[j].current, c.snap.b.joints[j].current]} fmt={(v) => num(v, v < 10 ? 2 : 1)} unit="A" rule={RULES.current} />
               <JCell get={(c) => [c.test.state.joints[j].tempWinding, c.base.state.joints[j].tempWinding]} fmt={(v) => num(v, 1)} unit="°C" rule={RULES.temp} limit={j} />
@@ -334,7 +334,7 @@ function JCell({
         <span ref={tEl}>{DASH}</span>
         {unit && <span className="lab-jc__u">{unit}</span>}
       </span>
-      <span className="lab-jc__sub mono">
+      <span className="lab-jc__sub">
         <span className="lab-jc__b" ref={bEl} />
         <span className="lab-jc__d" ref={dEl} />
       </span>
@@ -407,7 +407,7 @@ function JointDetail({ j }: { j: number }) {
     <div className="lab-jd">
       <p className="lab-jd__title">
         {js.label}
-        <span className="mono">
+        <span className="lab-jd__spec">
           {' '}
           · rated {num(js.ratedTorque, 0)}
           {NB}N·m · limit {num(js.maxTorque, 0)}
@@ -469,7 +469,7 @@ function DFig({ label, unit, get, fmt, rule, perCycle }: { label: ReactNode; uni
         <span ref={tEl}>{DASH}</span>
         <span className="lab-df__u">{unit}</span>
       </span>
-      <span className="lab-df__sub mono">
+      <span className="lab-df__sub">
         <span className="lab-df__b" ref={bEl} />
         <span className="lab-df__d" ref={dEl} />
       </span>

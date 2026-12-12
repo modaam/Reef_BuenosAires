@@ -7,7 +7,10 @@ import type { Series } from '../../sim/contract';
 import { num, relTime } from '../lib/format';
 import { C } from '../lib/theme';
 import {
+  AXIS_PX,
   StableRange,
+  TEXT,
+  TWIN_DASH,
   decimalsFor,
   dot,
   hairline,
@@ -22,7 +25,8 @@ import {
   useChartCanvas,
 } from './core';
 
-export type LineTone = 'ink' | 'twin' | 'alert' | 'muted';
+/** Series colours: measured in ink, the twin in dashed blue, a flagged signal orange (degrading) or red (critical). */
+export type LineTone = 'ink' | 'twin' | 'alert' | 'stop' | 'muted';
 export interface TrendLine {
   get: () => Series | undefined;
   tone: LineTone;
@@ -33,15 +37,25 @@ export interface TrendLine {
 export interface Threshold {
   value: number;
   label: string;
-  tone: 'warn' | 'alert' | 'twin' | 'muted';
+  tone: 'warn' | 'alert' | 'stop' | 'twin' | 'muted';
 }
 
 const TONE: Record<LineTone | Threshold['tone'], string> = {
   ink: C.ink,
   twin: C.blue,
   alert: C.orange,
+  stop: C.red,
   muted: C.grey,
   warn: C.amber,
+};
+/** Label text in the same hue, dark enough to read (AA). */
+const TONE_TEXT: Record<LineTone | Threshold['tone'], string> = {
+  ink: TEXT.ink,
+  twin: TEXT.twin,
+  alert: TEXT.alert,
+  stop: TEXT.stop,
+  muted: TEXT.muted,
+  warn: TEXT.warn,
 };
 
 const BAND = 'rgba(31, 120, 209, 0.18)';
@@ -101,10 +115,10 @@ export function TrendChart({
 
   const ref = useChartCanvas((ctx, w, h) => {
     const { lines: ls, thresholds: th, dp: valueDp, band: showBand, relSpan: rel } = props.current;
-    const padL = 34;
-    const padR = 64;
-    const padT = 8;
-    const padB = 16;
+    const padL = 40;
+    const padR = 72;
+    const padT = 10;
+    const padB = 22;
     const x0 = padL;
     const x1 = w - padR;
     const y0 = padT;
@@ -161,7 +175,7 @@ export function TrendChart({
       const t = tA + (span * i) / nx;
       const px = x(t);
       hairline(ctx, px, y1, px, y1 + 3, C.rule);
-      label(ctx, relTime(t - tB, span), px, y1 + 9, { align: i === 0 ? 'left' : i === nx ? 'right' : 'center', color: C.faint });
+      label(ctx, relTime(t - tB, span), px, y1 + 12, { align: i === 0 ? 'left' : i === nx ? 'right' : 'center', color: C.faint });
     }
 
     // Thresholds in view are drawn and labelled; the ones far off the data stay in the chart's key.
@@ -170,7 +184,7 @@ export function TrendChart({
       const py = y(t.value);
       if (py >= y0 && py <= y1) {
         hairline(ctx, x0, py, x1, py, col, [4, 3]);
-        label(ctx, t.label, x0 + 4, py - 6, { color: col, bg: 'rgba(255,255,255,0.85)' });
+        label(ctx, t.label, x0 + 4, py - 9, { color: TONE_TEXT[t.tone], bg: 'rgba(255,255,255,0.9)' });
       }
     }
 
@@ -197,8 +211,9 @@ export function TrendChart({
       const s = series[i];
       ctx.save();
       ctx.strokeStyle = TONE[l.tone];
-      ctx.lineWidth = l.tone === 'ink' || l.tone === 'alert' ? 1.25 : 1;
-      if (l.dashed) ctx.setLineDash([4, 3]);
+      ctx.lineWidth = l.tone === 'ink' || l.tone === 'alert' || l.tone === 'stop' ? 1.5 : 1.25;
+      // The twin is always dashed, so a blue line never reads as a link.
+      if (l.dashed || l.tone === 'twin') ctx.setLineDash(TWIN_DASH);
       strokeSeries(ctx, s, x, y, tA, tB, l.k ?? 1);
       ctx.restore();
     }
@@ -210,15 +225,14 @@ export function TrendChart({
     });
     const spread = spreadLabels(
       endY.map((v) => (Number.isFinite(v) ? v : y1)),
-      12,
-      y0 + 4,
-      y1 - 4,
+      AXIS_PX + 3,
+      y0 + 6,
+      y1 - 6,
     );
     ls.forEach((l, i) => {
       if (!Number.isFinite(endY[i])) return;
-      const col = TONE[l.tone];
-      dot(ctx, x1, endY[i], 2, col);
-      label(ctx, [l.label, num(endV[i], valueDp)].filter(Boolean).join(' '), x1 + 6, spread[i], { color: col });
+      dot(ctx, x1, endY[i], 2.5, TONE[l.tone]);
+      label(ctx, [l.label, num(endV[i], valueDp)].filter(Boolean).join(' '), x1 + 7, spread[i], { color: TONE_TEXT[l.tone] });
     });
   }, fps);
 
@@ -229,7 +243,7 @@ export function TrendChart({
 export function ThresholdKey({ items }: { items: Threshold[] }) {
   if (!items.length) return null;
   return (
-    <span className="tkey mono">
+    <span className="tkey">
       {items.map((t) => (
         <span key={t.label} className={`tkey__item tkey__item--${t.tone}`}>
           {t.label}

@@ -12,12 +12,12 @@
     "shot": "node scripts/shot.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/instrument-sans": "^5.3.1",
-    "@fontsource/dm-mono": "^5.3.1",
-    "@fontsource/inter": "^5.3.1",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
     "@mujoco/mujoco": "4.1.0",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
+    "motion": "^15.0.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.187.0",

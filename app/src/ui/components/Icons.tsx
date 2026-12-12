@@ -196,6 +196,31 @@ export const IconSort = (p: P) => (
     <path d="M5.5 6.5L8 4l2.5 2.5M5.5 9.5L8 12l2.5-2.5" />
   </Svg>
 );
+/** Breadcrumb separator. */
+export const IconSlash = (p: P) => (
+  <Svg {...p}>
+    <path d="M10 2.5L6 13.5" />
+  </Svg>
+);
+/** Ask AI: a speech bubble. */
+export const IconChat = (p: P) => (
+  <Svg {...p}>
+    <path d="M2.5 4.5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H7l-3 2.5V11.5h.5a2 2 0 0 1-2-2z" />
+    <path d="M5.5 6h5M5.5 8.5h3" />
+  </Svg>
+);
+export const IconArrowUp = (p: P) => (
+  <Svg {...p}>
+    <path d="M8 13V3.5M4 7.5L8 3.5l4 4" />
+  </Svg>
+);
+/** The demo menu's clock. */
+export const IconClock = (p: P) => (
+  <Svg {...p}>
+    <circle cx="8" cy="8" r="5.5" />
+    <path d="M8 5v3.2l2 1.3" />
+  </Svg>
+);
 export const IconBolt = (p: P) => (
   <Svg {...p}>
     <path d="M9 2L4 9h4l-1 5 5-7H8z" />
@@ -266,13 +291,12 @@ export function ReefMark({ size = 18 }: { size?: number }) {
   return <span aria-hidden="true" className="reef-mark" style={{ width: size, height: size, WebkitMask: mask, mask }} />;
 }
 
-/** The lockup: mark, lowercase wordmark to its right, optional tagline left-aligned under the word. */
-export function Wordmark({ size = 20, tagline = false, className }: { size?: number; tagline?: boolean; className?: string }) {
+/** The lockup: mark, then the lowercase wordmark in Geist semibold. `size` is the word's font size. */
+export function Wordmark({ size = 16, className }: { size?: number; className?: string }) {
   return (
     <span className={className ? `brand ${className}` : 'brand'} style={{ fontSize: size }}>
-      <ReefMark size={Math.round(size * 1.5)} />
+      <ReefMark size={Math.round(size * 1.375)} />
       <span className="brand__word">ayna</span>
-      {tagline && <span className="brand__tag">predictive maintenance</span>}
     </span>
   );
 }

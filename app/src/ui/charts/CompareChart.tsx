@@ -5,7 +5,7 @@
 import { useRef } from 'react';
 import { num } from '../lib/format';
 import { C } from '../lib/theme';
-import { StableRange, arrRange, decimalsFor, hairline, label, niceStep, spreadLabels, strokeArray, ticks, useChartCanvas } from './core';
+import { AXIS_PX, StableRange, TEXT, TWIN_DASH, arrRange, decimalsFor, hairline, label, niceStep, spreadLabels, strokeArray, ticks, useChartCanvas } from './core';
 
 export interface CompareData {
   dt: number;
@@ -20,10 +20,10 @@ export function CompareChart({ get, height = 170, unit = 'A', fps = 2 }: { get: 
   const range = useRef(new StableRange(0.1, 0.5));
   const ref = useChartCanvas((ctx, w, h) => {
     const d = getRef.current();
-    const padL = 34;
-    const padR = 70;
-    const padT = 8;
-    const padB = 18;
+    const padL = 40;
+    const padR = 84;
+    const padT = 16;
+    const padB = 22;
     const x0 = padL;
     const x1 = w - padR;
     const y0 = padT;
@@ -49,38 +49,38 @@ export function CompareChart({ get, height = 170, unit = 'A', fps = 2 }: { get: 
       if (Math.abs(py - y1) > 1) hairline(ctx, x0, py, x1, py, C.ruleSoft);
       label(ctx, num(v, tdp), x0 - 6, py, { align: 'right', color: C.faint });
     }
-    label(ctx, unit, x0 - 6, y0 - 2, { align: 'right', color: C.faint });
+    label(ctx, unit, x0 - 6, y0 - 10, { align: 'right', color: C.faint });
     const cycleS = d.dt * (n - 1);
-    label(ctx, '0 s', x0, y1 + 10, { color: C.faint });
-    label(ctx, `${num(cycleS / 2, cycleS < 20 ? 1 : 0)} s`, (x0 + x1) / 2, y1 + 10, { align: 'center', color: C.faint });
-    label(ctx, `${num(cycleS, cycleS < 20 ? 1 : 0)} s`, x1, y1 + 10, { align: 'right', color: C.faint });
+    label(ctx, '0 s', x0, y1 + 12, { color: C.faint });
+    label(ctx, `${num(cycleS / 2, cycleS < 20 ? 1 : 0)} s`, (x0 + x1) / 2, y1 + 12, { align: 'center', color: C.faint });
+    label(ctx, `${num(cycleS, cycleS < 20 ? 1 : 0)} s`, x1, y1 + 12, { align: 'right', color: C.faint });
 
     ctx.save();
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
     ctx.strokeStyle = C.grey;
-    ctx.lineWidth = 1;
+    ctx.lineWidth = 1.25;
     strokeArray(ctx, d.healthy, x, y);
     ctx.strokeStyle = C.blue;
     ctx.lineWidth = 1.25;
-    ctx.setLineDash([4, 3]);
+    ctx.setLineDash(TWIN_DASH);
     strokeArray(ctx, d.synthetic, x, y);
     ctx.setLineDash([]);
     ctx.strokeStyle = C.ink;
-    ctx.lineWidth = 1.25;
+    ctx.lineWidth = 1.5;
     strokeArray(ctx, d.measured, x, y);
     ctx.restore();
 
     const ends = [d.healthy[n - 1], d.synthetic[d.synthetic.length - 1], d.measured[n - 1]].map((v) => (Number.isFinite(v) ? y(v) : y1));
-    const ys = spreadLabels(ends, 12, y0 + 4, y1 - 4);
-    const names: [string, string][] = [
-      ['healthy', C.muted],
-      ['synthetic', C.blue],
-      ['measured', C.ink],
+    const ys = spreadLabels(ends, AXIS_PX + 3, y0 + 6, y1 - 6);
+    const names: [string, string, string][] = [
+      ['healthy', C.grey, TEXT.muted],
+      ['synthetic', C.blue, TEXT.twin],
+      ['measured', C.ink, TEXT.ink],
     ];
-    names.forEach(([t, col], i) => {
-      hairline(ctx, x1 + 2, ends[i], x1 + 6, ys[i], col);
-      label(ctx, t, x1 + 8, ys[i], { color: col });
+    names.forEach(([t, line, text], i) => {
+      hairline(ctx, x1 + 2, ends[i], x1 + 6, ys[i], line);
+      label(ctx, t, x1 + 9, ys[i], { color: text });
     });
   }, fps);
   return <canvas ref={ref} className="chart-canvas" style={{ height }} />;

@@ -13,10 +13,11 @@ import { goMaintenance, goToFinding } from '../lib/nav';
 import { cycleResidual, robotById, robotShort, safe } from '../lib/sim';
 import { STAGE, STAGE_ORDER, isComponentKind } from '../lib/words';
 import { IconArrowUpRight, IconCheck, IconChevron, IconWrench } from '../components/Icons';
-import { Button, Card, Code, Micro, cx } from '../components/Primitives';
+import { Button, Card, Code, Micro, StageBadge, cx } from '../components/Primitives';
 
+/** A finding's severity badge (Watch, Degrading, Critical, Failed). */
 export function StageTag({ f }: { f: Finding }) {
-  return <span className={cx('stagetag', `stagetag--${f.stage}`)}>{STAGE[f.stage].label}</span>;
+  return <StageBadge stage={f.stage} />;
 }
 
 /**
@@ -36,24 +37,34 @@ export function predictText(f: Finding): { text: string; sub: string } {
   return { text: 'Stable for now', sub: 'the wear trend is not getting worse' };
 }
 
+/** The match with the twin means nothing once the part has failed, so it is shown only before that. */
+export function showsMatch(f: Finding): boolean {
+  return f.stage !== 'failed';
+}
+
 /** Short form of `predictText` for lists. */
 export function windowText(f: Finding): string {
   return predictText(f).text;
 }
 
-/** Compact clickable finding rows (click → the robot's Health tab with the finding). */
+/**
+ * Compact clickable finding rows (click → the robot's Health tab with the finding). `compact` (the 3D twin's
+ * narrow inspector) keeps only the match on the right, so the cause has room for its two lines.
+ */
 export function FindingsList({
   list,
   showRobot = true,
   empty,
   onPick,
   activeId,
+  compact = false,
 }: {
   list: Finding[];
   showRobot?: boolean;
   empty?: ReactNode;
   onPick?: (f: Finding) => void;
   activeId?: string | null;
+  compact?: boolean;
 }) {
   if (!list.length) return <>{empty ?? null}</>;
   return (
@@ -77,9 +88,14 @@ export function FindingsList({
                   {f.diagnosis}
                 </span>
               </span>
+              {/* A failed finding shows nothing here: "Failed" would repeat the badge, and its match is meaningless. */}
               <span className="frow__right">
-                <span className={cx('frow__win', f.stage !== 'watch' && f.rulHours && 't-alert')}>{windowText(f)}</span>
-                <span className="frow__conf mono">{pct(f.confidence)} match</span>
+                {showsMatch(f) && (
+                  <>
+                    {!compact && <span className={cx('frow__win', f.stage !== 'watch' && f.rulHours && 't-alert')}>{windowText(f)}</span>}
+                    <span className="frow__conf">{pct(f.confidence)} match</span>
+                  </>
+                )}
               </span>
               <IconChevron size={12} className="frow__chev" />
             </button>
@@ -98,10 +114,12 @@ export function FindingMini({ f, onOpen }: { f: Finding; onOpen?: () => void }) 
       <span className="fmini__title">{f.title}</span>
       <span className="fmini__diag">{f.diagnosis}</span>
       <span className="fmini__figs">
-        <span>
-          <span className="micro">Confidence</span>
-          <span className="fmini__v">{pct(f.confidence)}</span>
-        </span>
+        {showsMatch(f) && (
+          <span>
+            <span className="micro">Confidence</span>
+            <span className="fmini__v">{pct(f.confidence)}</span>
+          </span>
+        )}
         <span>
           <span className="micro">Predicted failure</span>
           <span className="fmini__v">{windowText(f)}</span>
@@ -138,17 +156,19 @@ export function FindingCard({ f, children }: { f: Finding; children?: ReactNode 
       <h2 className="fcard__title">{f.title}</h2>
       <p className="fcard__diag">{f.diagnosis}</p>
       <div className="fcard__figs">
-        <div className="kfig">
-          <Micro>Confidence</Micro>
-          <span className="kfig__v">{pct(f.confidence)}</span>
-          <span className="kfig__bar">
-            <span style={{ transform: `scaleX(${Math.max(0, Math.min(1, f.confidence))})` }} />
-          </span>
-        </div>
+        {showsMatch(f) && (
+          <div className="kfig">
+            <Micro>Confidence</Micro>
+            <span className="kfig__v">{pct(f.confidence)}</span>
+            <span className="kfig__bar">
+              <span style={{ transform: `scaleX(${Math.max(0, Math.min(1, f.confidence))})` }} />
+            </span>
+          </div>
+        )}
         <div className="kfig">
           <Micro>Predicted failure</Micro>
           <span className={cx('kfig__v', severe && (f.rulHours || f.stage === 'failed') && 't-alert')}>{pred.text}</span>
-          <span className="kfig__sub mono">{pred.sub}</span>
+          <span className="kfig__sub">{pred.sub}</span>
         </div>
         <div className="kfig">
           <Micro>Action</Micro>
@@ -172,9 +192,9 @@ export function FindingCard({ f, children }: { f: Finding; children?: ReactNode 
 export function IndicatorCard({ f, height = 170 }: { f: Finding; height?: number }) {
   return (
     <Card
-      label="Health indicator · trend + projection"
+      label="Health trend and projection"
       meta={
-        <span className="mono card__meta-text">
+        <span className="card__meta-text">
           {f.indicator.name} {pct(f.indicator.value)}
         </span>
       }
@@ -195,16 +215,17 @@ export function IndicatorCard({ f, height = 170 }: { f: Finding; height?: number
 export function EvidenceCard({ f, robot, height = 170 }: { f: Finding; robot: RobotSim; height?: number }) {
   const severe = STAGE_ORDER[f.stage] >= 1;
   const js = f.joint >= 0 ? robot.spec.joints[f.joint] : undefined;
+  const match = showsMatch(f) ? <span className="match">{pct(f.confidence)} match</span> : undefined;
   if (f.joint < 0) {
     return (
-      <Card label="Evidence · measured vs twin" meta={<span className="match">match {pct(f.confidence)}</span>} tone={severe ? 'alert' : undefined}>
+      <Card label="Evidence · measured vs twin" meta={match} tone={severe ? 'alert' : undefined}>
         <p className="card__lede">What the controller measures, next to what the twin expects for the same work.</p>
         <EvidenceLines f={f} first />
       </Card>
     );
   }
   return (
-    <Card label="Evidence · measured vs synthetic failure" meta={<span className="match">match {pct(f.confidence)}</span>} tone={severe ? 'alert' : undefined}>
+    <Card label="Evidence · measured vs synthetic failure" meta={match} tone={severe ? 'alert' : undefined}>
       <p className="card__lede">
         Motor current{js ? ` of ${js.label} (${js.tag})` : ''} over the last cycle. The twin replays the same motion healthy, and again with the diagnosed
         fault.
@@ -267,7 +288,7 @@ export function JointBars({ robot, focus }: { robot: RobotSim; focus: number }) 
               />
             </span>
             <span className="jbar__v num">{Number.isFinite(v) ? `${num(v * 100, 0)}${NB}%` : '–'}</span>
-            <span className={cx('jbar__state mono', tone !== 'ok' && `t-${tone}`)}>{state}</span>
+            <span className={cx('jbar__state', tone !== 'ok' && `t-${tone}`)}>{state}</span>
           </div>
         );
       })}

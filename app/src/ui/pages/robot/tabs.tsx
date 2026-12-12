@@ -9,64 +9,46 @@ import { NB, money, num, pct, stamp } from '../../lib/format';
 import { useLocal } from '../../lib/localStore';
 import { goJoint, goMaintenance, goRobot } from '../../lib/nav';
 import { findingById, findingFor, findingsForRobot, jointLabel, safe, useRevision } from '../../lib/sim';
-import { COMPONENT, STAGE, WO_STATUS, isComponentKind } from '../../lib/words';
-import { EvidenceCard, FindingActions, FindingCard, FindingMini, FindingsList, IndicatorCard, StageTag, windowText } from '../../blocks/findings';
+import { COMPONENT, WO_STATUS, isComponentKind } from '../../lib/words';
+import { EvidenceCard, FindingActions, FindingCard, FindingsList, IndicatorCard, windowText } from '../../blocks/findings';
 import { ComponentHealthy, ComponentsCard, HealthMatrix, TwinCard } from '../../blocks/joint';
 import { CostCompare, PartsCard, ProcSummary, ScheduleActions, StepsCard, WorkOrderCost, WorkOrderStatus } from '../../blocks/procedure';
-import { EnergyCard, JointHealthCard, JointsTable, NextMaintenanceCard, PowerCard, RepairReplaceCard, SpecsCard, SupplyCard } from '../../blocks/robot';
+import { EnergyCard, JointsTable, KeyFigures, LeadPanel, NextMaintenanceCard, RepairReplaceCard, SpecsCard, SupplyCard, openTwinOn } from '../../blocks/robot';
 import { JointTrendsCard, RobotTrendsCard, SignalsCard, useDefaultJoint } from '../../blocks/signals';
-import { ViewerCaption } from '../../viewer/ViewerChrome';
 import { IconArrowUpRight } from '../../components/Icons';
-import { Button, Card, Chip, Figure, Micro, cx } from '../../components/Primitives';
+import { Card, Chip, Figure, StageBadge, cx } from '../../components/Primitives';
 
 /* ── Summary ───────────────────────────────────────────────────────────────── */
 
+/**
+ * Problem first: the most urgent finding (or the calm state) beside a small live twin, then the key
+ * figures, the joints, and the robot's specifications.
+ */
 export function SummaryTab({ r }: { r: RobotSim }) {
   useTick(4);
   useRevision();
-  const findings = findingsForRobot(r.id);
+  const f = findingsForRobot(r.id)[0];
+  const onPart = !!f || r.state.mode === 'protective_stop' || r.state.mode === 'fault';
+  const open3D = () => openTwinOn(r, f);
   return (
     <div className="summary">
-      <section className="summary__twin card card--flush">
-        <header className="card__head summary__twin-head">
-          <span className="micro">Digital twin</span>
-          <Button size="s" variant="secondary" onClick={() => goRobot(r.id, 'twin')}>
-            Open the 3D twin
-          </Button>
-        </header>
-        <div className="summary__stage">
-          <RobotStage robotId={r.id} compact interactive={false} />
-          <div className="summary__caption">
-            <ViewerCaption r={r} />
+      <div className="summary__top">
+        <LeadPanel r={r} />
+        <section className="card card--flush summary__twin" aria-label="3D twin">
+          <header className="card__head summary__twin-head">
+            <span className="micro">3D twin</span>
+            <button type="button" className="linkbtn" onClick={open3D}>
+              {onPart ? 'Open on the part' : 'Open the 3D twin'} <IconArrowUpRight size={12} />
+            </button>
+          </header>
+          <div className="summary__stage" onClick={open3D}>
+            <RobotStage robotId={r.id} compact interactive={false} />
           </div>
-        </div>
-      </section>
-      <div className="summary__joints">
-        <JointHealthCard r={r} onPick={(j) => goJoint(r.id, j)} label="Joint health · click to open in 3D" />
+        </section>
       </div>
-      <div className="summary__power">
-        <PowerCard r={r} />
-      </div>
-      <div className="summary__findings">
-        {findings.length > 0 ? (
-          findings.slice(0, 2).map((f) => <FindingMini key={f.id} f={f} />)
-        ) : (
-          <Card label="Open findings">
-            <p className="calm">None. Measured signals agree with the twin on all six joints.</p>
-          </Card>
-        )}
-        {findings.length > 2 && (
-          <Card label="More findings" flush>
-            <FindingsList list={findings.slice(2)} showRobot={false} />
-          </Card>
-        )}
-      </div>
-      <div className="summary__maint">
-        <NextMaintenanceCard r={r} />
-      </div>
-      <div className="summary__specs">
-        <SpecsCard r={r} />
-      </div>
+      <KeyFigures r={r} />
+      <JointsTable r={r} onPick={(j) => goJoint(r.id, j)} label="Joints" rowHint="Open this joint in the 3D twin" />
+      <SpecsCard r={r} />
     </div>
   );
 }
@@ -83,11 +65,9 @@ export function SignalsTab({ r }: { r: RobotSim }) {
     <div className="stack">
       <SignalsCard robot={r} joint={joint} onJoint={(j) => setJoint(r.id, j)} height={64} />
       <JointTrendsCard robot={r} joint={joint} />
+      <JointsTable r={r} onPick={(j) => setJoint(r.id, j)} label="All joints" rowHint="Show this joint's signals" />
       <RobotTrendsCard robot={r} />
-      <div className="cols cols--2">
-        <JointsTable r={r} onPick={(j) => setJoint(r.id, j)} label="All joints · now" />
-        <SupplyCard r={r} />
-      </div>
+      <SupplyCard r={r} />
     </div>
   );
 }
@@ -120,10 +100,10 @@ export function HealthTab({ r }: { r: RobotSim }) {
     ) : (
       <div className="stack">
         <header className="detailhead">
-          <Micro>
-            Part · {r.spec.joints[joint]?.tag} · {jointLabel(r, joint)}
-          </Micro>
           <h2 className="detailhead__title">{COMPONENT[comp]}</h2>
+          <p className="detailhead__sub">
+            {jointLabel(r, joint)}, <span className="mono">{r.spec.joints[joint]?.tag}</span>
+          </p>
         </header>
         <ComponentHealthy r={r} joint={joint} component={comp} />
       </div>
@@ -132,10 +112,12 @@ export function HealthTab({ r }: { r: RobotSim }) {
     detail = (
       <div className="stack">
         <header className="detailhead">
-          <Micro>Joint · {r.spec.joints[joint]?.tag}</Micro>
           <h2 className="detailhead__title">{jointLabel(r, joint)}</h2>
+          <p className="detailhead__sub">
+            <span className="mono">{r.spec.joints[joint]?.tag}</span>, pick a part to inspect it
+          </p>
         </header>
-        <ComponentsCard r={r} joint={joint} onPick={(c) => ui.selectComponent(r.id, joint, c)} label="Parts · click to inspect" />
+        <ComponentsCard r={r} joint={joint} onPick={(c) => ui.selectComponent(r.id, joint, c)} label="Parts" />
         <TwinCard r={r} joint={joint} />
       </div>
     );
@@ -145,32 +127,34 @@ export function HealthTab({ r }: { r: RobotSim }) {
     detail = (
       <div className="stack">
         <header className="detailhead">
-          <Micro>Robot</Micro>
           <h2 className="detailhead__title">Every part matches its twin</h2>
           <p className="detailhead__sub">Pick a cell in the matrix to see a part: its health, what the twin compares, and what would show wear.</p>
         </header>
-        <JointsTable r={r} onPick={(j) => ui.selectJoint(r.id, j)} label="Joints · measured vs twin" />
+        <JointsTable r={r} onPick={(j) => ui.selectJoint(r.id, j)} label="Joints" rowHint="Show this joint's parts" />
       </div>
     );
   }
   return (
     <div className="healthtab">
       <div className="healthtab__left">
-        <Card label="Health · joints × parts" meta={<span className="mono card__meta-text">% of new · click a cell</span>}>
+        <Card label="Health by part" meta={<span className="card__meta-text">% of new</span>}>
           <HealthMatrix r={r} selJoint={joint} selComponent={comp} onPick={(j, c) => (ui.openFinding(null), ui.selectComponent(r.id, j, c))} />
           <div className="hmatrix__legend">
             <span>
-              <i className="sw sw--ok" /> healthy
+              <i className="sw sw--ok" /> Healthy
             </span>
             <span>
-              <i className="sw sw--warn" /> wearing
+              <i className="sw sw--warn" /> Watch or wearing
             </span>
             <span>
-              <i className="sw sw--alert" /> finding open
+              <i className="sw sw--alert" /> Degrading
+            </span>
+            <span>
+              <i className="sw sw--stop" /> Critical
             </span>
           </div>
         </Card>
-        <Card label="Findings on this robot" meta={<span className="mono card__meta-text">{findings.length}</span>} flush={findings.length > 0}>
+        <Card label="Findings on this robot" meta={<span className="card__meta-text num">{findings.length}</span>} flush={findings.length > 0}>
           <FindingsList list={findings} showRobot={false} onPick={pickFinding} activeId={sel.findingId} empty={<p className="calm">None open.</p>} />
         </Card>
       </div>
@@ -217,18 +201,18 @@ export function MaintenanceTab({ r }: { r: RobotSim }) {
   return (
     <div className="mainttab">
       <div className="mainttab__left">
-        <Card label="To plan" meta={<span className="mono card__meta-text">{toPlan.length}</span>} flush={toPlan.length > 0}>
+        <Card label="To plan" meta={<span className="card__meta-text num">{toPlan.length}</span>} flush={toPlan.length > 0}>
           {toPlan.length ? (
             <ul className="mlist">
               {toPlan.map((f) => (
                 <li key={f.id}>
                   <button type="button" className={cx('mrow', current?.key === `f:${f.id}` && 'is-active')} onClick={() => pick(`f:${f.id}`)}>
-                    <StageTag f={f} />
+                    <StageBadge stage={f.stage} />
                     <span className="mrow__main">
                       <span className="mrow__title">{f.title}</span>
                       <span className="mrow__sub">{f.action}</span>
                     </span>
-                    <span className={cx('mrow__right mono', f.stage !== 'watch' && f.rulHours && 't-alert')}>{windowText(f)}</span>
+                    <span className={cx('mrow__right', f.stage !== 'watch' && f.rulHours && 't-alert')}>{windowText(f)}</span>
                   </button>
                 </li>
               ))}
@@ -237,7 +221,7 @@ export function MaintenanceTab({ r }: { r: RobotSim }) {
             <p className="calm">Nothing to plan. No open finding without a work order.</p>
           )}
         </Card>
-        <Card label="Work orders" meta={<span className="mono card__meta-text">{active.length} open</span>} flush={active.length > 0}>
+        <Card label="Work orders" meta={<span className="card__meta-text">{active.length} open</span>} flush={active.length > 0}>
           {active.length ? (
             <ul className="mlist">
               {active.map((w) => (
@@ -247,10 +231,10 @@ export function MaintenanceTab({ r }: { r: RobotSim }) {
                     <span className="mrow__main">
                       <span className="mrow__title">{w.title}</span>
                       <span className="mrow__sub">
-                        {w.status === 'scheduled' ? 'at the next planned stop' : `step ${w.stepIndex + 1} of ${w.procedure.steps.length}`}
+                        {w.status === 'scheduled' ? 'At the next planned stop' : `Step ${w.stepIndex + 1} of ${w.procedure.steps.length}`}
                       </span>
                     </span>
-                    <span className="mrow__right mono">{pct(w.progress)}</span>
+                    <span className="mrow__right num">{pct(w.progress)}</span>
                   </button>
                 </li>
               ))}
@@ -259,7 +243,7 @@ export function MaintenanceTab({ r }: { r: RobotSim }) {
             <p className="calm">No work order open for this robot.</p>
           )}
         </Card>
-        <Card label="History" meta={<span className="mono card__meta-text">{history.length}</span>} flush={history.length > 0}>
+        <Card label="History" meta={<span className="card__meta-text num">{history.length}</span>} flush={history.length > 0}>
           {history.length ? (
             <ul className="mlist">
               {history.map((w) => (
@@ -268,9 +252,9 @@ export function MaintenanceTab({ r }: { r: RobotSim }) {
                     <Chip tone={WO_STATUS[w.status].tone}>{WO_STATUS[w.status].label}</Chip>
                     <span className="mrow__main">
                       <span className="mrow__title">{w.title}</span>
-                      <span className="mrow__sub">{w.finishedSimHours !== null ? `finished ${stamp(w.finishedSimHours, now)}` : 'withdrawn'}</span>
+                      <span className="mrow__sub">{w.finishedSimHours !== null ? `Finished ${stamp(w.finishedSimHours, now)}` : 'Withdrawn'}</span>
                     </span>
-                    <span className="mrow__right mono">{money(w.procedure.totalCost, ops.kpis.currency, 0)}</span>
+                    <span className="mrow__right num">{money(w.procedure.totalCost, ops.kpis.currency, 0)}</span>
                   </button>
                 </li>
               ))}
@@ -284,7 +268,6 @@ export function MaintenanceTab({ r }: { r: RobotSim }) {
         {!current ? (
           <div className="stack">
             <header className="detailhead">
-              <Micro>Maintenance</Micro>
               <h2 className="detailhead__title">Nothing due on this robot</h2>
               <p className="detailhead__sub">When a finding opens, its maker procedure, parts and costs appear here, ready to schedule.</p>
             </header>
@@ -308,7 +291,6 @@ function ProcedureDetail({ f, rev, onScheduled }: { f: Finding; rev: number; onS
     return (
       <div className="stack">
         <header className="detailhead">
-          <Micro>Procedure</Micro>
           <h2 className="detailhead__title">No procedure for this finding</h2>
           <p className="detailhead__sub">The maker documents hold no repair for it. Watch it on the Health tab.</p>
         </header>
@@ -317,11 +299,13 @@ function ProcedureDetail({ f, rev, onScheduled }: { f: Finding; rev: number; onS
   return (
     <div className="stack">
       <header className="detailhead">
-        <Micro>
-          Procedure · for {f.title} · {STAGE[f.stage].label.toLowerCase()}
-        </Micro>
         <h2 className="detailhead__title">{proc.title}</h2>
-        <p className="detailhead__sub">Follows {proc.source}.</p>
+        <p className="detailhead__sub detailhead__sub--badges">
+          <StageBadge stage={f.stage} />
+          <span>
+            For {f.title}. Follows {proc.source}.
+          </span>
+        </p>
         <div className="detailhead__actions">
           <ScheduleActions findingId={f.id} downtimeHours={proc.downtimeHours} onScheduled={onScheduled} />
           <button type="button" className="linkbtn" onClick={() => goMaintenance(f.id)}>
@@ -343,11 +327,13 @@ function OrderDetail({ w, r }: { w: WorkOrder; r: RobotSim }) {
   return (
     <div className="stack">
       <header className="detailhead">
-        <Micro>
-          Work order · {w.id} · {WO_STATUS[w.status].label.toLowerCase()}
-        </Micro>
         <h2 className="detailhead__title">{w.title}</h2>
-        <p className="detailhead__sub">{w.when === 'now' ? 'Started on request.' : 'Planned for the next stop.'}</p>
+        <p className="detailhead__sub detailhead__sub--badges">
+          <Chip tone={WO_STATUS[w.status].tone}>{WO_STATUS[w.status].label}</Chip>
+          <span>
+            Work order <span className="mono">{w.id}</span>. {w.when === 'now' ? 'Started on request.' : 'Planned for the next stop.'}
+          </span>
+        </p>
         <div className="detailhead__actions">
           <button type="button" className="linkbtn" onClick={() => goMaintenance(null, w.id)}>
             Full view in Maintenance <IconArrowUpRight size={12} />
@@ -376,14 +362,14 @@ export function CostsTab({ r }: { r: RobotSim }) {
     <div className="stack">
       <div className="cols cols--costs">
         <EnergyCard r={r} />
-        <Card label="Per cycle and per day" meta={<span className="mono card__meta-text">at the present duty</span>}>
+        <Card label="Per cycle and per day" meta={<span className="card__meta-text">At the present duty</span>}>
           <div className="figgrid figgrid--2 figgrid--flat">
             <Figure label="Energy cost per 1 000 cycles" value={money(cycleCost * 1000, cur, 2)} sub={`${num(s.cycleEnergyWh, 1)}${NB}Wh per cycle`} size="s" />
             <Figure
               label="Waste per 1 000 cycles"
               value={money(cycleWaste * 1000, cur, 2)}
-              tone={cycleWaste > 0 ? 'alert' : undefined}
-              sub={cycleWaste > 0 ? `${num(s.cycleEnergyWh - s.cycleEnergyExpectedWh, 1)}${NB}Wh above the twin` : 'none above the twin'}
+              tone={cycleWaste * 1000 >= 0.01 ? 'alert' : undefined}
+              sub={s.cycleEnergyWh - s.cycleEnergyExpectedWh >= 0.05 ? `${num(s.cycleEnergyWh - s.cycleEnergyExpectedWh, 1)}${NB}Wh above the twin` : 'none above the twin'}
               size="s"
             />
             <Figure label="Cycles per hour" value={num(cyclesPerHour, 0)} sub={`${num(s.task.cycles, 0)} cycles since start`} size="s" />

@@ -5,16 +5,29 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
-export const PAPER = '#F4F8FC';
-export const INK = '#1B2A41';
-export const MUTED = '#5B6B82';
-export const HAIRLINE = '#D5E0EC';
+/* Mirrors css/tokens.css: --paper, --ink, --ink-3, --rule, --blue, and the status scale. */
+export const PAPER = '#F7F8FA';
+export const INK = '#171B22';
+export const MUTED = '#667080';
+export const HAIRLINE = '#E3E6EA';
+/** The twin. */
 export const TWIN = '#1F78D1';
-export const ORANGE = '#E8590C';
-export const ORANGE_RED = '#C2340A';
-export const AMBER = '#E8A23A';
-/** Stopped / fault. Never the colour of a warning or of a flagged part. */
-export const RED = '#E5484D';
+/** Watch (--watch). */
+export const AMBER = '#E09A1A';
+/** Degrading, the flagged part (--alert). */
+export const ORANGE = '#E5600F';
+/** Stopped, fault, critical or failed part (--stop). */
+export const RED = '#D92D2D';
+/** Kept for older imports: a critical or failed part is red. */
+export const ORANGE_RED = RED;
+
+/**
+ * Flagged-part colour by alert level (one colour per severity, as on the badges):
+ * 1 = watch or wearing (amber), 2 = degrading (orange), 3 = critical or failed (red).
+ */
+export function alertHex(level: number): string {
+  return level >= 3 ? RED : level >= 2 ? ORANGE : AMBER;
+}
 
 /* ── Shells (the GLB link meshes) ── */
 

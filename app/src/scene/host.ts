@@ -152,7 +152,11 @@ export class SceneHost {
     due.length = 0;
     for (const v of this.views) if (v.kind === 'thumb' && v.onScreen && v.pw > 1 && time - v.lastDraw >= 1 / THUMB_FPS - 1e-3) due.push(v);
     if (due.length > THUMB_BUDGET) due.sort(byLastDraw);
-    const n = Math.min(due.length, THUMB_BUDGET);
+    // thumbs that have no picture yet are all drawn now (a blank card reads as broken); the budget is
+    // for refreshing pictures that already exist
+    let fresh = 0;
+    while (fresh < due.length && due[fresh].lastDraw < 0) fresh++;
+    const n = Math.min(due.length, Math.max(THUMB_BUDGET, fresh));
     for (let i = 0; i < n; i++) due[i].frame(time, time - due[i].lastDraw);
     // other stages (copied), then the primary stage last, at full size into the visible canvas
     for (const v of this.views) if (v.kind === 'stage' && v !== this.primary && v.onScreen && v.pw > 1) this.run(v, time, dt);

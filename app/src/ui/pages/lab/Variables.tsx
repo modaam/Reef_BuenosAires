@@ -114,7 +114,7 @@ function Group({ title, keys, children, right }: { title: string; keys?: string[
     <section className="lab-group">
       <header className="lab-group__head">
         <span className="micro">{title}</span>
-        {n > 0 && <span className="lab-group__count mono">{n} changed</span>}
+        {n > 0 && <span className="lab-group__count">{n} changed</span>}
         {right}
       </header>
       {children}
@@ -125,8 +125,8 @@ function Group({ title, keys, children, right }: { title: string; keys?: string[
 /* ── Rows ──────────────────────────────────────────────────────────────────── */
 
 const pctOf = (d: RangeDef, v: number) => Math.max(0, Math.min(1, (v - d.min) / (d.max - d.min || 1)));
-/** Position of the thumb centre for a fraction (the 14 px thumb travels inside the track). */
-const at = (p: number) => `calc(7px + (100% - 14px) * ${p.toFixed(4)})`;
+/** Position of the thumb centre for a fraction (the 16 px thumb travels inside the track). */
+const at = (p: number) => `calc(8px + (100% - 16px) * ${p.toFixed(4)})`;
 
 function fmtVal(d: RangeDef, v: number): string {
   return num(v, d.dp);
@@ -162,7 +162,7 @@ function RangeRow({ k, keys, label }: { k: string; keys?: string[]; label?: stri
       <div className="lab-var__head">
         <span className="lab-var__label">{label ?? d.label}</span>
         {changed && (
-          <span className="lab-var__diff mono">
+          <span className="lab-var__diff">
             {diff > 0 ? '+' : '−'}
             {num(Math.abs(diff), d.dp)}
           </span>
@@ -203,7 +203,7 @@ function RangeRow({ k, keys, label }: { k: string; keys?: string[]; label?: stri
         />
         <span className="lab-var__nom" style={{ left: at(pn) }} title={`Baseline ${fmtVal(d, nom)} ${d.unit}`} />
       </div>
-      <div className="lab-var__scale mono">
+      <div className="lab-var__scale">
         <span>
           {num(d.min, d.dp === 2 ? 0 : d.dp > 0 && Math.abs(d.min) < 10 ? 0 : 0)}
           {NB}
@@ -261,7 +261,7 @@ function SwitchRow({ k }: { k: string }) {
     <div className={cx('lab-var lab-var--choice', on && d.onIsFault && 'is-fault')}>
       <div className="lab-var__head">
         <span className="lab-var__label">{d.label}</span>
-        <span className={cx('lab-var__state mono', on && d.onIsFault && 't-alert')}>{on ? 'Yes' : 'No'}</span>
+        <span className={cx('lab-var__state', on && d.onIsFault && 't-alert')}>{on ? 'Yes' : 'No'}</span>
         <Toggle on={on} label={d.label} onChange={(x) => ctx.store.set(k, x)} />
       </div>
       <p className="lab-var__hint">{d.hint}</p>
@@ -331,10 +331,10 @@ function JointPicker() {
         options={[
           ...spec.joints.map((j) => ({
             value: j.index,
-            label: <span className={cx('mono', changedOn(j.index) && 'lab-joints__mark')}>{j.tag}</span>,
+            label: <span className={cx(changedOn(j.index) && 'lab-joints__mark')}>{j.tag}</span>,
             title: j.label,
           })),
-          { value: -1, label: <span className="mono">All</span>, title: 'Change every joint at once' },
+          { value: -1, label: <span>All</span>, title: 'Change every joint at once' },
         ]}
       />
       {js && <span className="lab-joints__name">{js.label}</span>}
@@ -379,7 +379,7 @@ function Events() {
             label="Impulse"
             value={impulse}
             onChange={(v) => ctx.view.setState({ impulse: v as 0 | 1 | 2 })}
-            options={imp.map((n, i) => ({ value: i, label: <span className="mono">{`${n}${NB}N·s`}</span>, title: ['Light knock', 'Hard hit', 'Crash'][i] }))}
+            options={imp.map((n, i) => ({ value: i, label: <span>{`${n}${NB}N·s`}</span>, title: ['Light knock', 'Hard hit', 'Crash'][i] }))}
           />
         </div>
         <div className="lab-event__row">

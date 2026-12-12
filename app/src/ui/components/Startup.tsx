@@ -1,4 +1,4 @@
-/** Loading and error screens. */
+/** Loading and error screens: the Ayna lockup on white, a thin loading bar or the error and a way out. */
 import { getRuntimeError } from '../../app/runtime';
 import { LAYOUT } from '../../sim/layout';
 import { Wordmark } from './Icons';
@@ -6,22 +6,13 @@ import { Button, cx } from './Primitives';
 
 export function LoadingScreen({ leaving }: { leaving?: boolean }) {
   return (
-    <div className={cx('startup', leaving && 'is-leaving')} role="status" aria-live="polite">
+    <div className={cx('startup', leaving && 'is-leaving')} role="status" aria-live="polite" aria-label="Loading">
       <div className="startup__center">
-        <Wordmark size={34} tagline className="startup__brand" />
-        <p className="startup__tag">Robots and their physics twins, side by side.</p>
-        <div className="startup__bar" aria-hidden="true">
+        <Wordmark size={22} className="startup__brand" />
+        <span className="loadbar startup__bar" aria-hidden="true">
           <span />
-        </div>
-        <ol className="startup__steps mono">
-          <li>Robot models</li>
-          <li>Physics</li>
-          <li>Twins</li>
-          <li>Plant</li>
-        </ol>
-      </div>
-      <div className="startup__foot mono">
-        {LAYOUT.name} · {LAYOUT.lines.length} lines · {LAYOUT.cells.length} robots
+        </span>
+        <p className="startup__note">Starting {LAYOUT.name}: robots, physics and twins</p>
       </div>
     </div>
   );
@@ -32,10 +23,12 @@ export function ErrorScreen() {
   return (
     <div className="startup startup--error" role="alert">
       <div className="startup__center">
-        <Wordmark size={34} tagline className="startup__brand" />
-        <p className="startup__err-title">The plant could not start.</p>
-        <p className="startup__tag">The robots and their twins did not load. Reloading usually fixes it.</p>
-        {msg && <pre className="startup__msg mono">{msg}</pre>}
+        <Wordmark size={22} className="startup__brand" />
+        <div className="startup__err">
+          <h1 className="startup__err-title">The plant could not start</h1>
+          <p className="startup__err-body">The robots and their twins did not load. Reloading usually fixes it.</p>
+        </div>
+        {msg && <pre className="startup__msg">{msg}</pre>}
         <Button variant="primary" onClick={() => window.location.reload()}>
           Reload
         </Button>

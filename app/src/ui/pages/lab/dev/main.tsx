@@ -9,9 +9,8 @@
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource-variable/instrument-sans';
-import '@fontsource/dm-mono/400.css';
-import '@fontsource/dm-mono/500.css';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
 import '../../../styles.css';
 import { startRuntime, useRuntimeStatus } from '../../../../app/runtime';
 import { useRoute } from '../../../lib/router';

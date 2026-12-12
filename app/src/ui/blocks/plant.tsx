@@ -1,22 +1,41 @@
 /**
- * Plant blocks for the Overview: the robot tiles, the three small cards (Predict, Diagnose, Plant), the
- * watch list (closest to a limit) and the plant power chart.
+ * Plant blocks for the Overview, problem first: the status headline, Diagnose (one panel per robot that
+ * needs attention, or one calm line), the robot tiles, Predict (gearbox life table) and the plant numbers
+ * with the plant power chart. `RobotHead` is the header shared by the Overview tile and the Fleet card.
  */
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
+import type { MouseEvent, ReactNode } from 'react';
 import { getOps } from '../../app/runtime';
 import { useUi } from '../../app/uiStore';
-import type { Finding, RobotSim } from '../../sim/contract';
+import type { Finding, Ops, RobotSim } from '../../sim/contract';
 import { LAYOUT } from '../../sim/layout';
 import { RobotThumb } from '../../scene';
 import { TrendChart } from '../charts/TrendChart';
-import { NB, dev, lcFirst, money, num, pct } from '../lib/format';
-import { goJoint, goMaintenance, goRobot, goToFinding } from '../lib/nav';
+import { NB, cap, dev, devFrac, money, num, pct } from '../lib/format';
+import { goJoint, goRobot, goToFinding } from '../lib/nav';
 import { plantSeries, type PlantSignal } from '../lib/plantHistory';
+import { routeToHash } from '../lib/router';
 import { cycleResidual, jointLabel, lineShort, robotShort, robots, safe, sortFindings, useRevision } from '../lib/sim';
-import { PROGRAM, STAGE_ORDER, isComponentKind, type Tone } from '../lib/words';
-import { IconChevron } from '../components/Icons';
-import { Card, Dot, Micro, cx } from '../components/Primitives';
+import { GEAR, MODE, STAGE, STAGE_ORDER, healthTone, isComponentKind, type Tone } from '../lib/words';
+import { IconCheck, IconChevron } from '../components/Icons';
+import { Button, Code, Empty, HealthBar, ModeBadge, StageBadge, cx } from '../components/Primitives';
 import { predictText } from './findings';
 import { statusText } from './robot';
+
+/* ── Data access ───────────────────────────────────────────────────────────── */
+
+/** The operations layer, or null while the runtime is not ready (every block then shows its own state). */
+export function opsOrNull(): Ops | null {
+  try {
+    return getOps();
+  } catch {
+    return null;
+  }
+}
+
+function findingsNow(): Finding[] {
+  return opsOrNull()?.findings ?? [];
+}
 
 /* ── Counts ────────────────────────────────────────────────────────────────── */
 
@@ -35,258 +54,334 @@ export function modeCounts(list: RobotSim[] = robots()) {
   return { running, reduced, stopped, service, total: list.length };
 }
 
-/* ── Robot tiles ───────────────────────────────────────────────────────────── */
+/* ── Severity ──────────────────────────────────────────────────────────────── */
 
-type TileState = { word: 'Running' | 'Paused' | 'Stopped'; tone: Tone; flag: 'stop' | 'warn' | null; rank: number };
+export type ProblemTone = 'warn' | 'alert' | 'stop';
+export interface Severity {
+  /** Null when the robot needs nothing. */
+  tone: ProblemTone | null;
+  /** Higher is more urgent: stopped robots, then failed, critical, degrading, watch, reduced speed. */
+  rank: number;
+}
 
-function isStopped(r: RobotSim): boolean {
+export function isStopped(r: RobotSim): boolean {
   const m = r.state.mode;
   return m === 'protective_stop' || m === 'fault' || m === 'powered_off';
 }
 
 /** Worst open finding of a robot, if any. */
-function worstFinding(r: RobotSim, findings: Finding[]): Finding | undefined {
+export function worstFinding(r: RobotSim, findings: Finding[] = findingsNow()): Finding | undefined {
   return sortFindings(findings.filter((f) => f.robotId === r.id))[0];
 }
 
-/**
- * The three words a tile can say, and whether it is flagged. Red is only for stopped robots; an open
- * finding or reduced speed is amber. `rank` orders the grid: stopped first, then flagged, then the rest.
- */
-function tileState(r: RobotSim, f: Finding | undefined): TileState {
+/** How urgent a robot is. A stop is red; an open finding takes its stage's colour; reduced speed is amber. */
+export function severity(r: RobotSim, f: Finding | undefined): Severity {
   const m = r.state.mode;
-  if (isStopped(r)) return { word: 'Stopped', tone: 'stop', flag: 'stop', rank: 100 };
-  const paused = m === 'idle' || m === 'maintenance';
-  const word = paused ? 'Paused' : 'Running';
-  if (f) return { word, tone: 'warn', flag: 'warn', rank: 50 + STAGE_ORDER[f.stage] };
-  if (m === 'reduced') return { word, tone: 'warn', flag: 'warn', rank: 40 };
-  return { word, tone: paused ? 'off' : 'ok', flag: null, rank: 0 };
+  if (m === 'protective_stop' || m === 'fault') return { tone: 'stop', rank: 100 + (f ? STAGE_ORDER[f.stage] : 0) };
+  if (m === 'powered_off') return { tone: 'stop', rank: 90 };
+  if (f) return { tone: STAGE[f.stage].tone as ProblemTone, rank: 50 + 10 * STAGE_ORDER[f.stage] };
+  if (m === 'reduced') return { tone: 'warn', rank: 40 };
+  return { tone: null, rank: 0 };
 }
 
-/** One robot: its live picture (the Fleet card's `RobotThumb`), its name and its state. Click → the robot. */
-function RobotTile({ r, f, st }: { r: RobotSim; f: Finding | undefined; st: TileState }) {
-  const hover = useUi((s) => s.hoverRobotId === r.id);
-  // Straight to the 3D twin, on the broken part when one is known: the finding's joint and component,
-  // otherwise the joint the controller stopped on. The camera then travels in to it.
-  const open = () => {
-    const joint = f && f.joint >= 0 ? f.joint : isStopped(r) && r.state.stopJoint >= 0 ? r.state.stopJoint : -1;
-    if (joint < 0) return goRobot(r.id, 'twin');
-    goJoint(r.id, joint, f && f.joint === joint && isComponentKind(f.component) ? f.component : undefined);
-  };
+interface RobotRow {
+  r: RobotSim;
+  f: Finding | undefined;
+  sev: Severity;
+  i: number;
+}
+
+function robotRows(): RobotRow[] {
+  const findings = findingsNow();
+  return robots().map((r, i) => {
+    const f = worstFinding(r, findings);
+    return { r, f, sev: severity(r, f), i };
+  });
+}
+
+const bySeverity = (a: RobotRow, b: RobotRow) => b.sev.rank - a.sev.rank || a.i - b.i;
+
+/** Robots that need attention right now, most urgent first. */
+export function attentionList(): RobotRow[] {
+  return robotRows()
+    .filter((x) => x.sev.tone !== null)
+    .sort(bySeverity);
+}
+
+export function attentionCount(): number {
+  return attentionList().length;
+}
+
+/** The Overview title: "All 8 robots running", "1 robot needs attention", "7 of 8 robots running". */
+export function statusHeadline(): string {
+  const c = modeCounts();
+  if (c.total === 0) return 'No robots connected';
+  const need = attentionCount();
+  if (need > 0) return `${need} ${need === 1 ? 'robot needs' : 'robots need'} attention`;
+  const moving = c.running + c.reduced;
+  if (moving === c.total) return `All ${c.total} robots running`;
+  return `${moving} of ${c.total} robots running`;
+}
+
+/** "Plant 1 · Line A, Line B · 8 robots". */
+export function plantSubline(): string {
+  const n = robots().length;
+  return `${LAYOUT.name} · ${LAYOUT.lines.map((l) => lineShort(l.id)).join(', ')} · ${n} ${n === 1 ? 'robot' : 'robots'}`;
+}
+
+/* ── Navigation ────────────────────────────────────────────────────────────── */
+
+/** Plain clicks are handled in the app; modified clicks (new tab) follow the link's href. */
+function plainClick(e: MouseEvent): boolean {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return false;
+  e.preventDefault();
+  return true;
+}
+
+/** Open the 3D twin on the broken part: the finding's joint and component, else the joint the controller stopped on. */
+export function openTwin(r: RobotSim, f: Finding | undefined): void {
+  const joint = f && f.joint >= 0 ? f.joint : isStopped(r) && r.state.stopJoint >= 0 ? r.state.stopJoint : -1;
+  if (joint < 0) return goRobot(r.id, 'twin');
+  goJoint(r.id, joint, f && f.joint === joint && isComponentKind(f.component) ? f.component : undefined);
+}
+
+function openDiagnosis(r: RobotSim, f: Finding | undefined): void {
+  if (f) goToFinding(f);
+  else goRobot(r.id, 'health');
+}
+
+/* ── Shared robot header (Overview tile, Fleet card) ───────────────────────── */
+
+/** "IRB 6700-235/2.65" or "UR10e". The brand is already in the robot's name. */
+export function modelName(r: RobotSim): string {
+  return r.spec.displayName;
+}
+
+/** Name, ID and machine state on one row; model and line under it. Tinted when the robot has a problem. */
+export function RobotHead({ r, tone, children }: { r: RobotSim; tone: ProblemTone | null; children?: ReactNode }) {
+  return (
+    <span className={cx('robohead', tone && `robohead--${tone}`)}>
+      <span className="robohead__row">
+        <span className="robohead__name">{robotShort(r)}</span>
+        <span className="robohead__id mono">{r.id}</span>
+        <span className="robohead__badge">
+          <ModeBadge mode={r.state.mode} />
+        </span>
+      </span>
+      <span className="robohead__meta">
+        {modelName(r)} · {lineShort(r.lineId)}
+      </span>
+      {children}
+    </span>
+  );
+}
+
+/* ── Section frame ─────────────────────────────────────────────────────────── */
+
+function Section({ title, meta, children, id, className }: { title: string; meta?: ReactNode; children: ReactNode; id: string; className?: string }) {
+  return (
+    <section className={cx('ovsec', className)} aria-labelledby={id}>
+      <header className="ovsec__head">
+        <h2 className="section-title" id={id}>
+          {title}
+        </h2>
+        {meta && <span className="ovsec__meta">{meta}</span>}
+      </header>
+      {children}
+    </section>
+  );
+}
+
+function NotReady({ what }: { what: string }) {
+  return (
+    <div className="ovcard">
+      <Empty title={`${what} is not available`}>The plant connection is not ready yet. This fills in as soon as the robots report.</Empty>
+    </div>
+  );
+}
+
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+const EASE_MOVE = [0.77, 0, 0.175, 1] as const;
+
+/* ── Diagnose ──────────────────────────────────────────────────────────────── */
+
+/**
+ * One robot that needs attention: its picture with the part ringed, what is wrong, why, and what to do.
+ * The most urgent robot gets the full panel; the ones after it are compact (smaller picture, no outlook)
+ * so the robot tiles stay in the first screen.
+ */
+function AttentionPanel({ row, primary }: { row: RobotRow; primary: boolean }) {
+  const { r, f, sev } = row;
+  const ops = opsOrNull();
+  const codes = f?.codes.length ? f.codes : ops ? safe(() => ops.codesFor(r.id), [] as { code: string; text: string }[]) : [];
+  const code = codes[0];
+  const stopJ = r.state.stopJoint;
+  const part = f ? f.title : stopJ >= 0 ? jointLabel(r, stopJ) : 'Whole robot';
+  const cause = f ? f.diagnosis : statusText(r).text;
+  const outlook = primary && f ? predictText(f) : null;
+  // One pill per robot: the finding's severity when there is one (the machine state moves to plain text in
+  // the meta line), else the machine state.
+  const mode = MODE[r.state.mode] ?? MODE.idle;
+  const modeInk = mode.tone === 'stop' || mode.tone === 'warn' || mode.tone === 'alert' ? `t-${mode.tone}` : undefined;
   return (
     <article
-      className={cx('mtile', st.flag && `mtile--${st.flag}`, hover && 'is-hover')}
-      role="link"
-      tabIndex={0}
-      aria-label={`${robotShort(r)}, ${st.word}${st.flag === 'warn' ? ', needs attention' : ''}`}
-      onClick={open}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter') open();
-      }}
+      className={cx('attn', sev.tone && `attn--${sev.tone}`, !primary && 'attn--compact')}
+      aria-label={`${robotShort(r)}: ${part}`}
       onMouseEnter={() => useUi.getState().setHover(r.id)}
       onMouseLeave={() => useUi.getState().setHover(null)}
     >
-      <div className="mtile__pic">
+      <div className="attn__pic">
         <RobotThumb robotId={r.id} />
       </div>
-      <div className="mtile__foot">
-        <span className="mtile__name">{robotShort(r)}</span>
-        <span className="mtile__state">
-          <Dot tone={st.tone} />
-          {st.word}
-        </span>
-        <span className="mtile__info">
-          {r.spec.brand} {r.spec.displayName}
-        </span>
-        <span className="mtile__info">
-          {lineShort(r.lineId)} · {PROGRAM[r.state.task.program] ?? r.state.task.program}
-        </span>
+      <div className="attn__body">
+        <header className="attn__head">
+          <div className="attn__title">
+            <h3 className="attn__name">
+              {robotShort(r)}
+              <span className="attn__id mono">{r.id}</span>
+            </h3>
+            <span className="attn__badges">{f ? <StageBadge stage={f.stage} /> : <ModeBadge mode={r.state.mode} />}</span>
+          </div>
+          <div className="attn__actions">
+            <Button variant={primary ? 'primary' : 'secondary'} onClick={() => openDiagnosis(r, f)}>
+              Open diagnosis
+            </Button>
+            <Button variant={primary ? 'secondary' : 'ghost'} onClick={() => openTwin(r, f)}>
+              Open 3D twin
+            </Button>
+          </div>
+          <span className="attn__model">
+            {f && (
+              <>
+                <span className={cx('attn__state', modeInk)}>{mode.short}</span>
+                {' · '}
+              </>
+            )}
+            {modelName(r)} · {lineShort(r.lineId)}
+          </span>
+        </header>
+        <dl className="attn__facts">
+          <div className="attn__fact">
+            <dt>Part</dt>
+            <dd className="attn__part">{part}</dd>
+          </div>
+          <div className="attn__fact">
+            <dt>Cause</dt>
+            <dd>{cause}</dd>
+          </div>
+          {f?.action && (
+            <div className="attn__fact">
+              <dt>Action</dt>
+              <dd>{f.action}</dd>
+            </div>
+          )}
+          {code && (
+            <div className="attn__fact">
+              <dt>Code</dt>
+              <dd>
+                <Code code={code.code} text={code.text} />
+              </dd>
+            </div>
+          )}
+          {outlook && f && (
+            <div className="attn__fact">
+              <dt>Outlook</dt>
+              <dd>
+                {f.stage === 'failed' ? 'Failed. Repair now.' : f.rulHours ? `Failure expected ${outlook.text}` : cap(outlook.text)}
+                {f.stage !== 'failed' && <span className="attn__sub"> · {outlook.sub}</span>}
+              </dd>
+            </div>
+          )}
+        </dl>
       </div>
     </article>
   );
 }
 
-/** The machines: one tile per robot, four per row; robots that need attention move to the front. */
-export function MachineGrid() {
+/** DIAGNOSE: one panel per robot that needs attention, most urgent first; one calm line when there is none. */
+export function DiagnoseSection() {
   useRevision();
-  const findings = getOps().findings;
-  const list = robots().map((r, i) => {
-    const f = worstFinding(r, findings);
-    return { r, f, st: tileState(r, f), i };
-  });
-  list.sort((a, b) => b.st.rank - a.st.rank || a.i - b.i);
-  return (
-    <section className="machines" aria-label="Robots">
-      {list.map(({ r, f, st }) => (
-        <RobotTile key={r.id} r={r} f={f} st={st} />
-      ))}
-    </section>
-  );
-}
-
-/* ── Greeting ──────────────────────────────────────────────────────────────── */
-
-/** Robots that need attention right now: stopped, flagged by a finding, or slowed down. */
-export function attentionCount(): number {
-  const findings = getOps().findings;
-  return robots().filter((r) => tileState(r, worstFinding(r, findings)).flag !== null).length;
-}
-
-/* ── Plant card ────────────────────────────────────────────────────────────── */
-
-/** The third small card: the plant right now. Availability, energy cost, throughput per line, room in one line. */
-export function PlantCard() {
-  const k = getOps().kpis;
-  const avTone: Tone = k.availability < 0.85 ? 'stop' : k.availability < 0.97 ? 'warn' : 'ok';
-  const room = envTiles().filter((t) => t.key === 'amb' || t.key === 'hum');
-  return (
-    <section className="pstrip" aria-label="Plant right now">
-      <span className="pcard__label">
-        Plant <span className="pcard__hint">right now</span>
-      </span>
-      <div className="pstats">
-        <div className="pstat">
-          <span className={cx('pstat__v num', avTone !== 'ok' && `t-${avTone}`)}>{pct(k.availability)}</span>
-          <span className="pstat__k">availability</span>
-        </div>
-        <div className="pstat">
-          <span className="pstat__v num">{money(k.energyCostHour, k.currency, 2)}</span>
-          <span className="pstat__k">energy per hour</span>
-        </div>
-        {LAYOUT.lines.map((l) => {
-          const t = k.throughput[l.id];
-          const actual = t?.actual ?? NaN;
-          const planned = t?.planned ?? l.plannedUnitsPerHour;
-          const ratio = planned > 0 ? actual / planned : NaN;
-          const tone: Tone = !Number.isFinite(ratio) || ratio >= 0.97 ? 'ok' : ratio >= 0.85 ? 'warn' : 'stop';
-          return (
-            <div key={l.id} className="pstat">
-              <span className={cx('pstat__v num', tone !== 'ok' && `t-${tone}`)}>
-                {num(actual, 0)}
-                <span className="pstat__of"> of {num(planned, 0)}</span>
-              </span>
-              <span className="pstat__k">line {l.id} per hour</span>
-            </div>
-          );
-        })}
-        {room.map((t) => (
-          <div key={t.key} className="pstat">
-            <span className={cx('pstat__v num', t.tone !== 'ok' && `t-${t.tone === 'alert' ? 'stop' : t.tone}`)}>
-              {t.value}
-              {NB}
-              {t.unit}
-            </span>
-            <span className="pstat__k">{lcFirst(t.label)}</span>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-/* ── Predict and Diagnose ──────────────────────────────────────────────────── */
-
-/** What Diagnose is about: a stopped robot first (with its finding, if any), otherwise the worst open finding. */
-function diagnoseSubject(): { robot: RobotSim; finding: Finding | undefined; stopped: boolean } | null {
-  const ops = getOps();
-  const all = robots();
-  const stopped = all.find(isStopped);
-  if (stopped) return { robot: stopped, finding: worstFinding(stopped, ops.findings), stopped: true };
-  const f = sortFindings(ops.findings)[0];
-  const robot = f && all.find((x) => x.id === f.robotId);
-  return robot ? { robot, finding: f, stopped: false } : null;
-}
-
-/** Progress towards a limit: blue; at or over the limit the bar turns to the darkest tone. */
-function limitTone(share: number): 'ok' | 'warn' | 'stop' {
-  return share >= 1 ? 'stop' : share >= 0.8 ? 'warn' : 'ok';
-}
-
-function LimitBar({ share }: { share: number }) {
-  const tone = limitTone(share);
-  return (
-    <span className="lbar">
-      <span className={`lbar__fill lbar__fill--${tone}`} style={{ transform: `scaleX(${Math.max(0.02, Math.min(1, share / BAR_SCALE))})` }} />
-      <span className="lbar__tick" />
-    </span>
-  );
-}
-
-/** The next open finding on a robot that still runs, leaving out the one Diagnose shows. */
-function predictFinding(): Finding | undefined {
-  const taken = diagnoseSubject()?.finding?.id;
-  return sortFindings(getOps().findings).find((x) => {
-    const r = robots().find((y) => y.id === x.robotId);
-    return x.id !== taken && x.stage !== 'failed' && !!r && !isStopped(r);
-  });
-}
-
-/** DIAGNOSE, as a data sheet: what stopped or drifted, on which part, with which controller code. */
-export function DiagnoseCard() {
-  useRevision();
-  const ops = getOps();
-  const sub = diagnoseSubject();
-  const open = ops.findings.length;
-  let tone: 'ok' | 'warn' | 'stop' = 'ok';
-  let status = 'Nominal';
-  let rows: { k: string; v: React.ReactNode }[];
-  let go = () => goMaintenance();
-  const over = overLimit();
-  const overRows = over.slice(0, 2).map((o) => ({ k: 'Over limit', v: `${robotShort(o.robot)} · ${jointLabel(o.robot, o.joint)} · ${o.text}` }));
-  if (!sub && over.length) {
-    tone = 'warn';
-    status = 'Attention';
-    go = () => goJoint(over[0].robot.id, over[0].joint);
-    rows = [...overRows, { k: 'Open findings', v: String(open) }];
-  } else if (!sub) {
-    rows = [
-      { k: 'Robots matching twin', v: `${robots().length} of ${robots().length}` },
-      { k: 'Open findings', v: String(open) },
-      { k: 'Readings over limit', v: '0' },
-    ];
-  } else {
-    const { robot: r, finding: f, stopped } = sub;
-    const codes = f?.codes.length ? f.codes : safe(() => ops.codesFor(r.id), [] as { code: string; text: string }[]);
-    tone = stopped ? 'stop' : 'warn';
-    status = stopped ? 'Stopped' : 'Attention';
-    go = () => (f ? goToFinding(f) : goRobot(r.id, 'health'));
-    rows = [
-      { k: 'Robot', v: `${robotShort(r)} · ${r.spec.brand} ${r.spec.displayName}` },
-      { k: 'Component', v: f ? f.title : statusText(r).text },
-      ...(f ? [{ k: 'Cause', v: f.diagnosis }] : []),
-      ...(codes[0] ? [{ k: 'Controller code', v: <span className="tcard__code">{codes[0].code}</span> }] : []),
-      ...(f ? [{ k: 'Match with twin fault', v: pct(f.confidence) }] : []),
-      ...overRows,
-    ];
+  const reduce = useReducedMotion();
+  const ops = opsOrNull();
+  if (!ops) {
+    return (
+      <Section title="Diagnose" id="ov-diagnose">
+        <NotReady what="Diagnosis" />
+      </Section>
+    );
   }
+  const list = attentionList();
+  const over = list.length ? [] : overLimit();
+  const open = ops.findings.length;
+  const y = reduce ? 0 : 8;
   return (
-    <section className={cx('tcard', `pcard--${tone}`)}>
-      <header className="tcard__head">
-        <h2 className="tcard__title">Diagnose</h2>
-        <span className={cx('chip', `chip--${tone}`, tone === 'stop' && 'chip--solid')}>
-          <Dot tone={tone} />
-          {status}
-        </span>
-        <button type="button" className="btn btn--primary tcard__btn" onClick={go}>
-          Open diagnosis
-        </button>
-      </header>
-      <dl className="tkv">
-        {rows.map((row, n) => (
-          <div key={n} className="tkv__row">
-            <dt>{row.k}</dt>
-            <dd className="num">{row.v}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
+    <Section
+      title="Diagnose"
+      id="ov-diagnose"
+      meta={open > 0 ? `${open} open ${open === 1 ? 'finding' : 'findings'}` : undefined}
+    >
+      <div className="attnlist">
+        <AnimatePresence initial={false} mode="popLayout">
+          {list.length ? (
+            list.map((row, n) => (
+              <motion.div
+                key={row.r.id}
+                layout={reduce ? false : 'position'}
+                initial={{ opacity: 0, y }}
+                animate={{ opacity: 1, y: 0, transition: { duration: 0.24, ease: EASE_OUT } }}
+                exit={{ opacity: 0, y: reduce ? 0 : -4, transition: { duration: 0.16, ease: EASE_OUT } }}
+                transition={{ layout: { duration: 0.28, ease: EASE_MOVE } }}
+              >
+                <AttentionPanel row={row} primary={n === 0} />
+              </motion.div>
+            ))
+          ) : (
+            <motion.div
+              key="calm"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, transition: { duration: 0.2, ease: EASE_OUT } }}
+              exit={{ opacity: 0, transition: { duration: 0.12 } }}
+            >
+              <div className="ovcard calmline">
+                {over.length === 0 ? (
+                  <p className="calmline__text">
+                    <span className="calmline__icon" aria-hidden="true">
+                      <IconCheck size={14} />
+                    </span>
+                    No open findings. Robots match their twins.
+                  </p>
+                ) : (
+                  <>
+                    <p className="calmline__text">
+                      No open findings. {over.length === 1 ? 'One reading is' : `${over.length} readings are`} over its limit.
+                    </p>
+                    <ul className="overlist">
+                      {over.slice(0, 3).map((o) => (
+                        <li key={`${o.robot.id}-${o.joint}-${o.key}`}>
+                          <a
+                            className="overlist__row"
+                            href={routeToHash({ page: 'robot', robotId: o.robot.id, tab: 'twin' })}
+                            onClick={(e) => plainClick(e) && goJoint(o.robot.id, o.joint)}
+                          >
+                            <span className="overlist__who">
+                              {robotShort(o.robot)} · {jointLabel(o.robot, o.joint)}
+                            </span>
+                            <span className="overlist__what t-warn">{cap(o.text)}</span>
+                            <IconChevron size={14} />
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </Section>
   );
 }
-
-/* ── Predict ───────────────────────────────────────────────────────────────── */
-
-/** A bar is full at 1.25 × the limit, so the limit tick always sits at 80 % of the bar. */
-const BAR_SCALE = 1.25;
 
 /** Load, winding temperature and current against the twin of one joint, each as a share of its limit (1 = at the limit). */
 function jointReadings(r: RobotSim, joint: number): { key: 'load' | 'winding' | 'twin'; share: number; text: string }[] {
@@ -306,124 +401,385 @@ function jointReadings(r: RobotSim, joint: number): { key: 'load' | 'winding' | 
   ].filter((x) => Number.isFinite(x.share));
 }
 
-/** Readings that have crossed their limit, worst first. Diagnose lists them; nothing else on the Overview does. */
-function overLimit(): { robot: RobotSim; joint: number; text: string; share: number }[] {
-  const out: { robot: RobotSim; joint: number; text: string; share: number }[] = [];
-  for (const r of robots()) r.state.joints.forEach((_, i) => jointReadings(r, i).forEach((x) => x.share >= 1 && out.push({ robot: r, joint: i, text: x.text, share: x.share })));
+/** Readings that have crossed their limit without an open finding yet, worst first. */
+function overLimit(): { robot: RobotSim; joint: number; key: string; text: string; share: number }[] {
+  const out: { robot: RobotSim; joint: number; key: string; text: string; share: number }[] = [];
+  for (const r of robots())
+    r.state.joints.forEach((_, i) =>
+      jointReadings(r, i).forEach((x) => x.share >= 1 && out.push({ robot: r, joint: i, key: x.key, text: x.text, share: x.share })),
+    );
   return out.sort((a, b) => b.share - a.share);
 }
 
-type GearRow = { robot: RobotSim; joint: number; used: number; left: number };
+/* ── Robot tiles ───────────────────────────────────────────────────────────── */
+
+function powerText(w: number): string {
+  return w < 1000 ? `${num(w, 0)}${NB}W` : `${num(w / 1000, 2)}${NB}kW`;
+}
+
+/**
+ * When a tile first turns bad (or gets worse) its ring pulses twice, once. Kept per robot for the whole
+ * session, so coming back to the Overview does not pulse again. The class stays on for the length of
+ * the two pulses so re-renders in between do not cut the animation.
+ */
+const RING_MS = 1500;
+const ringSeen = new Map<string, { rank: number; at: number }>();
+function freshRing(id: string, sev: Severity): boolean {
+  const now = performance.now();
+  if (!sev.tone) {
+    ringSeen.delete(id);
+    return false;
+  }
+  const seen = ringSeen.get(id);
+  if (!seen || sev.rank > seen.rank + 5) {
+    ringSeen.set(id, { rank: sev.rank, at: now });
+    return true;
+  }
+  return now - seen.at < RING_MS;
+}
+
+/** One robot, compact: name, state, health and its power draw. Opens the robot page. */
+function RobotTile({ row }: { row: RobotRow }) {
+  const { r, f, sev } = row;
+  const ops = opsOrNull();
+  const h = ops ? safe(() => ops.robotHealth(r.id), NaN) : NaN;
+  const fresh = freshRing(r.id, sev);
+  const label = `${robotShort(r)}, ${MODE[r.state.mode].label}${f ? `, ${STAGE[f.stage].label}: ${f.title}` : ''}, health ${pct(h)}`;
+  return (
+    <a
+      className={cx('otile', sev.tone && `otile--${sev.tone}`, fresh && 'is-fresh')}
+      href={routeToHash({ page: 'robot', robotId: r.id, tab: 'summary' })}
+      aria-label={label}
+      onClick={(e) => plainClick(e) && goRobot(r.id, 'summary')}
+    >
+      <RobotHead r={r} tone={sev.tone} />
+      <span className="otile__body">
+        <span className="otile__row">
+          <span className="otile__k">Health</span>
+          <HealthBar value={h} thin />
+          <span className={cx('otile__v num', healthTone(h) !== 'ok' && `t-${healthTone(h)}`)}>{pct(h)}</span>
+        </span>
+        <span className="otile__row">
+          <span className="otile__k">Power</span>
+          <span />
+          <span className="otile__v num">{powerText(r.state.powerW)}</span>
+        </span>
+      </span>
+    </a>
+  );
+}
+
+/** ROBOTS: one compact tile per robot, problems first. When the order changes the tiles slide to their place. */
+export function RobotTiles() {
+  useRevision();
+  const reduce = useReducedMotion();
+  const list = robotRows().sort(bySeverity);
+  return (
+    <Section title="Robots" id="ov-robots" meta={<a className="linkbtn" href={routeToHash({ page: 'fleet' })}>Open fleet</a>}>
+      {list.length === 0 ? (
+        <div className="ovcard">
+          <Empty title="No robots connected">Robots appear here as soon as their controllers report.</Empty>
+        </div>
+      ) : (
+        <LayoutGroup id="ov-tiles">
+          <div className="otiles">
+            {list.map((row) => (
+              <motion.div key={row.r.id} className="otiles__slot" layout={reduce ? false : 'position'} transition={{ layout: { duration: 0.28, ease: EASE_MOVE } }}>
+                <RobotTile row={row} />
+              </motion.div>
+            ))}
+          </div>
+        </LayoutGroup>
+      )}
+    </Section>
+  );
+}
+
+/* ── Predict ───────────────────────────────────────────────────────────────── */
+
+type GearRow = { robot: RobotSim; joint: number; used: number; life: number };
 
 /** The gearboxes with the most life used. */
-function gearRows(count = 4): GearRow[] {
+function gearRows(count = 5): GearRow[] {
   const rows: GearRow[] = [];
   for (const r of robots())
     r.state.joints.forEach((j, i) => {
       if (!Number.isFinite(j.gearLifeUsed)) return;
-      // Life at the present duty × the share not yet used; the engine caps the life figure at 1e6 h.
-      const left = Number.isFinite(j.gearLifeHours) && j.gearLifeHours < 999_999 && j.gearLifeUsed < 1 ? j.gearLifeHours * (1 - j.gearLifeUsed) : NaN;
-      rows.push({ robot: r, joint: i, used: j.gearLifeUsed, left });
+      rows.push({ robot: r, joint: i, used: j.gearLifeUsed, life: j.gearLifeHours });
     });
   return rows.sort((a, b) => b.used - a.used).slice(0, count);
 }
 
-/** PREDICT, as a table: the gearboxes closest to the end of their rated life. A row opens that robot at that joint. */
-export function WatchList() {
+/**
+ * Remaining gearbox life, steadied. The engine's life figure follows the duty of the last cycle, so it
+ * swings from cycle to cycle (a UR elbow reads 9 000, 12 000, 10 100 h on consecutive cycles). Each row
+ * keeps the life in log space as a running mean for its first five minutes, then as an exponential moving
+ * average with a five-minute time constant (wall time), so neither one odd cycle nor the first sample
+ * moves it far. The shown range only moves once the estimate leaves it.
+ */
+const LIFE_TAU_S = 300;
+const lifeEst = new Map<string, { v: number; t: number; age: number; lo: number; hi: number }>();
+
+function niceStep(x: number): number {
+  const p = 10 ** Math.floor(Math.log10(Math.max(1e-9, x)));
+  const m = x / p;
+  return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p;
+}
+
+function roundedRange(rem: number): [number, number] {
+  const step = Math.max(1, niceStep(rem * 0.12));
+  const lo = Math.floor((rem * 0.94) / step) * step;
+  let hi = Math.ceil((rem * 1.06) / step) * step;
+  if (hi <= lo) hi = lo + step;
+  return [lo, hi];
+}
+
+const LIFE_CAP_H = 50_000;
+
+function remainingText(key: string, life: number, used: number): { text: string; tone: Tone | null; title?: string } {
+  if (used >= 1) return { text: 'Past rated life', tone: 'stop', title: 'The gearbox has used all of its rated life at this duty' };
+  if (!(life > 0) || life >= 999_999) {
+    const prev = lifeEst.get(key);
+    if (!prev) return { text: '–', tone: null, title: 'Not enough load yet to estimate' };
+    return { text: rangeText(prev.lo, prev.hi), tone: null };
+  }
+  const now = performance.now() / 1000;
+  const prev = lifeEst.get(key);
+  const x = Math.log(life);
+  // a gap (page not shown) counts as at most two seconds, so the first value after it cannot jump
+  const dt = prev ? Math.min(2, Math.max(0, now - prev.t)) : 0;
+  // the first sample counts as a quarter second of data (one refresh), so the running mean starts from it
+  const age = prev ? prev.age + dt : 0.25;
+  const a = prev ? Math.max(1 - Math.exp(-dt / LIFE_TAU_S), dt / age) : 1;
+  const v = prev ? prev.v + (x - prev.v) * a : x;
+  const rem = Math.exp(v) * (1 - used);
+  let lo = prev?.lo ?? NaN;
+  let hi = prev?.hi ?? NaN;
+  if (!(rem >= lo && rem <= hi)) [lo, hi] = roundedRange(rem);
+  lifeEst.set(key, { v, t: now, age, lo, hi });
+  return { text: rangeText(lo, hi), tone: null };
+}
+
+function rangeText(lo: number, hi: number): string {
+  if (lo >= LIFE_CAP_H) return `More than ${num(LIFE_CAP_H, 0)}${NB}h`;
+  return `${num(lo, 0)}–${num(hi, 0)}${NB}h`;
+}
+
+function lifeTone(used: number): Tone {
+  return used >= 1 ? 'stop' : used >= 0.9 ? 'alert' : used >= 0.8 ? 'warn' : 'off';
+}
+
+/** PREDICT: the gearboxes closest to the end of their rated life. A row opens that joint on the 3D twin. */
+export function PredictSection() {
   useRevision();
-  const rows = gearRows();
-  const f = predictFinding();
-  const fr = f && robots().find((y) => y.id === f.robotId);
+  const ready = opsOrNull() !== null;
+  const rows = ready ? gearRows() : [];
   return (
-    <section className="tcard tcard--table">
-      <header className="tcard__head">
-        <h2 className="tcard__title">Predict</h2>
-        <span className="tcard__sub">gearbox life, most used first</span>
-      </header>
-      {f && (
-        <div className="tcard__alert">
-          <span>
-            <strong>{robotShort(fr)}</strong> · {f.title} · failure predicted: {lcFirst(predictText(f).text)}
-          </span>
-          <button type="button" className="btn btn--primary" onClick={() => goMaintenance(f.id)}>
-            Plan maintenance
-          </button>
+    <Section title="Predict" id="ov-predict" meta="Gearbox life, most used first">
+      {!ready ? (
+        <NotReady what="Gearbox life" />
+      ) : rows.length === 0 ? (
+        <div className="ovcard">
+          <Empty title="No gearbox data yet">Life estimates appear after each robot finishes its first cycle.</Empty>
+        </div>
+      ) : (
+        <div className="ovcard ovcard--flush">
+          <table className="ptable">
+            <thead>
+              <tr>
+                <th scope="col">Robot · joint</th>
+                <th scope="col">Part</th>
+                <th scope="col">Life used</th>
+                <th scope="col" className="ta-r">
+                  Est. remaining
+                </th>
+                <th scope="col" aria-hidden="true" className="ptable__go" />
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((it) => {
+                const name = `${robotShort(it.robot)} ${jointLabel(it.robot, it.joint).toLowerCase()}`;
+                const key = `${it.robot.id}-${it.joint}`;
+                const rem = remainingText(key, it.life, it.used);
+                const tone = lifeTone(it.used);
+                const gear = GEAR[it.robot.spec.joints[it.joint]?.gearType ?? ''] ?? 'Gearbox';
+                return (
+                  <tr key={key} onClick={() => goJoint(it.robot.id, it.joint)}>
+                    <td>
+                      <a
+                        className="ptable__link"
+                        href={routeToHash({ page: 'robot', robotId: it.robot.id, tab: 'twin' })}
+                        aria-label={`Open ${name}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (plainClick(e)) goJoint(it.robot.id, it.joint);
+                        }}
+                      >
+                        {robotShort(it.robot)} · {jointLabel(it.robot, it.joint)}
+                      </a>
+                    </td>
+                    <td className="ptable__part">{gear}</td>
+                    <td>
+                      <span className="lifeused">
+                        <span className={cx('lifebar', `lifebar--${tone}`)} aria-hidden="true">
+                          <span className="lifebar__fill" style={{ transform: `scaleX(${Math.max(0.02, Math.min(1, it.used))})` }} />
+                        </span>
+                        <span className={cx('num', tone !== 'off' && `t-${tone}`)}>{pct(Math.min(it.used, 2))}</span>
+                      </span>
+                    </td>
+                    <td className={cx('ta-r num ptable__rem', rem.tone && `t-${rem.tone}`)} title={rem.title}>
+                      {rem.text}
+                    </td>
+                    <td className="ptable__go" aria-hidden="true">
+                      <IconChevron size={14} />
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       )}
-      <table className="ptable">
-        <thead>
-          <tr>
-            <th>Robot · joint</th>
-            <th className="ptable__n">Life used</th>
-            <th className="ptable__n">Est. remaining</th>
-            <th aria-label="Share of rated life" />
-            <th aria-label="Open" />
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((it) => (
-            <tr
-              key={`${it.robot.id}-${it.joint}`}
-              tabIndex={0}
-              role="link"
-              onClick={() => goJoint(it.robot.id, it.joint)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') goJoint(it.robot.id, it.joint);
-              }}
-            >
-              <td>
-                {robotShort(it.robot)} · {jointLabel(it.robot, it.joint)}
-              </td>
-              <td className="ptable__n ptable__v num">{pct(Math.min(it.used, 2))}</td>
-              <td className="ptable__n num">{Number.isFinite(it.left) ? `${num(it.left, 0)}${NB}h` : '—'}</td>
-              <td className="ptable__bar">
-                <LimitBar share={it.used} />
-              </td>
-              <td className="ptable__go">
-                <IconChevron size={14} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </section>
+    </Section>
   );
 }
 
-/* ── Plant power ───────────────────────────────────────────────────────────── */
+/* ── Plant ─────────────────────────────────────────────────────────────────── */
 
-/**
- * Plant power over time, measured against the twin. The y-axis always spans at least half of the plant's
- * power, so ordinary noise stays small, and the gap between the two lines is shaded.
- */
-export function PlantPowerCard({ height = 180 }: { height?: number }) {
-  const k = getOps().kpis;
+interface PlantFigure {
+  key: string;
+  label: string;
+  value: string;
+  unit?: string;
+  /** Tone of the value itself (only when that value is out of band). */
+  tone: Tone | null;
+  /** Supporting line, or the reason when something is out of band. */
+  sub: string;
+  subTone: Tone | null;
+}
+
+function plantFigures(ops: Ops): PlantFigure[] {
+  const k = ops.kpis;
+  const c = modeCounts();
+  const moving = c.running + c.reduced;
+  const down = c.total - moving - c.service;
+
+  const avTone: Tone | null = k.availability < 0.85 ? 'stop' : k.availability < 0.97 ? 'warn' : null;
+  const avSub = down > 0 ? `${down} ${down === 1 ? 'robot' : 'robots'} stopped` : c.service > 0 ? `${c.service} in service` : `${moving} of ${c.total} running`;
+
+  const lines = LAYOUT.lines.map((l) => {
+    const t = k.throughput[l.id];
+    const planned = t?.planned ?? l.plannedUnitsPerHour;
+    const ratio = planned > 0 && t ? t.actual / planned : NaN;
+    return { id: l.id, ratio };
+  });
+  const known = lines.filter((l) => Number.isFinite(l.ratio));
+  const avg = known.length ? known.reduce((s, l) => s + l.ratio, 0) / known.length : NaN;
+  const worst = known.reduce<{ id: string; ratio: number } | null>((w, l) => (!w || l.ratio < w.ratio ? l : w), null);
+  const tpTone: Tone | null = !worst ? null : worst.ratio < 0.85 ? 'stop' : worst.ratio < 0.97 ? 'warn' : null;
+
+  const pDev = devFrac(k.powerKW, k.powerExpectedKW);
+  const enTone: Tone | null = k.powerExpectedKW > 0.1 && pDev > 0.1 ? 'warn' : null;
+
+  const env = envTiles();
+  const amb = env.find((t) => t.key === 'amb')!;
+  const hum = env.find((t) => t.key === 'hum')!;
+  const worstEnv = env.filter((t) => t.tone !== 'ok').sort((a, b) => toneRank(b.tone) - toneRank(a.tone))[0];
+  const envTone = (t: Tone): Tone => (t === 'alert' ? 'stop' : t);
+
+  return [
+    { key: 'avail', label: 'Availability', value: pct(k.availability), tone: avTone, sub: avSub, subTone: down > 0 ? avTone : null },
+    {
+      key: 'thru',
+      label: 'Throughput',
+      value: pct(avg),
+      unit: 'of plan',
+      tone: tpTone,
+      sub: tpTone && worst ? `${lineShort(worst.id)} at ${pct(worst.ratio)} of plan` : known.length > 1 ? 'All lines on plan' : 'On plan',
+      subTone: tpTone,
+    },
+    {
+      key: 'energy',
+      label: 'Energy cost',
+      value: money(k.energyCostHour, k.currency, 2),
+      unit: 'per hour',
+      tone: enTone,
+      sub: enTone ? `${dev(k.powerKW, k.powerExpectedKW)} above the twin` : `${num(k.powerKW, 1)}${NB}kW now`,
+      subTone: enTone,
+    },
+    {
+      key: 'room',
+      label: 'Room',
+      value: `${amb.value}${NB}${amb.unit}`,
+      tone: amb.tone !== 'ok' ? envTone(amb.tone) : null,
+      sub: worstEnv ? `${worstEnv.label} ${worstEnv.value}${NB}${worstEnv.unit === '% of nominal' ? '%' : worstEnv.unit}, ${worstEnv.state.toLowerCase()}` : `${hum.value}${NB}% humidity`,
+      subTone: worstEnv ? envTone(worstEnv.tone) : null,
+    },
+  ];
+}
+
+const toneRank = (t: Tone) => (t === 'alert' || t === 'stop' ? 2 : t === 'warn' ? 1 : 0);
+
+/** PLANT: four numbers for the plant right now, then plant power measured against the twin. */
+export function PlantSection() {
+  useRevision();
+  const ops = opsOrNull();
   return (
-    <Card
-      label="Plant power"
-      className="powercard"
-      meta={
-        <span className="powercard__now num">
-          {num(k.powerKW, 1)}
-          {NB}kW · <span className="t-twin">twin {num(k.powerExpectedKW, 1)}
-          {NB}kW</span> · {dev(k.powerKW, k.powerExpectedKW)}
+    <Section title="Plant" id="ov-plant">
+      {!ops ? (
+        <NotReady what="Plant data" />
+      ) : (
+        <div className="ovcard ovcard--plant">
+          <dl className="pfigs">
+            {plantFigures(ops).map((fg) => (
+              <div key={fg.key} className="pfig" title={fg.subTone ? fg.sub : undefined}>
+                <dt className="pfig__k">{fg.label}</dt>
+                <dd className={cx('pfig__v num', fg.tone && `t-${fg.tone}`)}>
+                  {fg.value}
+                  {fg.unit && <span className="pfig__unit">{fg.unit}</span>}
+                </dd>
+                <dd className={cx('pfig__sub', fg.subTone && `t-${fg.subTone}`)}>{fg.sub}</dd>
+              </div>
+            ))}
+          </dl>
+          <PlantPower />
+        </div>
+      )}
+    </Section>
+  );
+}
+
+/** Plant power over time, measured against the twin; the gap between the two lines is shaded. */
+function PlantPower() {
+  return (
+    <figure className="ppower">
+      <figcaption className="ppower__head">
+        <span className="ppower__title">Plant power</span>
+        <span className="ppower__legend">
+          <span className="ppower__key">
+            <span className="ppower__swatch ppower__swatch--measured" aria-hidden="true" />
+            Measured
+          </span>
+          <span className="ppower__key">
+            <span className="ppower__swatch ppower__swatch--twin" aria-hidden="true" />
+            Twin
+          </span>
         </span>
-      }
-    >
+      </figcaption>
       <TrendChart
         dp={1}
         minSpan={1}
-        relSpan={0.5}
+        relSpan={1}
         band
-        height={height}
+        height={150}
         fps={2}
         emptyText="Collecting plant power"
         lines={[
           { get: () => plantSeries('powerKW'), tone: 'ink', label: '' },
-          { get: () => plantSeries('powerExpectedKW'), tone: 'twin', label: 'twin' },
+          { get: () => plantSeries('powerExpectedKW'), tone: 'twin', label: '' },
         ]}
       />
-    </Card>
+    </figure>
   );
 }
 
@@ -454,7 +810,8 @@ export interface EnvTileDef {
 }
 
 export function envTiles(): EnvTileDef[] {
-  const k = getOps().kpis;
+  const k = opsOrNull()?.kpis;
+  if (!k) return [];
   const lim = envLimits();
   const supplyPct = k.supplyPu * 100;
   const amb = k.ambientC;

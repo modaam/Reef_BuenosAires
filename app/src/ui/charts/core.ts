@@ -4,7 +4,28 @@
  */
 import { useEffect, useRef } from 'react';
 import type { Series } from '../../sim/contract';
-import { C, monoFont } from '../lib/theme';
+import { C, sansFont } from '../lib/theme';
+
+/** Axis and tick text: 12 px (the type floor), tertiary ink. */
+export const AXIS_PX = 12;
+
+/**
+ * Text colours for labels drawn beside a series: each status's ink (AA on white), mirroring
+ * --alert-ink, --stop-ink and --watch-ink. Lines keep the solid colours from `C`. Twin values are
+ * text, so they take tertiary ink (--ink-3), never blue: blue text reads as a link. The twin's line
+ * stays blue and dashed.
+ */
+export const TEXT = {
+  ink: C.ink,
+  muted: C.faint,
+  twin: C.faint,
+  warn: '#8A5A06',
+  alert: '#B03D0A',
+  stop: '#B42323',
+} as const;
+
+/** Dash pattern of every twin line (and of its legend swatch in CSS: 4 px dash, 3 px gap). */
+export const TWIN_DASH = [4, 3];
 
 /* ── One requestAnimationFrame for every chart ─────────────────────────────── */
 
@@ -314,13 +335,13 @@ export function label(
   opts: { color?: string; align?: CanvasTextAlign; baseline?: CanvasTextBaseline; size?: number; bg?: string } = {},
 ) {
   ctx.save();
-  ctx.font = monoFont(opts.size ?? 10);
+  ctx.font = sansFont(Math.max(AXIS_PX, opts.size ?? AXIS_PX), 400);
   ctx.textAlign = opts.align ?? 'left';
   ctx.textBaseline = opts.baseline ?? 'middle';
   if (opts.bg) {
     const m = ctx.measureText(text);
     const wpx = m.width + 6;
-    const hpx = (opts.size ?? 10) + 4;
+    const hpx = Math.max(AXIS_PX, opts.size ?? AXIS_PX) + 4;
     let bx = x - 3;
     if (ctx.textAlign === 'right' || ctx.textAlign === 'end') bx = x - m.width - 3;
     else if (ctx.textAlign === 'center') bx = x - m.width / 2 - 3;
@@ -330,7 +351,7 @@ export function label(
     ctx.fillStyle = opts.bg;
     ctx.fillRect(bx, by, wpx, hpx);
   }
-  ctx.fillStyle = opts.color ?? C.muted;
+  ctx.fillStyle = opts.color ?? C.faint;
   ctx.fillText(text, x, y);
   ctx.restore();
 }

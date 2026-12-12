@@ -3,9 +3,11 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { getOps } from '../../app/runtime';
 import type { RobotSim } from '../../sim/contract';
 import { LiveTraces, type TraceRow } from '../charts/LiveTraces';
+import { SeriesKey } from '../charts/SeriesKey';
 import { ThresholdKey, TrendChart, type Threshold } from '../charts/TrendChart';
 import { num } from '../lib/format';
 import { busiestJoint, sortFindings } from '../lib/sim';
+import { STAGE, STAGE_ORDER } from '../lib/words';
 import { Card, Seg, cx } from '../components/Primitives';
 
 const DEG = 180 / Math.PI;
@@ -17,24 +19,34 @@ export function useDefaultJoint(robot: RobotSim): number {
   return worst ? worst.joint : busiest;
 }
 
-/** Six joint tabs (J1…J6), the ones with an open finding in orange. */
+/** Worst finding stage per joint of a robot (watch, degrading, critical, failed). */
+function worstStageByJoint(robot: RobotSim) {
+  const out = new Map<number, keyof typeof STAGE>();
+  for (const f of getOps().findings) {
+    if (f.robotId !== robot.id || f.joint < 0) continue;
+    const cur = out.get(f.joint);
+    if (!cur || STAGE_ORDER[f.stage] > STAGE_ORDER[cur]) out.set(f.joint, f.stage);
+  }
+  return out;
+}
+
+/** Six joint tabs (J1…J6); a joint with an open finding is written in its severity colour. */
 export function JointPicker({ robot, value, onChange }: { robot: RobotSim; value: number; onChange: (j: number) => void }) {
-  const findingJoints = new Set(
-    getOps()
-      .findings.filter((f) => f.robotId === robot.id && f.joint >= 0)
-      .map((f) => f.joint),
-  );
+  const worst = worstStageByJoint(robot);
   return (
     <Seg
       size="s"
       label="Joint"
       value={value}
       onChange={onChange}
-      options={robot.spec.joints.map((j) => ({
-        value: j.index,
-        label: <span className={cx('mono', findingJoints.has(j.index) && 't-alert')}>{j.tag}</span>,
-        title: j.label,
-      }))}
+      options={robot.spec.joints.map((j) => {
+        const st = worst.get(j.index);
+        return {
+          value: j.index,
+          label: <span className={cx('mono', st && `t-${STAGE[st].tone}`)}>{j.tag}</span>,
+          title: st ? `${j.label}, ${STAGE[st].label}` : j.label,
+        };
+      })}
     />
   );
 }
@@ -61,7 +73,9 @@ export function SignalsCard({
   const [picked, setPicked] = useState<number | null>(null);
   const auto = useDefaultJoint(robot);
   const joint = jointProp ?? picked ?? auto;
-  const faulty = getOps().findings.some((f) => f.robotId === robot.id && f.joint === joint && f.stage !== 'watch');
+  const stage = worstStageByJoint(robot).get(joint);
+  // the joint's measured current in its severity colour: orange degrading, red critical or failed
+  const flagged: 'alert' | 'stop' | null = !stage || stage === 'watch' ? null : STAGE_ORDER[stage] >= 2 ? 'stop' : 'alert';
   const h = robot.history;
   const rows: TraceRow[] = [
     {
@@ -80,7 +94,7 @@ export function SignalsCard({
       unit: 'A',
       dp: 1,
       minSpan: 0.5,
-      tone: faulty ? 'alert' : 'ink',
+      tone: flagged ?? 'ink',
       get: () => ({ measured: h.fast('current', joint), expected: h.fast('currentExpected', joint) }),
     },
     {
@@ -99,13 +113,20 @@ export function SignalsCard({
   return (
     <Card
       label={label}
-      meta={picker ? <JointPicker robot={robot} value={joint} onChange={setJoint} /> : <span className="mono card__meta-text">{js?.tag} · 50 Hz</span>}
+      meta={picker ? <JointPicker robot={robot} value={joint} onChange={setJoint} /> : <span className="card__meta-text">{js?.tag}, 50 Hz</span>}
     >
-      <p className="card__lede">
-        {js?.label ?? '–'}
-        <span className="muted"> · measured in ink, command and twin in blue</span>
-        {faulty && <span className="t-alert"> · finding open</span>}
-      </p>
+      <div className="sigcard__sub">
+        <span className="sigcard__joint">
+          {js?.label ?? '–'}
+          {stage && <span className={`t-${STAGE[stage].tone}`}>, {STAGE[stage].label.toLowerCase()}</span>}
+        </span>
+        <SeriesKey
+          items={[
+            { label: 'Measured', tone: flagged ?? 'ink' },
+            { label: 'Command and twin', tone: 'twin' },
+          ]}
+        />
+      </div>
       <LiveTraces key={`${robot.id}:${joint}`} rows={rows} windowS={10} height={height} />
     </Card>
   );
@@ -117,7 +138,7 @@ export function Trend({ title, unit, th = [], children }: { title: string; unit:
     <div className="trend">
       <div className="trend__head">
         <span className="trend__title">
-          {title} <span className="mono muted">{unit}</span>
+          {title} <span className="trend__unit">{unit}</span>
         </span>
         <ThresholdKey items={th} />
       </div>
@@ -136,7 +157,7 @@ export function JointTrendsCard({ robot, joint, height = 120 }: { robot: RobotSi
   const tempTh: Threshold[] = js
     ? [
         { value: js.tempWarnC, label: `warn ${js.tempWarnC}`, tone: 'warn' },
-        { value: js.tempStopC, label: `stop ${js.tempStopC}`, tone: 'alert' },
+        { value: js.tempStopC, label: `stop ${js.tempStopC}`, tone: 'stop' },
       ]
     : [];
   const fricTh: Threshold[] = [
@@ -147,12 +168,12 @@ export function JointTrendsCard({ robot, joint, height = 120 }: { robot: RobotSi
   const vibTh: Threshold[] = [
     ...(Number.isFinite(vib) ? [{ value: vib as number, label: `twin ${num(vib, 2)}`, tone: 'twin' as const }] : []),
     { value: 2.8, label: 'alert 2.8', tone: 'warn' },
-    { value: 4.5, label: 'limit 4.5', tone: 'alert' },
+    { value: 4.5, label: 'limit 4.5', tone: 'stop' },
   ];
   return (
     <Card
-      label={`Trends · ${js?.label ?? `Joint ${joint + 1}`}`}
-      meta={<span className="mono card__meta-text">plant time · measured in ink, twin in blue</span>}
+      label={`Trends, ${js?.label ?? `Joint ${joint + 1}`}`}
+      meta={<SeriesKey />}
     >
       <div className="trends">
         <Trend title="Winding temperature" unit="°C" th={tempTh}>
@@ -195,7 +216,7 @@ export function RobotTrendsCard({ robot, height = 120 }: { robot: RobotSim; heig
     ? [{ value: s.cycleTimeNominalS, label: `nominal ${num(s.cycleTimeNominalS, 1)}`, tone: 'twin' }]
     : [];
   return (
-    <Card label="Cycle and energy" meta={<span className="mono card__meta-text">per completed cycle · plant time</span>}>
+    <Card label="Cycle and energy" meta={<span className="card__meta-text">Per completed cycle</span>}>
       <div className="trends trends--3">
         <Trend title="Average power" unit="kW">
           <TrendChart dp={2} minSpan={0.05} height={height} lines={[{ get: () => h.slow('power'), tone: 'ink', label: '', k: 1 / 1000 }]} />

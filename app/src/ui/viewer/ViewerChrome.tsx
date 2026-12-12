@@ -1,60 +1,82 @@
 /**
- * Chrome that floats over a `RobotStage`: view toolbar, caption line, legend and an in-viewer breadcrumb.
- * Everything talks to the 3D view only through `useUi`.
+ * Chrome that floats over a `RobotStage`: the view toolbar, the caption line, the legend and a small
+ * in-viewer trail (robot › joint › part). Everything talks to the 3D view only through `useUi`.
  */
 import { useEffect, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useTick } from '../../app/runtime';
-import { useUi } from '../../app/uiStore';
+import { useUi, type ViewMode } from '../../app/uiStore';
 import type { RobotSim } from '../../sim/contract';
 import { failureWindow, lcFirst } from '../lib/format';
 import { findingFor, jointLabel, robotShort, useRevision } from '../lib/sim';
 import { COMPONENT, STOP_REASON } from '../lib/words';
-import { IconChevron, IconExplode, IconLabels, IconOrbit, IconRecentre } from '../components/Icons';
+import { IconChevron, IconLabels, IconOrbit, IconRecentre } from '../components/Icons';
 import { Seg, cx } from '../components/Primitives';
 
-/** Solid / Twin / Heat, Explode, Labels, Orbit, Recentre. */
-export function ViewControls({ compact }: { compact?: boolean }) {
+type ViewChoice = ViewMode | 'explode';
+
+/**
+ * The view toolbar, three groups: how the robot is drawn (Solid, Twin, Heat, Explode), part labels,
+ * and the camera (slow orbit, recentre). Labels keep their words at every width.
+ */
+export function ViewControls() {
   const mode = useUi((s) => s.viewMode);
   const exploded = useUi((s) => s.exploded);
   const labels = useUi((s) => s.showLabels);
   const orbit = useUi((s) => s.autoOrbit);
   const ui = useUi.getState();
+  const value: ViewChoice = exploded ? 'explode' : mode;
+  const pick = (v: ViewChoice) => {
+    // Explode keeps the drawing mode (a twin can be exploded too); the other choices assemble the robot.
+    if (v === 'explode') ui.setExploded(true);
+    else {
+      ui.setViewMode(v);
+      ui.setExploded(false);
+    }
+  };
   return (
-    <div className={cx('vctl', compact && 'vctl--compact')} role="toolbar" aria-label="View">
+    <div className="vctl" role="toolbar" aria-label="3D view">
       <Seg
-        label="Drawing mode"
-        value={mode}
-        onChange={(v) => ui.setViewMode(v)}
+        label="Drawing"
+        value={value}
+        onChange={pick}
         options={[
-          { value: 'solid', label: 'Solid', title: 'Solid (T)' },
+          { value: 'solid', label: 'Solid', title: 'Solid robot (T cycles the drawing)' },
           { value: 'twin', label: 'Twin', title: 'Blueprint twin (T)' },
-          { value: 'heat', label: 'Heat', title: 'Temperature (T)' },
+          { value: 'heat', label: 'Heat', title: 'Winding temperature (T)' },
+          { value: 'explode', label: 'Explode', title: 'Explode the joints into their parts (E)' },
         ]}
       />
-      <span className="vctl__rule" />
-      <button type="button" className={cx('vbtn', exploded && 'is-on')} onClick={() => ui.toggleExploded()} aria-pressed={exploded} title="Explode joints (E)">
-        <IconExplode />
-        <span>Explode</span>
-      </button>
-      <button type="button" className={cx('vbtn', labels && 'is-on')} onClick={() => ui.setShowLabels(!labels)} aria-pressed={labels} title="Labels (L)">
-        <IconLabels />
+      <span className="vctl__rule" aria-hidden="true" />
+      <button
+        type="button"
+        className={cx('vtoggle', labels && 'is-on')}
+        onClick={() => ui.setShowLabels(!labels)}
+        aria-pressed={labels}
+        title={labels ? 'Hide part labels (L)' : 'Show part labels (L)'}
+      >
+        <IconLabels size={14} />
         <span>Labels</span>
       </button>
-      <button type="button" className={cx('vbtn', orbit && 'is-on')} onClick={() => ui.setAutoOrbit(!orbit)} aria-pressed={orbit} title="Slow orbit">
-        <IconOrbit />
-        <span>Orbit</span>
+      <span className="vctl__rule" aria-hidden="true" />
+      <button
+        type="button"
+        className={cx('iconbtn iconbtn--s vctl__icon', orbit && 'is-on')}
+        onClick={() => ui.setAutoOrbit(!orbit)}
+        aria-pressed={orbit}
+        aria-label="Slow orbit"
+        title={orbit ? 'Stop the slow orbit' : 'Slow orbit when idle'}
+      >
+        <IconOrbit size={16} />
       </button>
-      <span className="vctl__rule" />
-      <button type="button" className="vbtn" onClick={() => ui.reframe()} title="Recentre the camera">
-        <IconRecentre />
-        <span>Recentre</span>
+      <button type="button" className="iconbtn iconbtn--s vctl__icon" onClick={() => ui.reframe()} aria-label="Recentre" title="Recentre the camera">
+        <IconRecentre size={16} />
       </button>
     </div>
   );
 }
 
-/** One short sentence explaining what the viewer shows, cross-faded when it changes. */
+/** One short sentence explaining what the viewer shows. */
 export function useViewerCaption(r: RobotSim): { title: string; sub?: string } {
   useTick(2);
   useRevision();
@@ -72,8 +94,8 @@ export function useViewerCaption(r: RobotSim): { title: string; sub?: string } {
     const f = findingFor(r.id, joint, comp);
     if (f)
       return {
-        title: 'The twin simulates the failure and compares it with the measured signal.',
-        sub: `match ${Math.round(f.confidence * 100)} % · ${jointLabel(r, joint)} ${lcFirst(COMPONENT[comp])}${f.rulHours ? ` · failure ${failureWindow(f.rulHours)}` : ''}`,
+        title: 'The twin replays the failure and compares it with the measured signal.',
+        sub: `${f.stage === 'failed' ? '' : `Match ${Math.round(f.confidence * 100)} %, `}${jointLabel(r, joint)} ${lcFirst(COMPONENT[comp])}${f.rulHours ? `, failure ${failureWindow(f.rulHours)}` : ''}`,
       };
     return { title: `${COMPONENT[comp]} of ${jointLabel(r, joint)}: no sign of wear.`, sub: 'Measured signals agree with the twin.' };
   }
@@ -81,17 +103,16 @@ export function useViewerCaption(r: RobotSim): { title: string; sub?: string } {
     const js = r.spec.joints[joint];
     return {
       title: `${jointLabel(r, joint)}: ${js ? js.components.map((c) => lcFirst(COMPONENT[c])).join(', ') : ''}.`,
-      sub: 'Which one is degrading, and which one will fail?',
+      sub: 'Click a part to see its health and what the twin compares.',
     };
   }
-  if (sel.mode === 'twin') return { title: 'Physics-based twin, calibrated on this robot.', sub: 'Blue is what the healthy twin expects for the same motion.' };
-  if (sel.mode === 'heat')
-    return { title: 'Heat view: winding temperature of every joint.', sub: 'Measured on the robot, compared with its warning and stop limits.' };
-  if (sel.exploded)
-    return { title: 'Each joint: servo motor, gearbox, bearing, encoder, brake.', sub: 'Click a joint to open it, click a part to inspect it.' };
-  return { title: `${robotShort(r)} at work, live from its controller.`, sub: 'Click a joint to explode it into its parts.' };
+  if (sel.mode === 'twin') return { title: 'Physics twin, calibrated on this robot.', sub: 'Blue is what the healthy twin expects for the same motion.' };
+  if (sel.mode === 'heat') return { title: 'Winding temperature of every joint.', sub: 'Measured on the robot, against its warning and stop limits.' };
+  if (sel.exploded) return { title: 'Each joint opened into its parts.', sub: 'Click a joint to open it, click a part to inspect it.' };
+  return { title: `${robotShort(r)} at work, live from its controller.`, sub: 'Click a joint to open it into its parts.' };
 }
 
+/** The caption on a solid white surface, cross-faded when the sentence changes. */
 export function ViewerCaption({ r }: { r: RobotSim }) {
   const c = useViewerCaption(r);
   const [layers, setLayers] = useState<{ key: string; c: { title: string; sub?: string }; leaving: boolean }[]>(() => [{ key: c.title, c, leaving: false }]);
@@ -101,7 +122,7 @@ export function ViewerCaption({ r }: { r: RobotSim }) {
       if (cur && cur.key === c.title) return prev;
       return [...prev.filter((l) => l.key !== c.title).map((l) => ({ ...l, leaving: true })), { key: c.title, c, leaving: false }];
     });
-    const t = window.setTimeout(() => setLayers((prev) => prev.filter((l) => !l.leaving)), 380);
+    const t = window.setTimeout(() => setLayers((prev) => prev.filter((l) => !l.leaving)), 200);
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [c.title]);
@@ -120,7 +141,7 @@ export function ViewerCaption({ r }: { r: RobotSim }) {
   );
 }
 
-/** Legend for the twin and heat modes (nothing in solid mode). */
+/** Legend for the twin and heat drawings (nothing in solid mode). */
 export function ViewerLegend() {
   const mode = useUi((s) => s.viewMode);
   if (mode === 'twin')
@@ -128,26 +149,30 @@ export function ViewerLegend() {
       <div className="legend">
         <span className="legend__item">
           <span className="legend__sw legend__sw--twin" />
-          healthy
+          Twin
         </span>
         <span className="legend__item">
           <span className="legend__sw legend__sw--alert" />
-          degrading, failure predicted
+          Degrading
+        </span>
+        <span className="legend__item">
+          <span className="legend__sw legend__sw--stop" />
+          Critical
         </span>
       </div>
     );
   if (mode === 'heat')
     return (
       <div className="legend">
-        <span className="legend__item mono">cool</span>
-        <span className="legend__ramp" />
-        <span className="legend__item mono">at limit</span>
+        <span className="legend__item">Ambient</span>
+        <span className="legend__ramp" aria-hidden="true" />
+        <span className="legend__item">Stop limit</span>
       </div>
     );
   return null;
 }
 
-/** Robot › Axis 2 › Gearbox, clickable, inside the viewer. */
+/** Robot › Axis 2 › Gearbox inside the viewer: small, quiet, clickable back up the trail. */
 export function ViewerCrumbs({ r }: { r: RobotSim }) {
   const sel = useUi(useShallow((s) => ({ robotId: s.robotId, joint: s.joint, component: s.component })));
   const ui = useUi.getState();
@@ -166,7 +191,7 @@ export function ViewerCrumbs({ r }: { r: RobotSim }) {
   if (joint !== null) crumbs.push({ key: 'j', label: jointLabel(r, joint), onClick: () => (ui.openFinding(null), ui.selectJoint(r.id, joint)) });
   if (joint !== null && comp) crumbs.push({ key: 'c', label: COMPONENT[comp] });
   return (
-    <nav className="crumbs" aria-label="Selection">
+    <nav className="crumbs" aria-label="Selection in the 3D view">
       {crumbs.map((c, i) => {
         const last = i === crumbs.length - 1;
         return (

@@ -19,7 +19,7 @@ import { JointInternals, type KindState, type ViewWeights } from './internals';
 import { boltGeometry, PIECE_RADIUS, type Angles } from './parts';
 import { buildTool, TOOL_FINISH, type Tool } from './tools';
 import { LabelSet, Layer, type LabelSpec } from './overlay';
-import { AMBER, HAIRLINE, INK, MUTED, ORANGE, ORANGE_RED, RED, TWIN, heatColor, heatFraction, makeGhostMaterial, noRaycast, radialAlphaTexture, recede, shellFinish } from './look';
+import { AMBER, HAIRLINE, INK, MUTED, ORANGE, RED, TWIN, alertHex, heatColor, heatFraction, makeGhostMaterial, noRaycast, radialAlphaTexture, recede, shellFinish } from './look';
 
 const Z = new THREE.Vector3(0, 0, 1);
 const _v = new THREE.Vector3();
@@ -700,7 +700,9 @@ export class RobotRig {
         if (kinds.includes(kind)) {
           const h = ops.componentHealth(this.id, jn.index, kind);
           const f = findings.find((x) => x.robotId === this.id && x.joint === jn.index && x.component === kind);
-          if (h < 0.06 || f?.stage === 'failed') alert = 2;
+          // severity, as on the badges: 3 critical / failed (red), 2 degrading (orange), 1 watch or wearing (amber)
+          if (h < 0.06 || f?.stage === 'failed' || f?.stage === 'critical') alert = 3;
+          else if (f?.stage === 'degrading') alert = 2;
           else if (h < 0.75 || f) alert = 1;
         }
         const dim = selComponent && selJoint === jn.index && kind !== selComponent ? 1 : 0;
@@ -718,8 +720,7 @@ export class RobotRig {
     const wh = this.wHeat;
     const ghost = wt + wh;
     const os = 1 - Math.min(1, ghost);
-    const pulse = 0.5 + 0.5 * Math.sin(this.time * Math.PI * 1.1);
-    // solid materials
+    // solid materials (a flagged part holds a steady severity colour: nothing pulses)
     this.solidMats.forEach((e) => {
       const c = e.mat.color;
       recede(e.base, this.recedeAmt, c);
@@ -727,8 +728,9 @@ export class RobotRig {
       let alert = 0;
       if (e.alert) alert = this.alerts[e.alert.joint]?.[kindIndex(e.alert.kind)]?.alert ?? 0;
       if (alert > 0) {
-        c.lerp(_c.set(alert >= 2 ? ORANGE_RED : ORANGE), alert >= 2 ? 0.9 : 0.6 + 0.25 * pulse);
-        e.mat.emissive.set(alert >= 2 ? ORANGE_RED : ORANGE).multiplyScalar(alert >= 2 ? 0.25 : 0.08 + 0.25 * pulse);
+        const hex = alertHex(alert);
+        c.lerp(_c.set(hex), alert >= 3 ? 0.9 : 0.78);
+        e.mat.emissive.set(hex).multiplyScalar(alert >= 3 ? 0.25 : 0.18);
         opacity = 1;
       } else {
         e.mat.emissive.setScalar(0.07 * this.lift);
@@ -761,8 +763,8 @@ export class RobotRig {
       const a = this.alerts[0]?.[kindIndex('mount')]?.alert ?? 0;
       this.boltMat.color.set('#B3B7BC');
       if (wt > 0) this.boltMat.color.lerp(_c.set('#3C5BEA'), wt);
-      if (a > 0) this.boltMat.color.lerp(_c.set(a >= 2 ? ORANGE_RED : ORANGE), 0.8);
-      this.boltMat.emissive.set(a > 0 ? ORANGE : '#000000').multiplyScalar(a > 0 ? 0.1 + 0.2 * pulse : 0);
+      if (a > 0) this.boltMat.color.lerp(_c.set(alertHex(a)), 0.8);
+      this.boltMat.emissive.set(a > 0 ? alertHex(a) : '#000000').multiplyScalar(a > 0 ? 0.2 : 0);
     }
   }
 
@@ -798,8 +800,8 @@ export class RobotRig {
       this.ringMat.color.set(col);
       this.ringMat.opacity = 1;
       this.bandMat.color.set(col);
-      const breathe = mode === 'protective_stop' || mode === 'fault' ? 0.5 + 0.5 * Math.sin(time * 3.2) : 1;
-      this.bandMat.opacity = (mode === 'maintenance' ? 0.35 : 0.28) * (0.55 + 0.45 * breathe);
+      // a steady band: the state shows by its colour, not by breathing
+      this.bandMat.opacity = mode === 'maintenance' ? 0.35 : 0.28;
       this.ringBand.visible = true;
     } else {
       this.ringMat.color.set(sel ? (this.wTwin > 0.5 ? TWIN : INK) : hover ? MUTED : '#C9C6BB');
@@ -813,17 +815,17 @@ export class RobotRig {
       for (const jn of this.joints) jn.marker.visible = jn.hoverRing.visible = false;
       return;
     }
-    const t = (time % 1.8) / 1.8;
+    // the marker is a steady ring in the finding's severity colour (no pulsing halo)
     this.markerMat.opacity = 0.95;
-    this.pulseMat.opacity = 0.55 * (1 - t);
+    this.pulseMat.opacity = 0;
     for (const jn of this.joints) {
       const f = this.jointFinding[jn.index];
       const open = jn.motion ? jn.motion.link.x > 0.25 : false;
       const show = !!f && !open && !(sel && this.wTwin + this.wHeat > 0.5);
       jn.marker.visible = show;
+      jn.markerPulse.visible = false;
       if (show) {
-        jn.markerPulse.scale.setScalar(1 + 0.7 * t);
-        this.markerMat.color.set(f!.stage === 'failed' ? ORANGE_RED : ORANGE);
+        this.markerMat.color.set(f!.stage === 'failed' || f!.stage === 'critical' ? RED : f!.stage === 'degrading' ? ORANGE : AMBER);
         this.xrayMat.color.copy(this.markerMat.color);
       }
       jn.hoverRing.visible = this.opts.interactive && (sel || this.opts.pickJoints) && !open && (hoverJoint === jn.index || (selJoint === jn.index && !exploded)) && !show;
@@ -999,14 +1001,14 @@ export class RobotRig {
     const take = (): LabelSpec => {
       let s = this.specPool[n];
       if (!s) {
-        s = { key: '', text: '', anchor: new THREE.Vector3(), emphasis: false, alert: false, fade: 1 };
+        s = { key: '', text: '', anchor: new THREE.Vector3(), emphasis: false, level: 0, fade: 1 };
         this.specPool[n] = s;
       }
       n++;
       s.sub = undefined;
       s.onClick = undefined;
       s.emphasis = false;
-      s.alert = false;
+      s.level = 0;
       s.fade = 1;
       out.push(s);
       return s;
@@ -1037,8 +1039,7 @@ export class RobotRig {
       s.text = LABEL[kind] ?? kind;
       if (kind === 'gearbox') s.sub = jn.plan!.gear === 'rv' ? 'RV' : 'strain-wave';
       s.anchor.copy(_v);
-      const a = this.alerts[jn.index]?.[kindIndex(kind)]?.alert ?? 0;
-      s.alert = a > 0;
+      s.level = this.alerts[jn.index]?.[kindIndex(kind)]?.alert ?? 0;
       s.emphasis = emphasise || (ui.component === kind && ui.joint === jn.index);
       // balancer / mount anchors sit on their own surface: no self-occlusion test
       const ownSurface = kind === 'balancer' || kind === 'mount';
@@ -1070,7 +1071,7 @@ export class RobotRig {
       s.key = `f${jn.index}:${kind}`;
       s.text = `J${jn.index + 1} ${(LABEL[kind] ?? kind).toLowerCase()}`;
       s.anchor.copy(_v);
-      s.alert = true;
+      s.level = Math.max(1, this.alerts[jn.index]?.[kindIndex(kind)]?.alert ?? 0);
       s.emphasis = ui.joint === jn.index;
       s.fade = distFade;
       const id = this.id;
@@ -1089,7 +1090,7 @@ export class RobotRig {
         s.sub = `${Math.round(js.tempWinding)} °C`;
         s.anchor.copy(_v);
         const spec = this.robot.spec.joints[jn.index];
-        s.alert = !!spec && js.tempWinding >= spec.tempWarnC;
+        s.level = !spec ? 0 : js.tempWinding >= spec.tempStopC ? 3 : js.tempWinding >= spec.tempWarnC ? 1 : 0;
         s.emphasis = ui.joint === jn.index;
         s.fade = distFade;
         const id = this.id;

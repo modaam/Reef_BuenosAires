@@ -1,15 +1,16 @@
-/** Robot page: header (identity, status with maker code, actions, previous / next) and six tabs synced to the route. */
-import { useAsk } from '../../ask/store';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+/** Robot page: header (name, ID, model, machine state with its controller code, actions, previous / next) and six tabs synced to the route. */
+import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
+import { memo, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { getOps, useTick } from '../../../app/runtime';
 import { useUi } from '../../../app/uiStore';
-import { goFleet, goLab, goRobot, neighbourRobot } from '../../lib/nav';
+import type { Finding } from '../../../sim/contract';
+import { goLab, goRobot, neighbourRobot } from '../../lib/nav';
 import { getRoute, navigate, type RobotTab } from '../../lib/router';
 import { findingsForRobot, lineShort, robotById, robotShort, useRevision } from '../../lib/sim';
-import { PROGRAM } from '../../lib/words';
+import { PROGRAM, STAGE_ORDER } from '../../lib/words';
 import { StatusLine } from '../../blocks/robot';
 import { Guard } from '../../components/Guard';
-import { IconArrowLeft, IconArrowRight, IconBack, IconLab } from '../../components/Icons';
+import { IconArrowLeft, IconArrowRight, IconLab } from '../../components/Icons';
 import { Button, cx } from '../../components/Primitives';
 import { CostsTab, HealthTab, MaintenanceTab, SignalsTab, SummaryTab } from './tabs';
 import { TwinTab } from './TwinTab';
@@ -22,6 +23,16 @@ const TABS: { id: RobotTab; label: string }[] = [
   { id: 'maintenance', label: 'Maintenance' },
   { id: 'costs', label: 'Costs' },
 ];
+
+/** Tab count badge tone: the worst finding's severity, or neutral for open work orders. */
+type BadgeTone = 'warn' | 'alert' | 'stop' | 'off';
+const worstTone = (list: Finding[]): BadgeTone => {
+  const w = list.reduce((m, f) => Math.max(m, STAGE_ORDER[f.stage]), 0);
+  return w >= 2 ? 'stop' : w === 1 ? 'alert' : 'warn';
+};
+
+/** The tab last chosen with the keyboard: arriving on it is not animated (cleared once the tab area has switched). */
+let keyTab: RobotTab | null = null;
 
 /** Keep the shared selection on this robot while its page is open; clear it when leaving robot pages. */
 function useRobotSelection(robotId: string) {
@@ -45,72 +56,65 @@ export function RobotPage({ robotId, tab }: { robotId: string; tab: RobotTab }) 
   const s = r.state;
   const findings = findingsForRobot(r.id);
   const orders = getOps().workOrders.filter((w) => w.robotId === r.id && (w.status === 'in_progress' || w.status === 'scheduled'));
-  const prev = neighbourRobot(r.id, -1);
-  const next = neighbourRobot(r.id, 1);
-  const badge: Partial<Record<RobotTab, { n: number; tone: 'alert' | 'twin' }>> = {};
-  if (findings.length) badge.health = { n: findings.length, tone: 'alert' };
-  if (orders.length) badge.maintenance = { n: orders.length, tone: 'twin' };
-  else if (findings.some((f) => !f.workOrderId)) badge.maintenance = { n: findings.filter((f) => !f.workOrderId).length, tone: 'alert' };
+  const toPlan = findings.filter((f) => !f.workOrderId);
+  const prevId = neighbourRobot(r.id, -1);
+  const nextId = neighbourRobot(r.id, 1);
+  const prev = prevId ? robotById(prevId) : undefined;
+  const next = nextId ? robotById(nextId) : undefined;
   return (
     <div className="page page--robot">
       <header className="rhead">
-        <div className="rhead__top">
-          <button type="button" className="backlink" onClick={goFleet}>
-            <IconBack size={14} /> Fleet
-          </button>
-          <div className="rhead__nav">
-            {prev && (
-              <button type="button" className="navbtn" onClick={() => goRobot(prev)} title={`Previous robot · ${prev}`}>
-                <IconArrowLeft size={14} />
-                <span className="mono">{prev}</span>
-              </button>
-            )}
-            {next && (
-              <button type="button" className="navbtn" onClick={() => goRobot(next)} title={`Next robot · ${next}`}>
-                <span className="mono">{next}</span>
-                <IconArrowRight size={14} />
-              </button>
-            )}
-          </div>
-        </div>
         <div className="rhead__main">
-          <span className="rhead__id mono">{r.id}</span>
           <div className="rhead__titles">
             <div className="rhead__titlerow">
               <h1 className="rhead__title">{robotShort(r)}</h1>
+              <span className="rhead__id mono" title="Robot ID">
+                {r.id}
+              </span>
               <StatusLine r={r} />
             </div>
             <p className="rhead__sub">
-              {r.spec.brand} {r.spec.displayName} · {r.spec.controller} controller · {lineShort(r.lineId)} · {PROGRAM[s.task.program] ?? s.task.program}
+              {r.spec.brand} {r.spec.displayName} · {lineShort(r.lineId)} · {PROGRAM[s.task.program] ?? s.task.program}
             </p>
           </div>
           <div className="rhead__actions">
-            <Button variant="secondary" onClick={() => useAsk.getState().openPanel(r.id)}>
-              Ask AI about this robot
-            </Button>
             <Button variant="secondary" icon={<IconLab size={14} />} onClick={() => goLab(r.id)}>
               Open in Test Lab
             </Button>
+            <span className="rhead__nav" role="group" aria-label="Other robots">
+              {prev && (
+                <button
+                  type="button"
+                  className="iconbtn"
+                  onClick={() => goRobot(prev.id)}
+                  title={`Previous robot: ${robotShort(prev)} (${prev.id})`}
+                  aria-label={`Previous robot: ${robotShort(prev)}`}
+                >
+                  <IconArrowLeft size={16} />
+                </button>
+              )}
+              {next && (
+                <button
+                  type="button"
+                  className="iconbtn"
+                  onClick={() => goRobot(next.id)}
+                  title={`Next robot: ${robotShort(next)} (${next.id})`}
+                  aria-label={`Next robot: ${robotShort(next)}`}
+                >
+                  <IconArrowRight size={16} />
+                </button>
+              )}
+            </span>
           </div>
         </div>
-        <nav className="tabs" role="tablist" aria-label="Robot views">
-          {TABS.map((t) => {
-            const b = badge[t.id];
-            return (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                aria-selected={tab === t.id}
-                className={cx('tab', tab === t.id && 'is-on')}
-                onClick={() => navigate({ page: 'robot', robotId: r.id, tab: t.id })}
-              >
-                {t.label}
-                {b && <span className={cx('tab__badge', `tab__badge--${b.tone}`)}>{b.n}</span>}
-              </button>
-            );
-          })}
-        </nav>
+        <RobotTabs
+          robotId={r.id}
+          tab={tab}
+          healthN={findings.length}
+          healthTone={worstTone(findings)}
+          maintN={orders.length || toPlan.length}
+          maintTone={orders.length ? 'off' : worstTone(toPlan)}
+        />
       </header>
       <TabArea tab={tab} robotId={r.id}>
         {(t) => (
@@ -128,17 +132,107 @@ export function RobotPage({ robotId, tab }: { robotId: string; tab: RobotTab }) 
   );
 }
 
-/** Cross-fades between tabs; the 3D twin tab fills the height, the others scroll. */
+/**
+ * Underline tabs. The 2 px accent underline slides to the chosen tab (Motion layoutId, 200 ms ease-in-out);
+ * a change made with the keyboard (arrows, Home, End) moves it without animation. Count badges are toned by severity.
+ * Memoised on plain props so the 4 Hz page tick never re-measures the layout.
+ */
+const RobotTabs = memo(function RobotTabs({
+  robotId,
+  tab,
+  healthN,
+  healthTone,
+  maintN,
+  maintTone,
+}: {
+  robotId: string;
+  tab: RobotTab;
+  healthN: number;
+  healthTone: BadgeTone;
+  maintN: number;
+  maintTone: BadgeTone;
+}) {
+  const reduced = useReducedMotion();
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const instant = reduced || keyTab === tab;
+  const badge: Partial<Record<RobotTab, { n: number; tone: BadgeTone }>> = {};
+  if (healthN) badge.health = { n: healthN, tone: healthTone };
+  if (maintN) badge.maintenance = { n: maintN, tone: maintTone };
+  const go = (t: RobotTab) => navigate({ page: 'robot', robotId, tab: t });
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const i = TABS.findIndex((t) => t.id === tab);
+    let j = -1;
+    if (e.key === 'ArrowRight') j = (i + 1) % TABS.length;
+    else if (e.key === 'ArrowLeft') j = (i - 1 + TABS.length) % TABS.length;
+    else if (e.key === 'Home') j = 0;
+    else if (e.key === 'End') j = TABS.length - 1;
+    if (j < 0) return;
+    e.preventDefault();
+    keyTab = TABS[j].id;
+    refs.current[j]?.focus();
+    go(TABS[j].id);
+  };
+  return (
+    <LayoutGroup id={`robot-tabs-${robotId}`}>
+      <div className="tabs" role="tablist" aria-label="Robot views" onKeyDown={onKey}>
+        {TABS.map((t, i) => {
+          const b = badge[t.id];
+          const on = tab === t.id;
+          return (
+            <button
+              key={t.id}
+              ref={(el) => {
+                refs.current[i] = el;
+              }}
+              type="button"
+              role="tab"
+              id={`rtab-${t.id}`}
+              aria-selected={on}
+              tabIndex={on ? 0 : -1}
+              className={cx('tab', on && 'is-on')}
+              onClick={() => {
+                keyTab = null;
+                go(t.id);
+              }}
+            >
+              <span className="tab__label">{t.label}</span>
+              {b && (
+                <span className={cx('tab__count', `tab__count--${b.tone}`)} aria-label={`${b.n} ${t.id === 'health' ? 'open findings' : 'to do'}`}>
+                  {b.n}
+                </span>
+              )}
+              {on && (
+                <motion.span
+                  layoutId="underline"
+                  className="tab__ind"
+                  aria-hidden="true"
+                  transition={instant ? { duration: 0 } : { duration: 0.2, ease: [0.77, 0, 0.175, 1] }}
+                />
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </LayoutGroup>
+  );
+});
+
+/** Cross-fades between tabs (no fade when switched by keyboard); the 3D twin tab fills the height, the others scroll. */
 function TabArea({ tab, robotId, children }: { tab: RobotTab; robotId: string; children: (t: RobotTab) => ReactNode }) {
-  const [layers, setLayers] = useState<{ tab: RobotTab; leaving: boolean }[]>(() => [{ tab, leaving: false }]);
+  const [layers, setLayers] = useState<{ tab: RobotTab; leaving: boolean; instant: boolean }[]>(() => [{ tab, leaving: false, instant: true }]);
   const timers = useRef<number[]>([]);
+  const byKey = useRef(false);
+  byKey.current = keyTab === tab;
   useEffect(() => {
+    const instant = byKey.current;
+    keyTab = null;
     setLayers((prev) => {
       const cur = prev.find((l) => !l.leaving);
       if (cur && cur.tab === tab) return prev;
-      return [...prev.filter((l) => l.tab !== tab).map((l) => ({ ...l, leaving: true })), { tab, leaving: false }];
+      if (instant) return [{ tab, leaving: false, instant: true }];
+      return [...prev.filter((l) => l.tab !== tab).map((l) => ({ ...l, leaving: true })), { tab, leaving: false, instant: false }];
     });
-    const t = window.setTimeout(() => setLayers((prev) => prev.filter((l) => !l.leaving)), 180);
+    const t = window.setTimeout(() => setLayers((prev) => prev.filter((l) => !l.leaving)), 160);
     timers.current.push(t);
   }, [tab]);
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
@@ -147,8 +241,9 @@ function TabArea({ tab, robotId, children }: { tab: RobotTab; robotId: string; c
       {layers.map((l) => (
         <div
           key={`${robotId}:${l.tab}`}
-          className={cx('tabpane', l.tab === 'twin' ? 'tabpane--fill' : 'tabpane--scroll', l.leaving && 'is-leaving')}
+          className={cx('tabpane', l.tab === 'twin' ? 'tabpane--fill' : 'tabpane--scroll', l.leaving && 'is-leaving', l.instant && 'is-instant')}
           role="tabpanel"
+          aria-labelledby={`rtab-${l.tab}`}
           aria-hidden={l.leaving}
           inert={l.leaving}
         >
@@ -158,3 +253,4 @@ function TabArea({ tab, robotId, children }: { tab: RobotTab; robotId: string; c
     </div>
   );
 }
+

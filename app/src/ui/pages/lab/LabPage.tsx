@@ -223,8 +223,10 @@ function Headline() {
   useTick(2);
   const { parts, note } = headline(ctx);
   const alert = parts.some((p) => p.tone === 'alert');
+  const mode = ctx.test.state.mode;
+  const stopped = mode === 'protective_stop' || mode === 'fault';
   return (
-    <div className={cx('lab-headline', alert && 'is-alert', parts.length === 0 && 'is-calm')} aria-live="polite">
+    <div className={cx('lab-headline', alert && 'is-alert', stopped && 'is-stop', parts.length === 0 && 'is-calm')} aria-live="polite">
       <span className="micro lab-headline__k">What changed</span>
       <p className="lab-headline__text">
         {parts.length === 0
@@ -237,7 +239,7 @@ function Headline() {
               </span>
             ))}
       </p>
-      {note && <span className="lab-headline__note mono">{note}</span>}
+      {note && <span className="lab-headline__note">{note}</span>}
     </div>
   );
 }

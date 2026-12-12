@@ -1,17 +1,22 @@
-/** The app: sidebar, top bar, routed page area (quick cross-fade between pages), scenario drawer. */
+/**
+ * The app frame: the sidebar on the grey shell, and one white panel holding the top bar and the routed page.
+ * Drawers (scenarios, Ask AI) slide over the panel's right side; toasts stack at its bottom right.
+ * Pages cross-fade (opacity only, 140 ms); a page reached by a keyboard shortcut appears at once.
+ */
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { useUi } from '../../app/uiStore';
 import { AskDrawer } from '../ask/AskDrawer';
 import { useAsk } from '../ask/store';
 import { Guard } from '../components/Guard';
+import { cx } from '../components/Primitives';
 import { useLocal } from '../lib/localStore';
 import { robotById } from '../lib/sim';
 import { navigate, useRoute, type Route } from '../lib/router';
 import { OverviewPage } from '../pages/overview/OverviewPage';
 import { FleetPage } from '../pages/fleet/FleetPage';
 import { RobotPage } from '../pages/robot/RobotPage';
-import { useKeyboard } from './keyboard';
-import { FindingWatcher } from './Notify';
+import { takeKeyboardNav, useKeyboard } from './keyboard';
+import { FindingWatcher, Toasts } from './Notify';
 import { ScenarioDrawer } from './ScenarioDrawer';
 import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
@@ -20,10 +25,11 @@ import { TopBar } from './TopBar';
 const LabPage = lazy(() => import('../pages/lab/LabPage').then((m) => ({ default: m.LabPage })));
 const MaintenancePage = lazy(() => import('../pages/maintenance/MaintenancePage').then((m) => ({ default: m.MaintenancePage })));
 
+
 function PageLoading() {
   return (
-    <div className="page-loading" role="status">
-      <span className="startup__bar" aria-hidden="true">
+    <div className="page-loading" role="status" aria-label="Loading">
+      <span className="loadbar" aria-hidden="true">
         <span />
       </span>
     </div>
@@ -66,21 +72,25 @@ export function AppShell() {
   useEffect(() => {
     if (route.page === 'robot' && !robotById(route.robotId)) navigate({ page: 'fleet' }, { replace: true });
   }, [route]);
-  // Close the scenario drawer's hover state etc. on page change; keep the drawer itself open.
+  // Clear hover state on page change; the drawers stay open.
   useEffect(() => {
     useUi.getState().setHover(null);
   }, [route.page]);
   const scenarios = useUi((s) => s.scenariosOpen);
   const asking = useAsk((s) => s.open);
-  const drawer = scenarios || asking;
   const rail = useLocal((s) => s.sidebarCollapsed);
   return (
-    <div className={`app${drawer ? ' is-drawer' : ''}${rail ? ' is-rail' : ''}`}>
+    <div className={cx('app', rail && 'is-rail', (scenarios || asking) && 'is-drawer')}>
       <Sidebar />
-      <TopBar />
-      <PageArea route={route} />
-      <ScenarioDrawer />
-      <AskDrawer />
+      <div className="shellpanel">
+        <TopBar />
+        <div className="shellpanel__body">
+          <PageArea route={route} />
+          <ScenarioDrawer />
+          <AskDrawer />
+        </div>
+      </div>
+      <Toasts />
       <FindingWatcher />
     </div>
   );
@@ -90,20 +100,24 @@ interface Layer {
   key: string;
   route: Route;
   leaving: boolean;
+  /** Shown without the fade: the first page, and pages reached by a keyboard shortcut. */
+  instant: boolean;
 }
 
 function PageArea({ route }: { route: Route }) {
   const key = pageKey(route);
-  const [layers, setLayers] = useState<Layer[]>(() => [{ key, route, leaving: false }]);
+  const [layers, setLayers] = useState<Layer[]>(() => [{ key, route, leaving: false, instant: true }]);
   const timers = useRef<number[]>([]);
 
   useEffect(() => {
+    const instant = takeKeyboardNav();
     setLayers((prev) => {
       const cur = prev.find((l) => !l.leaving);
       if (cur && cur.key === key) return prev.map((l) => (l === cur ? { ...l, route } : l));
-      return [...prev.filter((l) => l.key !== key).map((l) => ({ ...l, leaving: true })), { key, route, leaving: false }];
+      if (instant) return [{ key, route, leaving: false, instant: true }];
+      return [...prev.filter((l) => l.key !== key).map((l) => ({ ...l, leaving: true, instant: false })), { key, route, leaving: false, instant: false }];
     });
-    const t = window.setTimeout(() => setLayers((prev) => prev.filter((l) => !l.leaving)), 200);
+    const t = window.setTimeout(() => setLayers((prev) => prev.filter((l) => !l.leaving)), 160);
     timers.current.push(t);
   }, [key, route]);
 
@@ -112,7 +126,7 @@ function PageArea({ route }: { route: Route }) {
   return (
     <main className="pagearea">
       {layers.map((l) => (
-        <div key={l.key} className={l.leaving ? 'page-layer is-leaving' : 'page-layer'} aria-hidden={l.leaving} inert={l.leaving}>
+        <div key={l.key} className={cx('page-layer', l.leaving && 'is-leaving', l.instant && 'is-instant')} aria-hidden={l.leaving} inert={l.leaving}>
           <Guard label="Page" resetKey={l.key}>
             {renderPage(l.route)}
           </Guard>

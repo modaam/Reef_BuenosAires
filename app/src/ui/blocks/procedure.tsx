@@ -7,7 +7,7 @@ import type { Procedure, RobotSim, WorkOrder } from '../../sim/contract';
 import { NB, duration, minutes, money, num, pct, stamp } from '../lib/format';
 import { robotById, robotShort } from '../lib/sim';
 import { STEP_KIND, STOP_REASON, type Tone } from '../lib/words';
-import { IconCheck, StepIcon } from '../components/Icons';
+import { IconCheck } from '../components/Icons';
 import { Button, Card, Dot, Figure, Micro, cx } from '../components/Primitives';
 
 export function ProcSummary({ proc }: { proc: Procedure }) {
@@ -22,38 +22,58 @@ export function ProcSummary({ proc }: { proc: Procedure }) {
   );
 }
 
-/** Steps: a plan (with details) or, with a work order, a live checklist with the current step highlighted. */
-export function StepsCard({ proc, wo }: { proc: Procedure; wo?: WorkOrder }) {
+const STEP_STATE_WORD = { done: 'Done', current: 'In progress', todo: 'To do' } as const;
+
+/**
+ * The procedure as a numbered list: the number carries the order. With a work order it is a live checklist:
+ * done steps are ticked, the step in progress is tinted with the accent and shows the spinner.
+ */
+export function StepList({ proc, wo }: { proc: Procedure; wo?: WorkOrder }) {
   const running = wo?.status === 'in_progress';
   const done = wo?.status === 'done';
   return (
-    <Card label={wo ? 'Steps' : 'Steps · from the maker manual'} meta={<span className="mono card__meta-text">{proc.steps.length} steps</span>} flush>
-      <ol className="steps">
-        {proc.steps.map((s, i) => {
-          const state = done ? 'done' : running ? (i < wo!.stepIndex ? 'done' : i === wo!.stepIndex ? 'current' : 'todo') : 'todo';
-          return (
-            <li key={i} className={cx('step', `step--${state}`, !wo && 'step--plan')}>
-              <span className="step__n mono">{String(i + 1).padStart(2, '0')}</span>
-              <span className="step__mark" aria-hidden="true">
-                {state === 'done' ? <IconCheck size={14} /> : state === 'current' ? <span className="spin" /> : <StepIcon kind={s.kind} />}
+    <ol className="steps">
+      {proc.steps.map((s, i) => {
+        const state: keyof typeof STEP_STATE_WORD = done ? 'done' : running ? (i < wo!.stepIndex ? 'done' : i === wo!.stepIndex ? 'current' : 'todo') : 'todo';
+        const showDetail = !!s.detail && (state === 'current' || !wo);
+        return (
+          <li key={i} className={cx('step', `step--${state}`, !wo && 'step--plan')} aria-current={state === 'current' ? 'step' : undefined}>
+            <span className="step__mark" aria-hidden="true">
+              {state === 'done' ? <IconCheck size={12} /> : state === 'current' ? <span className="spin" /> : i + 1}
+            </span>
+            <span className="step__main">
+              <span className="step__title">
+                {wo && <span className="sr-only">{`Step ${i + 1}, ${STEP_STATE_WORD[state]}: `}</span>}
+                {s.title}
               </span>
-              <span className="step__main">
-                <span className="step__title">{s.title}</span>
-                {(state === 'current' || !wo) && s.detail && <span className="step__detail">{s.detail}</span>}
-              </span>
-              <span className="step__kind micro">{STEP_KIND[s.kind] ?? s.kind}</span>
-              <span className="step__min mono">{minutes(s.minutes)}</span>
-            </li>
-          );
-        })}
-      </ol>
+              {showDetail && <span className="step__detail">{s.detail}</span>}
+            </span>
+            <span className="step__kind">{STEP_KIND[s.kind] ?? s.kind}</span>
+            <span className="step__min">{minutes(s.minutes)}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** Steps: a plan (with details) or, with a work order, a live checklist with the current step highlighted. */
+export function StepsCard({ proc, wo }: { proc: Procedure; wo?: WorkOrder }) {
+  const doneN = wo?.status === 'done' ? proc.steps.length : wo?.status === 'in_progress' ? Math.min(wo.stepIndex, proc.steps.length) : 0;
+  return (
+    <Card
+      label={wo ? 'Steps' : 'Steps from the maker manual'}
+      meta={<span className="card__meta-text">{wo && wo.status !== 'scheduled' ? `${doneN} of ${proc.steps.length} done` : `${proc.steps.length} steps`}</span>}
+      flush
+    >
+      <StepList proc={proc} wo={wo} />
     </Card>
   );
 }
 
 export function PartsCard({ proc, currency }: { proc: Procedure; currency: string }) {
   return (
-    <Card label="Parts" meta={<span className="mono card__meta-text">{money(proc.partsCost, currency, 0)}</span>} flush>
+    <Card label="Parts" meta={<span className="card__meta-text">{money(proc.partsCost, currency, 0)}</span>} flush>
       <table className="parts">
         <thead>
           <tr>
@@ -89,7 +109,7 @@ export function CostCompare({ proc, currency }: { proc: Procedure; currency: str
   const max = Math.max(proc.totalCost, proc.runToFailureCost, 1);
   const saving = proc.runToFailureCost - proc.totalCost;
   return (
-    <Card label="Planned repair vs run to failure" meta={<span className="mono card__meta-text">{currency}</span>}>
+    <Card label="Planned repair vs run to failure" meta={<span className="card__meta-text">{currency}</span>}>
       <div className="cost">
         <div className="cost__col">
           <div className="cost__row">
@@ -99,7 +119,7 @@ export function CostCompare({ proc, currency }: { proc: Procedure; currency: str
           <div className="cost__row">
             <span>
               Labour{' '}
-              <span className="muted mono">
+              <span className="muted">
                 {num(proc.labourHours, 1)}
                 {NB}h
               </span>
@@ -109,7 +129,7 @@ export function CostCompare({ proc, currency }: { proc: Procedure; currency: str
           <div className="cost__row">
             <span>
               Lost production{' '}
-              <span className="muted mono">
+              <span className="muted">
                 {num(proc.downtimeHours, 1)}
                 {NB}h
               </span>
@@ -121,14 +141,14 @@ export function CostCompare({ proc, currency }: { proc: Procedure; currency: str
           <div className="cost__bar">
             <span className="cost__label">Planned repair</span>
             <span className="cost__track">
-              <span className="is-plan" style={{ width: `${(proc.totalCost / max) * 100}%` }} />
+              <span className="is-plan" style={{ transform: `scaleX(${proc.totalCost / max})` }} />
             </span>
             <span className="cost__v num">{money(proc.totalCost, currency, 0)}</span>
           </div>
           <div className="cost__bar">
             <span className="cost__label">Run to failure</span>
             <span className="cost__track">
-              <span className="is-rtf" style={{ width: `${(proc.runToFailureCost / max) * 100}%` }} />
+              <span className="is-rtf" style={{ transform: `scaleX(${proc.runToFailureCost / max})` }} />
             </span>
             <span className="cost__v num t-alert">{money(proc.runToFailureCost, currency, 0)}</span>
           </div>
@@ -166,7 +186,7 @@ export function ScheduleActions({
       <Button variant="secondary" onClick={() => schedule('next_stop')}>
         At next planned stop
       </Button>
-      {downtimeHours !== undefined && <span className="schedact__hint mono">downtime {duration(downtimeHours)}</span>}
+      {downtimeHours !== undefined && <span className="schedact__hint">downtime {duration(downtimeHours)}</span>}
     </div>
   );
 }
@@ -260,7 +280,7 @@ export function WorkOrderStatus({ w, onBackToRobot }: { w: WorkOrder; onBackToRo
           <i key={i} style={{ left: `${(i / w.procedure.steps.length) * 100}%` }} />
         ))}
       </span>
-      <div className="wostatus__meta mono">
+      <div className="wostatus__meta">
         <span>started {stamp(w.startedSimHours ?? now, now)}</span>
         <span>elapsed {duration(elapsedH)}</span>
         <span>about {duration(remainingH)} left</span>
@@ -273,7 +293,7 @@ export function WorkOrderStatus({ w, onBackToRobot }: { w: WorkOrder; onBackToRo
 export function WorkOrderCost({ w }: { w: WorkOrder }) {
   const cur = getOps().kpis.currency;
   return (
-    <Card label="Cost of this repair" meta={<span className="mono card__meta-text">{cur}</span>}>
+    <Card label="Cost of this repair" meta={<span className="card__meta-text">{cur}</span>}>
       <div className="figgrid figgrid--3">
         <Figure label="Parts" value={money(w.procedure.partsCost, cur, 0)} size="s" />
         <Figure label="Labour" value={money(w.procedure.labourCost, cur, 0)} size="s" />

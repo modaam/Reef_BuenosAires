@@ -5,9 +5,13 @@
  * Camera choreography (driven by `useUi` when `ui.robotId === robotId`):
  *  - robot level: a three-quarter framing of the whole robot (bounding sphere fitted to the container's
  *    aspect, comfortable margin); the framing grows smoothly with the exploded view;
- *  - joint / component: a 1.2–1.6 s eased, slightly arced glide to orbit the joint / part, ending on a
+ *  - joint / component: a 0.7–1.1 s eased, slightly arced glide to orbit the joint / part, ending on a
  *    view that sees the parts' row from the side and is not blocked by the robot's own shell; the target
  *    then follows `getFocus` through a low-pass so the arm's motion never jitters the camera;
+ *  - opened on a part (a finding): wide on the whole robot, a 0.4 s settle (skipped when this robot's
+ *    twin was already opened this session), then a 0.9 s ease-in-out flight to the part;
+ *  - any input cancels a glide (pointer down, wheel: the damped orbit carries on from there) or
+ *    completes it at once (a key); with reduced motion every move is a cut;
  *  - deselect glides back out; `reframeTick` re-frames; slow auto-orbit when `ui.autoOrbit` and idle;
  *  - free damped orbit / pan / zoom (`interactive`), clamped above the floor and outside the robot.
  */
@@ -41,7 +45,14 @@ export function azOfRobotDir(deg: number): number {
   return Math.atan2(Math.cos(a), -Math.sin(a));
 }
 
-const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+/** On-screen movement: the system's ease-in-out (quart, like cubic-bezier(0.77, 0, 0.175, 1)). */
+const easeInOut = (t: number) => (t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2);
+/** Settle on the wide view before flying to a flagged part, and the flight itself (s). */
+const INTRO_SETTLE = 0.4;
+const INTRO_FLIGHT = 0.9;
+/** Robots whose twin already played the wide-then-part intro this session: repeat opens fly at once. */
+const introPlayed = new Set<string>();
+const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 const _raw: Focus = { center: new THREE.Vector3(), radius: 1 };
@@ -54,6 +65,8 @@ const OFFSETS = [0, 0.45, -0.45, 0.9, -0.9, 1.35, -1.35, 1.9, -1.9, Math.PI];
 const POLARS = [1.2, 1.38, 0.98];
 
 interface Glide {
+  /** Level the glide ends on (for completing it at once). */
+  joint: number | null;
   t0: number;
   dur: number;
   from: THREE.Vector3;
@@ -143,6 +156,7 @@ export class StageView implements HostView {
     el.addEventListener('pointerdown', this.onDown);
     el.addEventListener('pointerup', this.onUp);
     el.addEventListener('dblclick', this.onDbl);
+    window.addEventListener('keydown', this.onKey);
     this.host.add(this);
     if (import.meta.env.DEV) stages.add(this);
   }
@@ -305,29 +319,61 @@ export class StageView implements HostView {
     }
     o.pan.set(0, 0, 0);
     o.zoom = 1;
+    const reduced = reducedMotion();
     if (!this.framed) {
       this.framed = true;
-      if (joint === null) {
-        // first frame: no glide, start on the framing
+      if (joint === null || reduced) {
+        // first frame (or reduced motion): no glide, start on the framing
         o.snap(this.fc, az1, pol1, this.fitDist(this.levelRadius(joint, this.fr)));
         this.glide = null;
         return;
       }
-      // Opened on a joint or part (a finding): start wide on the whole robot, hold three seconds, then
-      // travel in to the part, so it is clear where on the machine it sits.
+      // Opened on a joint or part (a finding): start wide on the whole robot, settle a moment, then fly
+      // in to the part, so it is clear where on the machine it sits. Repeat opens fly at once.
+      const seen = introPlayed.has(this.props.robotId);
+      introPlayed.add(this.props.robotId);
       this.robotSphere(this.rig!, _wide);
       const polWide = Math.PI / 2 - THREE.MathUtils.degToRad(set.el);
       o.snap(_wide.center, azOfRobotDir(set.az), polWide, this.fitDist(_wide.radius) * 1.12);
       [az1, pol1] = this.clearView(joint, comp);
       this.glideFrom.copy(o.target);
-      this.glide = { t0: time + 3, dur: 2.4, from: this.glideFrom, az0: o.az, daz: wrap(az1 - o.az), pol0: o.pol, pol1, d0: o.dist, arc: 0.12 };
+      this.glide = {
+        joint,
+        t0: time + (seen ? 0 : INTRO_SETTLE),
+        dur: INTRO_FLIGHT,
+        from: this.glideFrom,
+        az0: o.az,
+        daz: wrap(az1 - o.az),
+        pol0: o.pol,
+        pol1,
+        d0: o.dist,
+        arc: 0.08,
+      };
+      return;
+    }
+    if (reduced) {
+      // a cut to the new framing
+      this.fc.copy(_raw.center);
+      this.fcVel.set(0, 0, 0);
+      this.fr = _raw.radius;
+      this.frVel = 0;
+      o.snap(this.fc, az1, pol1, this.fitDist(this.levelRadius(joint, this.fr)));
+      this.glide = null;
       return;
     }
     const daz = wrap(az1 - o.az);
     const d1 = this.fitDist(this.levelRadius(joint, this.fr));
     const span = Math.min(1, Math.abs(daz) / Math.PI + Math.abs(Math.log(d1 / o.dist)) / 3);
     this.glideFrom.copy(o.target);
-    this.glide = { t0: time, dur: 1.2 + 0.4 * span, from: this.glideFrom, az0: o.az, daz, pol0: o.pol, pol1, d0: o.dist, arc: 0.06 + 0.1 * span };
+    this.glide = { joint, t0: time, dur: 0.7 + 0.4 * span, from: this.glideFrom, az0: o.az, daz, pol0: o.pol, pol1, d0: o.dist, arc: 0.05 + 0.08 * span };
+  }
+
+  /** Complete a running glide at once (a key was pressed: keyboard actions never animate). */
+  private finishGlide() {
+    const g = this.glide;
+    if (!g) return;
+    this.glide = null;
+    this.orbit.snap(this.fc, g.az0 + g.daz, g.pol1, this.fitDist(this.levelRadius(g.joint, this.fr)));
   }
 
   /**
@@ -428,7 +474,7 @@ export class StageView implements HostView {
       o.targetGoal.z = Math.max(-lim, Math.min(lim, o.targetGoal.z));
       o.targetGoal.y = Math.max(0.05, Math.min(set.height * 1.4, o.targetGoal.y));
       o.distGoal = fit * o.zoom;
-      if (ui.autoOrbit && o.idle > 3 && !o.dragging) o.azGoal += (joint === null ? 0.055 : 0.09) * dt;
+      if (ui.autoOrbit && o.idle > 3 && !o.dragging && !reducedMotion()) o.azGoal += (joint === null ? 0.055 : 0.09) * dt;
       o.update(dt);
     }
     this.camera.near = Math.max(0.01, o.dist * 0.012);
@@ -455,6 +501,8 @@ export class StageView implements HostView {
   private onDown = (e: PointerEvent) => {
     this.downX = e.clientX;
     this.downY = e.clientY;
+    // a press hands the camera to the user: the glide stops, the damped orbit carries on from here
+    if (this.glide && this.props.interactive) this.glide = null;
     if (!this.engaged) {
       this.engaged = true;
       this.updateWheel();
@@ -466,6 +514,11 @@ export class StageView implements HostView {
     this.px = e.clientX;
     this.py = e.clientY;
     this.click = true;
+  };
+  private onKey = (e: KeyboardEvent) => {
+    if (!this.glide || !this.onScreen || e.repeat) return;
+    if (e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta') return;
+    this.finishGlide();
   };
   private onDbl = (e: MouseEvent) => {
     this.px = e.clientX;
@@ -550,6 +603,7 @@ export class StageView implements HostView {
     this.el.removeEventListener('pointerdown', this.onDown);
     this.el.removeEventListener('pointerup', this.onUp);
     this.el.removeEventListener('dblclick', this.onDbl);
+    window.removeEventListener('keydown', this.onKey);
     const ui = useUi.getState();
     if (ui.hoverRobotId === this.props.robotId) ui.setHover(null);
     this.dropRig();

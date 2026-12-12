@@ -163,6 +163,6 @@ export function actionText(stage: FindingStage, fix: string, kind: FindingKind):
   }
   if (stage === 'watch') return `${fix} at a planned stop if it keeps rising`;
   if (stage === 'degrading') return `${fix} at the next planned stop`;
-  if (stage === 'critical') return `${fix} now, before it fails`;
+  if (stage === 'critical') return kind === 'collision' ? 'Inspect the arm and the cell, then restart' : `${fix} now, before it fails`;
   return `${fix} now; the robot is down`;
 }

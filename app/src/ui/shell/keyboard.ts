@@ -1,4 +1,4 @@
-/** Presenter keyboard shortcuts. */
+/** Keyboard shortcuts. Anything a shortcut opens or navigates to appears at once (no animation). */
 import { useEffect } from 'react';
 import { getEngine } from '../../app/runtime';
 import { useUi, type ViewMode } from '../../app/uiStore';
@@ -7,20 +7,74 @@ import { useLocal } from '../lib/localStore';
 import { goFleet, goLab, goMaintenance, goOverview, goRobot, upOneLevel } from '../lib/nav';
 import { getRoute } from '../lib/router';
 
-export const SHORTCUTS: { keys: string; what: string }[] = [
-  { keys: 'g o', what: 'Overview' },
-  { keys: 'g f', what: 'Fleet' },
-  { keys: 'g l', what: 'Test Lab' },
-  { keys: 'g m', what: 'Maintenance' },
-  { keys: '1–8', what: 'Open a robot' },
-  { keys: 'S', what: 'Scenarios' },
-  { keys: 'Space', what: 'Pause / resume' },
-  { keys: 'T', what: 'Solid · twin · heat' },
-  { keys: 'E', what: 'Explode joints' },
-  { keys: 'L', what: 'Part labels' },
-  { keys: 'Esc', what: 'Close, or up one level' },
-  { keys: '?', what: 'These shortcuts' },
+export interface Shortcut {
+  keys: string[];
+  /** Typed one after the other (G then O), not together. */
+  sequence?: boolean;
+  what: string;
+}
+
+export const SHORTCUT_GROUPS: { title: string; items: Shortcut[] }[] = [
+  {
+    title: 'Go to',
+    items: [
+      { keys: ['G', 'O'], sequence: true, what: 'Overview' },
+      { keys: ['G', 'F'], sequence: true, what: 'Fleet' },
+      { keys: ['G', 'L'], sequence: true, what: 'Test Lab' },
+      { keys: ['G', 'M'], sequence: true, what: 'Maintenance' },
+      { keys: ['1–8'], what: 'A robot' },
+      { keys: ['Esc'], what: 'Close, or up one level' },
+    ],
+  },
+  {
+    title: '3D twin',
+    items: [
+      { keys: ['T'], what: 'Solid, twin or heat view' },
+      { keys: ['E'], what: 'Explode the joints' },
+      { keys: ['L'], what: 'Part labels' },
+    ],
+  },
+  {
+    title: 'Demo',
+    items: [
+      { keys: ['S'], what: 'Failure scenarios' },
+      { keys: ['Space'], what: 'Pause or resume time' },
+      { keys: ['?'], what: 'This list' },
+    ],
+  },
 ];
+
+/** The shortcut that opens each page, for tooltips. */
+export const NAV_KEYS: Record<string, string[]> = {
+  overview: ['G', 'O'],
+  fleet: ['G', 'F'],
+  lab: ['G', 'L'],
+  maintenance: ['G', 'M'],
+};
+
+/* When the last shortcut acted. Menus and drawers that follow a shortcut skip their animation. */
+let keyAt = -1e9;
+function acted() {
+  keyAt = performance.now();
+}
+/** True while handling the result of a keyboard shortcut (within a few frames of it). */
+export function viaKeyboard(): boolean {
+  return performance.now() - keyAt < 500;
+}
+
+/* The address a shortcut navigated to. The page area reads it once, after the (possibly slow) page render. */
+let keyNav: { hash: string; at: number } | null = null;
+function goByKey(go: () => void) {
+  acted();
+  go();
+  keyNav = { hash: window.location.hash, at: performance.now() };
+}
+/** True (once) when the current page was reached by a keyboard shortcut: show it without the fade. */
+export function takeKeyboardNav(): boolean {
+  const k = keyNav;
+  keyNav = null;
+  return !!k && k.hash === window.location.hash && performance.now() - k.at < 3000;
+}
 
 const MODES: ViewMode[] = ['solid', 'twin', 'heat'];
 
@@ -46,11 +100,12 @@ export function useKeyboard(enabled: boolean) {
       const local = useLocal.getState();
       if (e.key === 'Escape') {
         e.preventDefault();
+        acted();
         if (local.findingsMenuOpen) return local.setFindingsMenuOpen(false);
         if (local.shortcutsOpen) return local.setShortcutsOpen(false);
         if (useAsk.getState().open) return useAsk.getState().close();
         if (ui.scenariosOpen) return ui.setScenariosOpen(false);
-        upOneLevel();
+        goByKey(upOneLevel);
         return;
       }
       if (isTyping(e.target)) return;
@@ -62,7 +117,7 @@ export function useKeyboard(enabled: boolean) {
         const go: Record<string, () => void> = { o: goOverview, f: goFleet, l: () => goLab(null), m: () => goMaintenance() };
         if (go[k]) {
           e.preventDefault();
-          go[k]();
+          goByKey(go[k]);
           return;
         }
       }
@@ -81,7 +136,7 @@ export function useKeyboard(enabled: boolean) {
         const r = getEngine().robots[Number(k) - 1];
         if (r) {
           e.preventDefault();
-          goRobot(r.id);
+          goByKey(() => goRobot(r.id));
         }
         return;
       }
@@ -91,6 +146,7 @@ export function useKeyboard(enabled: boolean) {
       switch (k) {
         case 's':
           e.preventDefault();
+          acted();
           ui.setScenariosOpen(!ui.scenariosOpen);
           break;
         case 't': {
@@ -113,6 +169,7 @@ export function useKeyboard(enabled: boolean) {
           break;
         case '?':
           e.preventDefault();
+          acted();
           local.setShortcutsOpen(!local.shortcutsOpen);
           break;
       }

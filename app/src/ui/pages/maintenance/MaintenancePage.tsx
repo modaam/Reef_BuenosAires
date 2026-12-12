@@ -1,18 +1,20 @@
-// OWNER: lab engineer. Plant-wide maintenance: findings, work orders, procedures and their costs.
-import { useState } from 'react';
+// OWNER: maintenance. Plant-wide maintenance: findings and work orders as a list, the selected one in a side pane.
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { AnimatePresence, motion, useIsPresent, useReducedMotion, type Variants } from 'motion/react';
 import { getEngine, getOps, useTick } from '../../../app/runtime';
+import { useUi } from '../../../app/uiStore';
 import type { Finding, FindingStage, WorkOrder, WorkOrderStatus } from '../../../sim/contract';
-import { NB, cap, countWord, failureWindow, money, moneyCompact, num, pct, stamp } from '../../lib/format';
+import { countWord, moneyCompact, num, stamp } from '../../lib/format';
 import { navigate } from '../../lib/router';
-import { robotById, useRevision } from '../../lib/sim';
-import { windowText } from '../../blocks/findings';
-import { COMPONENT, STAGE, STAGE_ORDER, isComponentKind } from '../../lib/words';
-import { IconCheck, IconChevron } from '../../components/Icons';
+import { robotById, sortFindings, useRevision } from '../../lib/sim';
+import { predictText } from '../../blocks/findings';
+import { STAGE, WO_STATUS } from '../../lib/words';
+import { IconCheck } from '../../components/Icons';
+import { Button, Chip, Seg, StageBadge, cx } from '../../components/Primitives';
 import { Guard } from '../../components/Guard';
-import { cx } from '../../components/Primitives';
 import { FindingDetail } from './FindingDetail';
 import { OrderDetail } from './OrderDetail';
-import { WO_LABEL, robotName } from './shared';
+import { EASE_IN_OUT, EASE_OUT, ageText, plural, robotName, simNow } from './shared';
 import './maintenance.css';
 
 export interface MaintenancePageProps {
@@ -21,382 +23,425 @@ export interface MaintenancePageProps {
   workOrderId: string | null;
 }
 
-const STAGES: FindingStage[] = ['failed', 'critical', 'degrading', 'watch'];
+const STAGES: FindingStage[] = ['watch', 'degrading', 'critical', 'failed'];
+const STAGE_HINT: Record<FindingStage, string> = {
+  watch: 'Early sign',
+  degrading: 'Failure predicted',
+  critical: 'Failure close',
+  failed: 'Repair now',
+};
+const WO_ORDER: Record<WorkOrderStatus, number> = { in_progress: 0, scheduled: 1, done: 2, cancelled: 3 };
+
+type View = 'findings' | 'orders';
+type Filter = FindingStage | 'all';
+/** How the last selection was made: keyboard moves are never animated. */
+type Via = { current: 'pointer' | 'keyboard' };
 
 export function MaintenancePage({ findingId, workOrderId }: MaintenancePageProps) {
   useRevision();
   useTick(2);
   const ops = getOps();
-  const findings = ops.findings;
-  const orders = ops.workOrders;
+  const findings = sortFindings(ops.findings);
+  const orders = [...ops.workOrders].sort(
+    (a, b) => WO_ORDER[a.status] - WO_ORDER[b.status] || (b.finishedSimHours ?? b.startedSimHours ?? 0) - (a.finishedSimHours ?? a.startedSimHours ?? 0) || b.id.localeCompare(a.id),
+  );
+  const via = useRef<'pointer' | 'keyboard'>('pointer');
+  const [view, setView] = useState<View>(workOrderId ? 'orders' : 'findings');
+  const [filter, setFilter] = useState<Filter>('all');
+  // Follow the route: opening a work order shows the work order list, opening a finding the findings.
+  useEffect(() => {
+    if (workOrderId) setView('orders');
+    else if (findingId) setView('findings');
+  }, [findingId, workOrderId]);
+
+  const both = findings.length > 0 && orders.length > 0;
+  const effView: View = findings.length === 0 ? 'orders' : orders.length === 0 ? 'findings' : view;
+  const count = (s: FindingStage) => findings.filter((f) => f.stage === s).length;
+  const effFilter: Filter = filter !== 'all' && count(filter) === 0 ? 'all' : filter;
+  const shown = effFilter === 'all' ? findings : findings.filter((f) => f.stage === effFilter);
   const open = findingId !== null || workOrderId !== null;
-  const healthy = findings.length === 0;
-  return (
-    <div className={cx('mt', open && 'has-detail')}>
-      <header className="mt-head">
-        <div className="mt-head__titles">
-          <h1 className="mt-head__title">Maintenance</h1>
-          <p className="mt-head__sub">Findings from the twin, the work to fix them, and what planning it saves.</p>
-        </div>
-        <Summary findings={findings} orders={orders} />
-      </header>
-      <div className="mt-main">
-        <section className="mt-list" aria-label="Findings and work orders">
-          {healthy ? <Calm orders={orders} /> : <FindingsTable findings={findings} activeId={findingId} />}
-          {(orders.length > 0 || !healthy) && <Board orders={orders} activeId={workOrderId} />}
-        </section>
-        {open && (
-          <aside className="mt-detail" aria-label="Detail">
-            <Guard label="Detail" resetKey={findingId ?? workOrderId ?? ''}>
-              {findingId ? <FindingDetail key={findingId} findingId={findingId} /> : <OrderDetail key={workOrderId!} workOrderId={workOrderId!} />}
-            </Guard>
-          </aside>
-        )}
-      </div>
-    </div>
-  );
-}
-
-/* ── Summary band ──────────────────────────────────────────────────────────── */
-
-function Summary({ findings, orders }: { findings: Finding[]; orders: WorkOrder[] }) {
-  const cur = getOps().kpis.currency;
-  const by = (s: FindingStage) => findings.filter((f) => f.stage === s).length;
-  const running = orders.filter((w) => w.status === 'in_progress').length;
-  const scheduled = orders.filter((w) => w.status === 'scheduled').length;
-  const done = orders.filter((w) => w.status === 'done');
-  const planned = done.reduce((a, w) => a + (w.procedure.totalCost || 0), 0);
-  const avoided = done.reduce((a, w) => a + Math.max(0, (w.procedure.runToFailureCost || 0) - (w.procedure.totalCost || 0)), 0);
-  const severe = by('degrading') + by('critical') + by('failed');
-  return (
-    <div className="mt-sum">
-      <div className="mt-sum__item">
-        <span className="micro">Open findings</span>
-        <span className={cx('mt-sum__v', severe > 0 && 't-alert')}>{findings.length}</span>
-        <span className="mt-sum__stages mono">
-          {(['watch', 'degrading', 'critical', 'failed'] as FindingStage[]).map((s) => (
-            <span key={s} className={cx('mt-sum__stage', by(s) > 0 && `is-${s}`)}>
-              {STAGE[s].label} {by(s)}
-            </span>
-          ))}
-        </span>
-      </div>
-      <div className="mt-sum__item">
-        <span className="micro">Work in progress</span>
-        <span className="mt-sum__v">{running}</span>
-        <span className="mt-sum__sub mono">
-          {scheduled} scheduled · {done.length} done
-        </span>
-      </div>
-      <div className="mt-sum__item">
-        <span className="micro">Planned repairs</span>
-        <span className="mt-sum__v">{money(planned, cur, 0)}</span>
-        <span className="mt-sum__sub mono">{done.length ? `${done.length} order${done.length > 1 ? 's' : ''} done` : 'no repair done yet'}</span>
-      </div>
-      <div className="mt-sum__item mt-sum__item--save">
-        <span className="micro">Saved vs failure</span>
-        <span className="mt-sum__v">
-          {avoided > 0 && <span className="mt-sum__dot" />}
-          {moneyCompact(avoided, cur)}
-        </span>
-        <span className="mt-sum__sub mono">run to failure minus planned</span>
-      </div>
-    </div>
-  );
-}
-
-/* ── Findings table ────────────────────────────────────────────────────────── */
-
-type SortKey = 'stage' | 'robot' | 'confidence' | 'window' | 'seen';
-
-function partText(f: Finding): string {
-  const r = robotById(f.robotId);
-  const j = f.joint >= 0 && r ? r.spec.joints[f.joint] : undefined;
-  const comp = isComponentKind(f.component) ? COMPONENT[f.component] : f.title.split('·').pop()?.trim() ?? f.title;
-  return j ? `${j.label} · ${comp}` : comp;
-}
-
-function FindingsTable({ findings, activeId }: { findings: Finding[]; activeId: string | null }) {
-  const [stage, setStage] = useState<FindingStage | 'all'>('all');
-  const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: 'stage', dir: -1 });
-  const ops = getOps();
-  const now = getEngine().clock.simHours;
-  const list = findings.filter((f) => stage === 'all' || f.stage === stage);
-  const val = (f: Finding): number | string => {
-    switch (sort.key) {
-      case 'stage':
-        return STAGE_ORDER[f.stage] * 1e6 - (f.rulHours?.low ?? 1e5);
-      case 'robot':
-        return `${f.robotId} ${partText(f)}`;
-      case 'confidence':
-        return f.confidence;
-      case 'window':
-        return f.stage === 'failed' ? -1 : f.rulHours?.low ?? 1e9;
-      case 'seen':
-        return f.firstSeenSimHours;
+  // After the first paint, the list or the empty state fades in when it replaces the other (first finding, last one closed).
+  const still = !!useReducedMotion();
+  const ready = useRef(false);
+  useEffect(() => {
+    ready.current = true;
+  }, []);
+  const enter = ready.current ? { opacity: 0, y: still ? 0 : 4 } : false;
+  const enterT = { duration: 0.18, ease: EASE_OUT };
+  // The severity strip is the filter: a cell shows that stage's findings, the same cell again shows all.
+  const filtering = effView === 'findings' && effFilter !== 'all';
+  const pickStage = (s: FindingStage) => {
+    if (effView === 'findings' && effFilter === s) setFilter('all');
+    else {
+      setFilter(s);
+      setView('findings');
     }
   };
-  list.sort((a, b) => {
-    const x = val(a);
-    const y = val(b);
-    const c = typeof x === 'string' ? x.localeCompare(String(y)) : x - (y as number);
-    return c * sort.dir || a.id.localeCompare(b.id);
-  });
-  const head = (key: SortKey, label: string, cls?: string, defDir: 1 | -1 = 1) => (
-    <th className={cls} aria-sort={sort.key === key ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none'}>
-      <button
-        type="button"
-        className={cx('mt-th', sort.key === key && 'is-on')}
-        onClick={() => setSort((s) => (s.key === key ? { key, dir: (s.dir * -1) as 1 | -1 } : { key, dir: defDir }))}
-      >
-        {label}
-        <span className="mt-th__arrow">{sort.key === key ? (sort.dir > 0 ? '↑' : '↓') : ''}</span>
-      </button>
-    </th>
-  );
-  const count = (s: FindingStage) => findings.filter((f) => f.stage === s).length;
+
   return (
-    <section className="mt-sec">
-      <header className="mt-sec__head">
-        <h2 className="mt-sec__title">Findings</h2>
-        <div className="mt-chips" role="radiogroup" aria-label="Stage">
-          <button type="button" role="radio" aria-checked={stage === 'all'} className={cx('mt-chip', stage === 'all' && 'is-on')} onClick={() => setStage('all')}>
-            All <span className="mt-chip__n">{findings.length}</span>
-          </button>
-          {STAGES.map((s) => (
-            <button
-              key={s}
-              type="button"
-              role="radio"
-              aria-checked={stage === s}
-              disabled={count(s) === 0 && stage !== s}
-              className={cx('mt-chip', `mt-chip--${s}`, stage === s && 'is-on')}
-              onClick={() => setStage(stage === s ? 'all' : s)}
-            >
-              {STAGE[s].label} <span className="mt-chip__n">{count(s)}</span>
-            </button>
-          ))}
+    <div
+      className={cx('mt', open && 'has-detail')}
+      onPointerDownCapture={() => {
+        via.current = 'pointer';
+      }}
+    >
+      <section className="mt-list" aria-label="Findings and work orders">
+        <Head findings={findings} orders={orders} />
+        <SeverityStrip count={count} selected={effView === 'findings' ? effFilter : 'all'} onPick={pickStage} />
+
+        {findings.length === 0 ? (
+          <motion.div key="empty" initial={enter} animate={{ opacity: 1, y: 0 }} transition={enterT}>
+            <EmptyFindings />
+          </motion.div>
+        ) : (
+          (both || filtering) && (
+            <motion.div key="list" className="mt-toolbar" initial={enter} animate={{ opacity: 1, y: 0 }} transition={enterT}>
+              {both && (
+                <Seg<View>
+                  label="Show"
+                  value={effView}
+                  onChange={setView}
+                  options={[
+                    { value: 'findings', label: <SegLabel text="Findings" n={findings.length} /> },
+                    { value: 'orders', label: <SegLabel text="Work orders" n={orders.length} /> },
+                  ]}
+                />
+              )}
+              {filtering && (
+                <button type="button" className="linkbtn mt-showall" onClick={() => setFilter('all')}>
+                  Show all
+                </button>
+              )}
+            </motion.div>
+          )
+        )}
+
+        {effView === 'findings' && findings.length > 0 && (
+          <motion.div key="ftable" initial={enter} animate={{ opacity: 1, y: 0 }} transition={enterT}>
+            {/* Keyed by filter: a filter change swaps the rows at once; only rows that appear or close later animate. */}
+            <FindingsTable key={`f:${effFilter}`} list={shown} activeId={findingId} via={via} />
+          </motion.div>
+        )}
+        {effView === 'orders' && orders.length > 0 && (
+          <motion.div key="otable" initial={enter} animate={{ opacity: 1, y: 0 }} transition={enterT}>
+            {findings.length === 0 && <h2 className="section-title mt-sectitle">Work orders</h2>}
+            <OrdersTable list={orders} activeId={workOrderId} via={via} />
+          </motion.div>
+        )}
+      </section>
+
+      {open && <DetailPane findingId={findingId} workOrderId={workOrderId} via={via} />}
+    </div>
+  );
+}
+
+function SegLabel({ text, n }: { text: string; n: number }) {
+  return (
+    <span className="mt-seglabel">
+      {text}
+      <span className="mt-seglabel__n">{n}</span>
+    </span>
+  );
+}
+
+/* ── Header and severity strip ─────────────────────────────────────────────── */
+
+function Head({ findings, orders }: { findings: Finding[]; orders: WorkOrder[] }) {
+  const cur = getOps().kpis.currency;
+  const nRobots = getEngine().robots.length;
+  const active = orders.filter((w) => w.status === 'scheduled' || w.status === 'in_progress').length;
+  const done = orders.filter((w) => w.status === 'done');
+  const saved = done.reduce((a, w) => a + Math.max(0, (w.procedure.runToFailureCost || 0) - (w.procedure.totalCost || 0)), 0);
+  const hit = new Set(findings.map((f) => f.robotId)).size;
+  const parts: string[] = [];
+  parts.push(findings.length ? `${plural(findings.length, 'open finding')} on ${plural(hit, 'robot')}` : `No open findings. All ${countWord(nRobots)} robots match their twin`);
+  if (active) parts.push(`${plural(active, 'work order')} open`);
+  if (done.length) parts.push(`${plural(done.length, 'repair')} done`);
+  return (
+    <header className="pagehead mt-pagehead">
+      <div className="pagehead__titles">
+        <h1 className="pagehead__title">Maintenance</h1>
+        <p className="pagehead__sub">{parts.join('. ')}.</p>
+      </div>
+      {saved > 0 && (
+        <div className="pagehead__actions">
+          <span className="mt-saved" title="Run-to-failure cost minus planned repair cost, for the repairs done this session">
+            <span className="mt-saved__v">{moneyCompact(saved, cur)}</span> saved by planned repairs
+          </span>
         </div>
-      </header>
-      <div className="mt-tablewrap">
-        <table className="mt-table">
-          <thead>
-            <tr>
-              {head('stage', 'Stage', 'c-stage', -1)}
-              {head('robot', 'Robot · part', 'c-robot')}
-              <th className="c-diag">
-                <span className="mt-th mt-th--static">Diagnosis</span>
-              </th>
-              {head('confidence', 'Match', 'c-conf ta-r', -1)}
-              {head('window', 'Failure', 'c-win')}
-              <th className="c-action">
-                <span className="mt-th mt-th--static">Action</span>
-              </th>
-              <th className="c-code">
-                <span className="mt-th mt-th--static">Code</span>
-              </th>
-              <th className="c-conf2">
-                <span className="mt-th mt-th--static">Confirmed</span>
-              </th>
-              <th className="c-wo">
-                <span className="mt-th mt-th--static">Work order</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {list.map((f) => {
-              const r = robotById(f.robotId);
-              const wo = f.workOrderId ? ops.workOrders.find((w) => w.id === f.workOrderId) : undefined;
-              const win = f.stage === 'failed' ? 'Failed' : failureWindow(f.rulHours);
-              return (
-                <tr
-                  key={f.id}
-                  className={cx('mt-row', activeId === f.id && 'is-active')}
-                  onClick={() => navigate({ page: 'maintenance', findingId: f.id, workOrderId: null })}
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      navigate({ page: 'maintenance', findingId: f.id, workOrderId: null });
-                    }
+      )}
+    </header>
+  );
+}
+
+/** Open findings by severity. Each cell is also the list's filter (a stage with no findings cannot be picked). */
+function SeverityStrip({ count, selected, onPick }: { count: (s: FindingStage) => number; selected: Filter; onPick: (s: FindingStage) => void }) {
+  return (
+    <div className="mt-sev" role="group" aria-label="Open findings by severity. Pick one to filter the list">
+      {STAGES.map((s) => {
+        const n = count(s);
+        const on = selected === s;
+        return (
+          <button
+            key={s}
+            type="button"
+            className={cx('mt-sev__cell', n > 0 && `is-${s}`, on && 'is-on')}
+            aria-pressed={on}
+            disabled={n === 0}
+            title={n === 0 ? undefined : on ? 'Show all findings' : `Show only ${STAGE[s].label.toLowerCase()} findings`}
+            onClick={() => onPick(s)}
+          >
+            <span className="mt-sev__label">
+              <span className={cx('dot', `dot--${n > 0 ? STAGE[s].tone : 'off'}`)} aria-hidden="true" />
+              {STAGE[s].label}
+            </span>
+            <span className="mt-sev__row">
+              <span className="mt-sev__n">{n}</span>
+              <span className="mt-sev__hint">{STAGE_HINT[s]}</span>
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function EmptyFindings() {
+  return (
+    <div className="mt-empty">
+      <span className="mt-empty__mark" aria-hidden="true">
+        <IconCheck size={16} />
+      </span>
+      <h2 className="mt-empty__title">No open findings</h2>
+      <p className="mt-empty__body">When a robot drifts from its twin, the finding appears here with its cause and the maker's procedure.</p>
+      <Button variant="secondary" onClick={() => useUi.getState().setScenariosOpen(true)}>
+        Open scenarios <span className="kbd">S</span>
+      </Button>
+    </div>
+  );
+}
+
+/* ── Lists ─────────────────────────────────────────────────────────────────── */
+
+/** Arrow keys (and j / k) move the selection through the rows, without animation. */
+function useRowKeys(via: Via, onPick: (id: string) => void) {
+  const ref = useRef<HTMLUListElement>(null);
+  const onKeyDown = (e: KeyboardEvent<HTMLUListElement>) => {
+    const down = e.key === 'ArrowDown' || e.key === 'j';
+    const up = e.key === 'ArrowUp' || e.key === 'k';
+    if (!down && !up) return;
+    const rows = Array.from(ref.current?.querySelectorAll<HTMLButtonElement>('.mt-row') ?? []);
+    if (!rows.length) return;
+    const i = rows.indexOf(document.activeElement as HTMLButtonElement);
+    const next = rows[i < 0 ? 0 : Math.max(0, Math.min(rows.length - 1, i + (down ? 1 : -1)))];
+    e.preventDefault();
+    if (!next || next === rows[i]) return;
+    next.focus();
+    via.current = 'keyboard';
+    if (next.dataset.id) onPick(next.dataset.id);
+  };
+  return { ref, onKeyDown };
+}
+
+const ROW: Variants = {
+  hidden: (still: boolean) => ({ opacity: 0, y: still ? 0 : 4 }),
+  shown: { opacity: 1, y: 0, transition: { duration: 0.18, ease: EASE_OUT } },
+  gone: (still: boolean) => ({ opacity: 0, y: still ? 0 : -4, transition: { duration: 0.14, ease: EASE_OUT } }),
+};
+
+function Rows({ children, label, via, onPick }: { children: ReactNode; label: string; via: Via; onPick: (id: string) => void }) {
+  const keys = useRowKeys(via, onPick);
+  return (
+    <ul className="mt-rows" aria-label={label} ref={keys.ref} onKeyDown={keys.onKeyDown}>
+      {children}
+    </ul>
+  );
+}
+
+function RowItem({ children }: { children: ReactNode }) {
+  const still = !!useReducedMotion();
+  return (
+    <motion.li
+      className="mt-rows__item"
+      layout={still ? false : 'position'}
+      custom={still}
+      variants={ROW}
+      initial="hidden"
+      animate="shown"
+      exit="gone"
+      transition={{ layout: { duration: 0.2, ease: EASE_IN_OUT } }}
+    >
+      {children}
+    </motion.li>
+  );
+}
+
+function FindingsTable({ list, activeId, via }: { list: Finding[]; activeId: string | null; via: Via }) {
+  const ops = getOps();
+  const now = simNow();
+  const pick = (id: string) => navigate({ page: 'maintenance', findingId: id, workOrderId: null });
+  return (
+    <div className="mt-table" role="region" aria-label="Findings">
+      <div className="mt-thead mt-grid mt-grid--f" aria-hidden="true">
+        <span>Severity</span>
+        <span>Finding</span>
+        <span className="c-robot">Robot</span>
+        <span className="c-fail">Predicted failure</span>
+        <span className="c-wo">Work order</span>
+        <span className="c-age">Age</span>
+      </div>
+      <Rows label="Findings" via={via} onPick={pick}>
+        <AnimatePresence initial={false}>
+          {list.map((f) => {
+            const r = robotById(f.robotId);
+            const wo = f.workOrderId ? ops.workOrders.find((w) => w.id === f.workOrderId) : undefined;
+            const active = activeId === f.id;
+            return (
+              <RowItem key={f.id}>
+                <button
+                  type="button"
+                  className={cx('mt-row mt-grid mt-grid--f', active && 'is-active')}
+                  data-id={f.id}
+                  aria-current={active ? 'true' : undefined}
+                  onClick={(e) => {
+                    via.current = e.detail === 0 ? 'keyboard' : 'pointer';
+                    pick(f.id);
                   }}
                 >
-                  <td className="c-stage">
-                    <span className={cx('stagetag', `stagetag--${f.stage}`)}>{STAGE[f.stage].label}</span>
-                  </td>
-                  <td className="c-robot">
-                    <span className="mt-robot">
-                      <span className="mono mt-robot__id">{f.robotId}</span>
-                      <span className="mt-robot__name">{robotName(r)}</span>
-                    </span>
-                    <span className="mt-part">{partText(f)}</span>
-                  </td>
-                  <td className="c-diag">
-                    <span className="mt-diag" title={f.diagnosis}>
-                      {f.diagnosis}
-                    </span>
-                    <span className="mt-seen mono">since {stamp(f.firstSeenSimHours, now)}</span>
-                  </td>
-                  <td className="c-conf ta-r">
-                    <span className="mt-conf">
-                      <span className="mt-conf__v">{pct(f.confidence)}</span>
-                      <span className="mt-conf__bar">
-                        <span style={{ transform: `scaleX(${Math.max(0, Math.min(1, f.confidence))})` }} />
-                      </span>
-                    </span>
-                  </td>
-                  <td className={cx('c-win', f.stage !== 'watch' && win && 't-alert')}>{win ?? <span className="muted">{windowText(f)}</span>}</td>
-                  <td className="c-action">
-                    <span className="mt-action" title={f.action}>
-                      {f.action}
-                    </span>
-                  </td>
-                  <td className="c-code">
-                    {f.codes[0] ? (
-                      <span className="mt-code mono" title={f.codes[0].text}>
-                        {f.codes[0].code}
-                      </span>
-                    ) : (
-                      <span className="muted">–</span>
-                    )}
-                  </td>
-                  <td className="c-conf2">{f.confirmed ? <IconCheck size={14} /> : <span className="muted">–</span>}</td>
-                  <td className="c-wo">
-                    {wo ? (
-                      <span className={cx('mt-wotag mono', `is-${wo.status}`)}>
-                        {wo.id} · {WO_LABEL[wo.status].label.toLowerCase()}
-                      </span>
-                    ) : (
-                      <span className="muted">–</span>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-            {list.length === 0 && (
-              <tr>
-                <td colSpan={9} className="mt-table__none">
-                  No {stage === 'all' ? '' : STAGE[stage as FindingStage].label.toLowerCase() + ' '}findings.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-    </section>
+                  <span className="c-stage">
+                    <StageBadge stage={f.stage} />
+                  </span>
+                  <span className="c-main">
+                    <span className="mt-row__title">{f.title}</span>
+                    <span className="mt-row__desc">{f.diagnosis}</span>
+                  </span>
+                  <span className="c-robot">
+                    <span className="mt-row__robot">{robotName(r)}</span>
+                    <span className="mt-id mono">{f.robotId}</span>
+                  </span>
+                  <span className="c-fail">{f.stage === 'failed' ? 'Now' : predictText(f).text}</span>
+                  <span className="c-wo">{wo ? <Chip tone={WO_STATUS[wo.status].tone}>{WO_STATUS[wo.status].label}</Chip> : <span className="mt-none">Not planned</span>}</span>
+                  <span className="c-age" title={`First seen ${stamp(f.firstSeenSimHours, now)}`}>
+                    {ageText(now - f.firstSeenSimHours)}
+                  </span>
+                </button>
+              </RowItem>
+            );
+          })}
+        </AnimatePresence>
+      </Rows>
+    </div>
   );
 }
 
-/* ── Work order board ──────────────────────────────────────────────────────── */
+function orderProgress(w: WorkOrder, now: number): string {
+  const n = w.procedure.steps.length;
+  switch (w.status) {
+    case 'in_progress':
+      return `Step ${Math.min(w.stepIndex + 1, n)} of ${n} · ${num(w.progress * 100, 0)} %`;
+    case 'scheduled':
+      return w.when === 'now' ? 'Starts now' : 'Next planned stop';
+    case 'done':
+      return `Done ${stamp(w.finishedSimHours ?? now, now)}`;
+    case 'cancelled':
+      return 'Withdrawn';
+  }
+}
 
-function Board({ orders, activeId }: { orders: WorkOrder[]; activeId: string | null }) {
-  const cols: WorkOrderStatus[] = ['scheduled', 'in_progress', 'done'];
-  if (orders.some((w) => w.status === 'cancelled')) cols.push('cancelled');
+function OrdersTable({ list, activeId, via }: { list: WorkOrder[]; activeId: string | null; via: Via }) {
+  const now = simNow();
+  const pick = (id: string) => navigate({ page: 'maintenance', findingId: null, workOrderId: id });
   return (
-    <section className="mt-sec">
-      <header className="mt-sec__head">
-        <h2 className="mt-sec__title">Work orders</h2>
-        <span className="mt-sec__meta mono">{orders.length ? `${orders.length} this session` : 'none yet'}</span>
-      </header>
-      <div className={cx('mt-board', cols.length === 4 && 'mt-board--4')}>
-        {cols.map((c) => {
-          const list = orders.filter((w) => w.status === c);
-          if (c === 'done') list.sort((a, b) => (b.finishedSimHours ?? 0) - (a.finishedSimHours ?? 0));
-          return (
-            <div key={c} className="mt-col">
-              <header className="mt-col__head">
-                <span className="micro">{WO_LABEL[c].label}</span>
-                <span className="mt-col__n mono">{list.length}</span>
-              </header>
-              {list.length === 0 ? (
-                <p className="mt-col__empty">{c === 'scheduled' ? 'Nothing waiting.' : c === 'in_progress' ? 'No work running.' : 'Nothing finished yet.'}</p>
-              ) : (
-                list.slice(0, c === 'done' ? 6 : 20).map((w) => <OrderCard key={w.id} w={w} active={activeId === w.id} />)
-              )}
-              {c === 'done' && list.length > 6 && <p className="mt-col__more mono">and {list.length - 6} more</p>}
-            </div>
-          );
-        })}
+    <div className="mt-table" role="region" aria-label="Work orders">
+      <div className="mt-thead mt-grid mt-grid--w" aria-hidden="true">
+        <span>Status</span>
+        <span>Work order</span>
+        <span className="c-robot">Robot</span>
+        <span className="c-prog">Progress</span>
+        <span className="c-age">Age</span>
       </div>
-    </section>
+      <Rows label="Work orders" via={via} onPick={pick}>
+        <AnimatePresence initial={false}>
+          {list.map((w) => {
+            const r = robotById(w.robotId);
+            const active = activeId === w.id;
+            const since = w.finishedSimHours ?? w.startedSimHours;
+            return (
+              <RowItem key={w.id}>
+                <button
+                  type="button"
+                  className={cx('mt-row mt-grid mt-grid--w', active && 'is-active')}
+                  data-id={w.id}
+                  aria-current={active ? 'true' : undefined}
+                  onClick={(e) => {
+                    via.current = e.detail === 0 ? 'keyboard' : 'pointer';
+                    pick(w.id);
+                  }}
+                >
+                  <span className="c-stage">
+                    <Chip tone={WO_STATUS[w.status].tone}>{WO_STATUS[w.status].label}</Chip>
+                  </span>
+                  <span className="c-main">
+                    <span className="mt-row__title">{w.title}</span>
+                    <span className="mt-id mono">{w.id}</span>
+                  </span>
+                  <span className="c-robot">
+                    <span className="mt-row__robot">{robotName(r)}</span>
+                    <span className="mt-id mono">{w.robotId}</span>
+                  </span>
+                  <span className="c-prog">{orderProgress(w, now)}</span>
+                  <span className="c-age">{since !== null ? ageText(now - since) : ''}</span>
+                </button>
+              </RowItem>
+            );
+          })}
+        </AnimatePresence>
+      </Rows>
+    </div>
   );
 }
 
-function OrderCard({ w, active }: { w: WorkOrder; active: boolean }) {
-  const r = robotById(w.robotId);
-  const now = getEngine().clock.simHours;
-  const cur = getOps().kpis.currency;
-  const when =
-    w.status === 'done'
-      ? `done ${stamp(w.finishedSimHours ?? now, now)}`
-      : w.status === 'in_progress'
-        ? `step ${Math.min(w.stepIndex + 1, w.procedure.steps.length)} of ${w.procedure.steps.length}`
-        : w.when === 'now'
-          ? 'starts now'
-          : 'at the next planned stop';
+/* ── Detail pane ───────────────────────────────────────────────────────────── */
+
+const LAYER: Variants = {
+  hidden: { opacity: 0 },
+  shown: { opacity: 1, transition: { duration: 0.14, ease: EASE_OUT } },
+  gone: (instant: boolean) => ({ opacity: 0, transition: { duration: instant ? 0 : 0.12, ease: EASE_OUT } }),
+};
+
+function DetailPane({ findingId, workOrderId, via }: { findingId: string | null; workOrderId: string | null; via: Via }) {
+  const still = !!useReducedMotion();
+  const instant = via.current === 'keyboard';
+  const key = findingId ? `f:${findingId}` : `w:${workOrderId}`;
+  // The pane opens with a short slide from its edge; a keyboard open is instant.
+  const [first] = useState(() => (instant ? false : { opacity: 0, x: still ? 0 : 12 }));
   return (
-    <button
-      type="button"
-      className={cx('mt-card', `is-${w.status}`, active && 'is-active')}
-      onClick={() => navigate({ page: 'maintenance', findingId: null, workOrderId: w.id })}
+    <motion.aside className="mt-detail" aria-label="Detail" initial={first} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.22, ease: EASE_OUT }}>
+      <AnimatePresence initial={false} custom={instant}>
+        <DetailLayer key={key} instant={instant}>
+          <Guard label="Detail" resetKey={key}>
+            {findingId ? <FindingDetail findingId={findingId} /> : <OrderDetail workOrderId={workOrderId!} />}
+          </Guard>
+        </DetailLayer>
+      </AnimatePresence>
+    </motion.aside>
+  );
+}
+
+/** One selection's content. A new selection fades in over the old one (opacity only). */
+function DetailLayer({ children, instant }: { children: ReactNode; instant: boolean }) {
+  const present = useIsPresent();
+  return (
+    <motion.div
+      className="mt-dlayer"
+      custom={instant}
+      variants={LAYER}
+      initial={instant ? false : 'hidden'}
+      animate="shown"
+      exit="gone"
+      style={{ zIndex: present ? 1 : 0, pointerEvents: present ? undefined : 'none' }}
     >
-      <span className="mt-card__top">
-        <span className="mono mt-card__id">{w.id}</span>
-        <span className="mt-card__robot">
-          {w.robotId} · {robotName(r)}
-        </span>
-        {w.status === 'in_progress' && <span className="spin" aria-hidden="true" />}
-        {w.status === 'done' && <IconCheck size={13} className="mt-card__ok" />}
-      </span>
-      <span className="mt-card__title">{w.title}</span>
-      <span className="mt-card__bar">
-        <span style={{ transform: `scaleX(${w.status === 'done' ? 1 : Math.max(0, Math.min(1, w.progress))})` }} />
-      </span>
-      <span className="mt-card__meta mono">
-        <span>{when}</span>
-        <span>{w.status === 'done' ? `saved ${moneyCompact(Math.max(0, w.procedure.runToFailureCost - w.procedure.totalCost), cur)}` : `${num(w.progress * 100, 0)}${NB}%`}</span>
-      </span>
-      <IconChevron size={12} className="mt-card__chev" />
-    </button>
-  );
-}
-
-/* ── Healthy plant ─────────────────────────────────────────────────────────── */
-
-const HOW: [string, string][] = [
-  ['Compare', 'Every cycle, the measured motor currents are compared with what the healthy twin expects for the same motion.'],
-  ['Diagnose', 'A drift is matched against the twin’s synthetic faults: the part, the confidence and the time left before it fails.'],
-  ['Plan', 'The maker’s procedure, parts and hours, with the cost of a planned repair next to the cost of letting it fail.'],
-];
-
-function Calm({ orders }: { orders: WorkOrder[] }) {
-  const n = getEngine().robots.length;
-  const done = orders.filter((w) => w.status === 'done');
-  return (
-    <>
-      <section className="mt-calmhero">
-        <span className="mt-calmhero__mark" aria-hidden="true">
-          <IconCheck size={20} />
-        </span>
-        <div>
-          <h2 className="mt-calmhero__title">No open findings.</h2>
-          <p className="mt-calmhero__sub">
-            {cap(countWord(n))} robots are within their twin's expectations.
-            {done.length ? ` ${done.length} repair${done.length > 1 ? 's' : ''} finished this session; the most recent are below.` : ''}
-          </p>
-        </div>
-      </section>
-      {done.length === 0 && (
-        <ol className="mt-how">
-          {HOW.map(([t, d], i) => (
-            <li key={t} className="mt-how__step">
-              <span className="mt-how__n mono">{String(i + 1).padStart(2, '0')}</span>
-              <span className="mt-how__t">{t}</span>
-              <span className="mt-how__d">{d}</span>
-            </li>
-          ))}
-        </ol>
-      )}
-    </>
+      {children}
+    </motion.div>
   );
 }

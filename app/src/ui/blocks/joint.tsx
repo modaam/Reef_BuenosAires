@@ -10,7 +10,7 @@ import { dev, devFrac, num, pct } from '../lib/format';
 import { findingFor, recentRms, safe } from '../lib/sim';
 import { COMPONENT, COMPONENT_KINDS, COMPONENT_ROLE, STAGE, WEAR_SIGNS, healthTone, healthWord, type Tone } from '../lib/words';
 import { IconChevron } from '../components/Icons';
-import { Card, HealthBar, Micro, cx } from '../components/Primitives';
+import { Card, HealthBar, StageBadge, cx } from '../components/Primitives';
 
 /* ── Parts of one joint ────────────────────────────────────────────────────── */
 
@@ -32,22 +32,20 @@ export function ComponentsCard({
   const comps = js?.components ?? [];
   const pick = onPick ?? ((c: ComponentKind) => useUi.getState().selectComponent(r.id, joint, c));
   return (
-    <Card label={label} meta={<span className="mono card__meta-text">{comps.length} parts · health</span>} flush>
+    <Card label={label} meta={<span className="card__meta-text">{comps.length} parts</span>} flush>
       <ul className="clist">
         {comps.map((c) => {
           const h = safe(() => ops.componentHealth(r.id, joint, c), NaN);
           const f = findingFor(r.id, joint, c);
           return (
             <li key={c}>
-              <button type="button" className={cx('crow', f && `crow--${f.stage}`, activeComponent === c && 'is-active')} onClick={() => pick(c)}>
+              <button type="button" className={cx('crow', activeComponent === c && 'is-active')} onClick={() => pick(c)}>
                 <span className="crow__name">{COMPONENT[c]}</span>
                 <span className="crow__bar">
                   <HealthBar value={h} />
                 </span>
                 <span className={cx('crow__v num', `t-${healthTone(h)}`)}>{pct(h)}</span>
-                <span className="crow__state">
-                  {f ? <span className={cx('stagetag', `stagetag--${f.stage}`)}>{STAGE[f.stage].label}</span> : <span className="muted">{healthWord(h)}</span>}
-                </span>
+                <span className="crow__state">{f ? <StageBadge stage={f.stage} /> : <span className="crow__word">{healthWord(h)}</span>}</span>
                 <IconChevron size={12} className="crow__chev" />
               </button>
             </li>
@@ -134,7 +132,7 @@ export function TwinTable({ rows }: { rows: TwinRow[] }) {
             <tr key={x.key}>
               <td>
                 <span className="tt__label">{x.label}</span>
-                <span className="tt__unit mono">{x.unit}</span>
+                <span className="tt__unit">{x.unit}</span>
               </td>
               <td className={cx('ta-r num tt__m', tone !== 'ok' && `t-${tone}`)}>{num(x.measured, x.dp)}</td>
               <td className="ta-r num tt__t">{num(x.twin, x.dp)}</td>
@@ -147,9 +145,9 @@ export function TwinTable({ rows }: { rows: TwinRow[] }) {
   );
 }
 
-export function TwinCard({ r, joint, only, label = 'Digital twin · measured vs twin' }: { r: RobotSim; joint: number; only?: string[]; label?: string }) {
+export function TwinCard({ r, joint, only, label = 'Measured vs twin' }: { r: RobotSim; joint: number; only?: string[]; label?: string }) {
   return (
-    <Card label={label} meta={<span className="mono card__meta-text">same motion, same load</span>}>
+    <Card label={label} meta={<span className="card__meta-text">Same motion, same load</span>}>
       <TwinTable rows={twinRows(r, joint, only)} />
     </Card>
   );
@@ -178,7 +176,7 @@ export function robotComponentKinds(r: RobotSim): ComponentKind[] {
 
 const SHORT: Record<ComponentKind, string> = {
   motor: 'Motor',
-  gearbox: 'Gear',
+  gearbox: 'Gearbox',
   bearing: 'Bearing',
   encoder: 'Encoder',
   brake: 'Brake',
@@ -201,32 +199,34 @@ export function HealthMatrix({
 }) {
   const ops = getOps();
   const kinds = robotComponentKinds(r);
+  const joints = r.spec.joints;
+  // Parts as rows, joints as columns: the part names read in full, the joint columns stay narrow.
   return (
-    <div className="hmatrix" style={{ gridTemplateColumns: `minmax(70px, 92px) repeat(${kinds.length}, minmax(30px, 1fr))` }}>
+    <div className="hmatrix" style={{ gridTemplateColumns: `minmax(72px, 96px) repeat(${joints.length}, minmax(34px, 1fr))` }}>
       <span />
-      {kinds.map((k) => (
-        <span key={k} className="hmatrix__col micro">
-          {SHORT[k]}
+      {joints.map((js, i) => (
+        <span key={js.index} className={cx('hmatrix__col mono', selJoint === i && 'is-sel')} title={js.label}>
+          {js.tag}
         </span>
       ))}
-      {r.spec.joints.map((js, i) => (
-        <MatrixRow key={i}>
-          <span className={cx('hmatrix__row', selJoint === i && 'is-sel')}>
-            <span className="mono">{js.tag}</span> {js.label}
-          </span>
-          {kinds.map((k) => {
-            if (!js.components.includes(k)) return <span key={k} className="hmatrix__cell is-na" aria-hidden="true" />;
+      {kinds.map((k) => (
+        <MatrixRow key={k}>
+          <span className={cx('hmatrix__row', selComponent === k && 'is-sel')}>{SHORT[k]}</span>
+          {joints.map((js, i) => {
+            if (!js.components.includes(k)) return <span key={i} className="hmatrix__cell is-na" aria-hidden="true" />;
             const h = safe(() => ops.componentHealth(r.id, i, k), NaN);
             const f = findingFor(r.id, i, k);
-            const tone = f ? (f.stage === 'watch' ? 'warn' : 'alert') : healthTone(h);
+            const tone = f ? STAGE[f.stage].tone : healthTone(h);
             const sel = selJoint === i && selComponent === k;
+            const label = `${js.label}, ${COMPONENT[k]}: ${pct(h)}${f ? `, ${STAGE[f.stage].label}` : ''}`;
             return (
               <button
-                key={k}
+                key={i}
                 type="button"
                 className={cx('hmatrix__cell', `hmatrix__cell--${tone}`, sel && 'is-sel', f && 'has-finding')}
                 onClick={() => onPick(i, k)}
-                title={`${js.label} · ${COMPONENT[k]} · ${pct(h)}${f ? ` · ${STAGE[f.stage].label}` : ''}`}
+                title={label}
+                aria-label={label}
               >
                 <span className="hmatrix__fill" style={{ transform: `scaleY(${Number.isFinite(h) ? Math.max(0.04, Math.min(1, h)) : 0})` }} />
                 <span className="hmatrix__v num">{Number.isFinite(h) ? num(h * 100, 0) : '–'}</span>
@@ -259,33 +259,30 @@ export function ComponentHealthy({ r, joint, component }: { r: RobotSim; joint: 
   const tone = healthTone(h);
   return (
     <>
-      <section className="hcard">
-        <div className="hcard__main">
-          <Micro>Health</Micro>
-          <span className={cx('hcard__v', tone !== 'ok' && `t-${tone}`)}>{pct(h)}</span>
+      <section className="card phealth">
+        <div className="phealth__main">
+          <span className="micro">Health</span>
+          <span className={cx('phealth__v num', tone !== 'ok' && `t-${tone}`)}>{pct(h)}</span>
           <HealthBar value={h} />
         </div>
-        <div className="hcard__text">
-          <span className="hcard__state">{tone === 'ok' ? 'No sign of wear.' : 'Wear is building up, below the alert level.'}</span>
-          <span className="hcard__role">{COMPONENT_ROLE[component]}</span>
+        <div className="phealth__text">
+          <span className="phealth__state">{tone === 'ok' ? 'No sign of wear.' : 'Wear is building up, below the alert level.'}</span>
+          <span className="phealth__role">{COMPONENT_ROLE[component]}</span>
           {component === 'gearbox' && j && Number.isFinite(j.gearLifeUsed) && (
-            <span className="hcard__extra mono">
-              rated life used {pct(j.gearLifeUsed)}
-              {Number.isFinite(j.gearLifeHours) ? ` · ${lifeText(j.gearLifeHours)} at this duty (twin ${lifeText(j.gearLifeHoursExpected)})` : ''}
+            <span className="phealth__extra">
+              Rated life used {pct(j.gearLifeUsed)}
+              {Number.isFinite(j.gearLifeHours) ? `, ${lifeText(j.gearLifeHours)} left at this duty (twin ${lifeText(j.gearLifeHoursExpected)})` : ''}
             </span>
           )}
         </div>
       </section>
-      <TwinCard r={r} joint={joint} only={RELEVANT[component]} label={`What the twin compares · ${COMPONENT[component].toLowerCase()}`} />
-      <Card label="What would indicate wear">
-        <ol className="signs">
+      <TwinCard r={r} joint={joint} only={RELEVANT[component]} label="What the twin compares" />
+      <Card label="What would show wear first">
+        <ul className="wearsigns">
           {WEAR_SIGNS[component].map((s, i) => (
-            <li key={i}>
-              <span className="signs__n mono">{String(i + 1).padStart(2, '0')}</span>
-              <span>{s}</span>
-            </li>
+            <li key={i}>{s}</li>
           ))}
-        </ol>
+        </ul>
       </Card>
     </>
   );

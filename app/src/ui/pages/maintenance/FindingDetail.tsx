@@ -1,18 +1,18 @@
-/** Detail pane for one finding: the technician card, trend, evidence, then the maker procedure with costs and the actions. */
-import { useMemo } from 'react';
-import { getEngine, getOps } from '../../../app/runtime';
-import type { Finding, RobotSim, WorkOrder } from '../../../sim/contract';
+/** Detail pane for one finding: cause, recommended action, facts, the maker's repair with its cost, evidence, and the actions. */
+import { useMemo, useState } from 'react';
+import { getOps } from '../../../app/runtime';
+import type { Finding, WorkOrder } from '../../../sim/contract';
 import { CompareChart } from '../../charts/CompareChart';
 import { IndicatorChart } from '../../charts/IndicatorChart';
-import { NB, duration, failureWindow, money, num, pct, stamp } from '../../lib/format';
-import { navigate } from '../../lib/router';
+import { duration, failureWindow, pct, stamp } from '../../lib/format';
+import { goJoint, goLab, goMaintenance, goRobot, goToFinding } from '../../lib/nav';
 import { robotById, useRevision } from '../../lib/sim';
-import { predictText } from '../../blocks/findings';
-import { STAGE, STAGE_ORDER } from '../../lib/words';
-import { IconArrowUpRight, IconCheck, IconWrench } from '../../components/Icons';
-import { Button, Chip, Code, Micro, cx } from '../../components/Primitives';
-import { CostCompare, Parts, ProcSummary, Steps } from './procedure';
-import { DetailHead, WO_WORD, robotName, safe } from './shared';
+import { EvidenceLines, predictText, showsMatch } from '../../blocks/findings';
+import { STAGE_ORDER, WO_STATUS, isComponentKind } from '../../lib/words';
+import { IconArrowUpRight, IconCheck } from '../../components/Icons';
+import { Button, Chip, Code, KV, Seg, StageBadge } from '../../components/Primitives';
+import { CostFacts, PartsTable, PlanFacts, StepsSection } from './procedure';
+import { DSection, DetailHead, RobotRef, partOf, safe, sentence, simNow } from './shared';
 
 export function FindingDetail({ findingId }: { findingId: string }) {
   const rev = useRevision();
@@ -23,219 +23,201 @@ export function FindingDetail({ findingId }: { findingId: string }) {
   const r = robotById(f.robotId);
   const wo = f.workOrderId ? ops.workOrders.find((w) => w.id === f.workOrderId) : undefined;
   const currency = ops.kpis.currency;
-  const st = STAGE[f.stage];
-  const severe = STAGE_ORDER[f.stage] >= 1;
-  const js = f.joint >= 0 && r ? r.spec.joints[f.joint] : undefined;
+  const now = simNow();
+  const pred = predictText(f);
+  const { part, where } = partOf(f);
   return (
     <>
       <DetailHead
-        kicker={`Finding · ${f.robotId}${js ? ` · ${js.tag}` : ''}`}
+        badges={
+          <>
+            <StageBadge stage={f.stage} />
+            <span className="mt-dhead__hint">First seen {stamp(f.firstSeenSimHours, now)}</span>
+          </>
+        }
         title={f.title}
-        sub={r ? `${robotName(r)} · ${r.spec.brand} ${r.spec.displayName} · Line ${r.lineId}` : f.robotId}
-        right={
-          <Chip tone={st.tone} solid={f.stage === 'critical' || f.stage === 'failed'}>
-            {st.label}
-          </Chip>
+        meta={
+          <>
+            <RobotRef robotId={f.robotId} />
+            {r && (
+              <span className="mt-dhead__ctx">
+                {r.spec.brand} {r.spec.displayName} · Line {r.lineId}
+              </span>
+            )}
+          </>
         }
       />
       <div className="mt-dbody">
-        <FindingCard f={f} />
+        <DSection className="mt-dsec--lead">
+          <p className="mt-cause">{sentence(f.diagnosis)}</p>
+          <p className="mt-cause__sub">
+            {showsMatch(f) && <>The measured signals match the twin's model of this fault at {pct(f.confidence)}. </>}
+            {outlook(f, pred.text)}
+          </p>
+          {f.codes.length > 0 && (
+            <div className="mt-codes">
+              <span className="mt-label">{f.codes.length > 1 ? 'Controller codes' : 'Controller code'}</span>
+              {f.codes.map((c) => (
+                <Code key={c.code} code={c.code} text={c.text} />
+              ))}
+            </div>
+          )}
+        </DSection>
 
-        <section className="card mt-dcard">
-          <header className="card__head">
-            <span className="micro">Health indicator · trend and projection</span>
-            <span className="card__meta mono mt-meta">
-              {f.indicator.name} {pct(f.indicator.value)}
-            </span>
-          </header>
+        <DSection title="Recommended action">
+          <p className="mt-action">{sentence(f.action)}</p>
+        </DSection>
+
+        <DSection title="Facts">
+          <div className="mt-kv">
+            <KV k="Part" v={part} sub={where ?? undefined} />
+            {f.stage === 'failed' ? (
+              <KV k="Predicted failure" v="Already failed" sub="needs repair now" tone="stop" />
+            ) : (
+              <KV k="Predicted failure" v={pred.text} sub={pred.sub} tone={STAGE_ORDER[f.stage] >= 1 && f.rulHours ? 'alert' : undefined} />
+            )}
+            {showsMatch(f) && <KV k="Match with the twin" v={pct(f.confidence)} />}
+            <KV k="Confirmed" v={f.confirmed ? 'Yes, by a technician' : 'Not yet'} />
+            <KV
+              k="Work order"
+              v={
+                wo ? (
+                  <button type="button" className="linkbtn" onClick={() => goMaintenance(null, wo.id)}>
+                    {wo.id} · {WO_STATUS[wo.status].label}
+                  </button>
+                ) : (
+                  'None yet'
+                )
+              }
+            />
+          </div>
+        </DSection>
+
+        {proc ? (
+          <>
+            <DSection title="Repair plan" meta={`Follows ${shortSource(proc.source)}`}>
+              <PlanFacts proc={proc} />
+            </DSection>
+            <DSection title="Cost" meta={currency}>
+              <CostFacts proc={proc} currency={currency} />
+            </DSection>
+            <StepsSection proc={proc} wo={wo} />
+            <DSection title="Parts">
+              <PartsTable proc={proc} currency={currency} />
+            </DSection>
+          </>
+        ) : (
+          <DSection title="Repair plan">
+            <p className="mt-calm">The maker documents hold no procedure for this finding. Follow the recommended action above.</p>
+          </DSection>
+        )}
+
+        <DSection title="Health trend" meta={`${f.indicator.name} ${pct(f.indicator.value)}`}>
           <IndicatorChart
-            height={150}
+            height={140}
             get={() => {
               const t = safe(() => getOps().indicatorTrend(f.id), null);
               if (!t) return null;
               return { ...t, alert: f.indicator.alert, failure: f.indicator.failure, endText: f.rulHours ? `failure ${failureWindow(f.rulHours)}` : null };
             }}
           />
-        </section>
+        </DSection>
 
-        <section className={cx('card mt-dcard', severe && 'card--alert')}>
-          <header className="card__head">
-            <span className="micro">{f.joint >= 0 ? 'Evidence · measured vs synthetic failure' : 'Evidence · measured vs twin'}</span>
-            <span className="mt-match">match {pct(f.confidence)}</span>
-          </header>
+        <DSection title="Evidence" meta={f.joint >= 0 ? 'Measured against the twin' : undefined}>
           {f.joint >= 0 && (
             <>
               <p className="mt-lede">
-                Motor current{js ? ` of ${js.label} (${js.tag})` : ''} over the last cycle. The twin replays the same motion healthy, and again with the diagnosed fault.
+                Motor current{where ? ` of ${where}` : ''} over the last cycle, next to the twin replaying the same motion healthy and with the diagnosed fault.
               </p>
-              <CompareChart height={150} get={() => safe(() => getOps().evidenceWaveform(f.id), null)} />
+              <CompareChart height={140} get={() => safe(() => getOps().evidenceWaveform(f.id), null)} />
             </>
           )}
-          <EvidenceLines f={f} />
-        </section>
+          <EvidenceLines f={f} first={f.joint < 0} />
+        </DSection>
 
-        {proc ? (
-          <>
-            <section className="mt-proc">
-              <header className="mt-proc__head">
-                <span className="micro">Procedure</span>
-                <h3 className="mt-proc__title">{proc.title}</h3>
-                <span className="mt-proc__src">Follows {proc.source}</span>
-              </header>
-              <ProcSummary proc={proc} />
-            </section>
-            <section className="card card--flush mt-dcard">
-              <header className="card__head">
-                <span className="micro">Steps</span>
-                <span className="card__meta mono mt-meta">{proc.steps.length} steps</span>
-              </header>
-              <Steps proc={proc} wo={wo} />
-            </section>
-            <section className="card card--flush mt-dcard">
-              <header className="card__head">
-                <span className="micro">Parts</span>
-                <span className="card__meta mono mt-meta">{money(proc.partsCost, currency, 0)}</span>
-              </header>
-              <Parts proc={proc} currency={currency} />
-            </section>
-            <section className="card mt-dcard">
-              <header className="card__head">
-                <span className="micro">Planned repair vs run to failure</span>
-                <span className="card__meta mono mt-meta">{currency}</span>
-              </header>
-              <CostCompare proc={proc} currency={currency} />
-            </section>
-          </>
-        ) : (
-          <p className="mt-calm">The maker documents hold no procedure for this finding.</p>
-        )}
-        <RobotLinks robotId={f.robotId} />
+        <div className="mt-links">
+          <button type="button" className="linkbtn" onClick={() => (f.joint >= 0 ? goJoint(f.robotId, f.joint, isComponentKind(f.component) ? f.component : undefined) : goRobot(f.robotId, 'twin'))}>
+            See it on the 3D twin <IconArrowUpRight size={12} />
+          </button>
+          <button type="button" className="linkbtn" onClick={() => goToFinding(f)}>
+            Robot health <IconArrowUpRight size={12} />
+          </button>
+          <button type="button" className="linkbtn" onClick={() => goLab(f.robotId)}>
+            Try it in the Test Lab <IconArrowUpRight size={12} />
+          </button>
+        </div>
       </div>
       <Actions f={f} wo={wo} hasProc={!!proc} downtime={proc?.downtimeHours} />
     </>
   );
 }
 
-function FindingCard({ f }: { f: Finding }) {
-  const st = STAGE[f.stage];
-  const severe = STAGE_ORDER[f.stage] >= 1;
-  const win = f.stage === 'failed' ? 'Failed' : failureWindow(f.rulHours);
-  const now = getEngine().clock.simHours;
-  return (
-    <section className={cx('mt-fcard', severe ? 'mt-fcard--alert' : 'mt-fcard--warn')}>
-      <div className="mt-fcard__top">
-        <span className={cx('micro', severe ? 't-alert' : 't-warn')}>{st.tag}</span>
-        <span className="micro">first seen {stamp(f.firstSeenSimHours, now)}</span>
-      </div>
-      <p className="mt-fcard__diag">{f.diagnosis}</p>
-      <div className="mt-fcard__figs">
-        <div className="mt-kfig">
-          <Micro>Confidence</Micro>
-          <span className="mt-kfig__v">{pct(f.confidence)}</span>
-          <span className="mt-kfig__bar">
-            <span style={{ transform: `scaleX(${Math.max(0, Math.min(1, f.confidence))})` }} />
-          </span>
-        </div>
-        <div className="mt-kfig">
-          <Micro>Predicted failure</Micro>
-          <span className={cx('mt-kfig__v', severe && win && 't-alert')}>{win ?? predictText(f).text}</span>
-          <span className="mt-kfig__sub mono">{predictText(f).sub}</span>
-        </div>
-        <div className="mt-kfig">
-          <Micro>Action</Micro>
-          <span className="mt-kfig__v mt-kfig__v--text">{f.action}</span>
-        </div>
-      </div>
-      {f.codes.length > 0 && (
-        <div className="mt-fcard__codes">
-          <Micro>Controller code{f.codes.length > 1 ? 's' : ''}</Micro>
-          {f.codes.map((c) => (
-            <Code key={c.code} code={c.code} text={c.text} />
-          ))}
-        </div>
-      )}
-    </section>
-  );
+/** One plain sentence on when it will fail. */
+function outlook(f: Finding, text: string): string {
+  if (f.stage === 'failed') return 'The part has failed and needs repair now.';
+  if (text === 'Not predictable') return 'This cause is sudden or external, so there is no wear trend to project.';
+  if (text === 'Stable for now') return 'The wear trend is stable for now.';
+  if (text.startsWith('Estimating')) return 'The failure window needs about 2 hours of trend before it can be estimated.';
+  return `It is predicted to fail ${text}.`;
 }
 
-function EvidenceLines({ f }: { f: Finding }) {
-  if (!f.evidence.length) return null;
-  return (
-    <table className="mt-evid">
-      <tbody>
-        {f.evidence.map((e, i) => {
-          const d = e.deviationPct;
-          const tone = d === undefined || !Number.isFinite(d) ? '' : Math.abs(d) >= 15 ? 't-alert' : Math.abs(d) >= 6 ? 't-warn' : '';
-          return (
-            <tr key={i}>
-              <td className="mt-evid__label">{e.label}</td>
-              <td className="ta-r num mt-evid__v">{e.value}</td>
-              <td className="ta-r mt-evid__exp">{e.expected ? `twin ${e.expected}` : ''}</td>
-              <td className={cx('ta-r num mt-evid__d', tone)}>
-                {d === undefined || !Number.isFinite(d) ? '' : `${d > 0 ? '+' : d < 0 ? '−' : ''}${num(Math.abs(d), 0)}${NB}%`}
-              </td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
-  );
+/** "ABB IRB 6700 Product manual" from a long source line. */
+function shortSource(s: string): string {
+  const t = s.split(/[,;(]/)[0].trim();
+  return t.length > 40 ? `${t.slice(0, 38).trim()}…` : t;
 }
 
+/** One primary action (create the work order, or open it), Confirm as the secondary. */
 function Actions({ f, wo, hasProc, downtime }: { f: Finding; wo?: WorkOrder; hasProc: boolean; downtime?: number }) {
   const ops = getOps();
-  const schedule = (when: 'now' | 'next_stop') => {
+  const [when, setWhen] = useState<'now' | 'next_stop'>(() => (STAGE_ORDER[f.stage] >= 2 ? 'now' : 'next_stop'));
+  const schedule = () => {
     const w = ops.scheduleWorkOrder(f.id, when);
-    if (w) navigate({ page: 'maintenance', findingId: null, workOrderId: w.id });
+    if (w) goMaintenance(null, w.id);
   };
+  const confirm = f.confirmed ? (
+    <span className="mt-confirmed">
+      <IconCheck size={14} />
+      Confirmed
+    </span>
+  ) : (
+    <Button variant="secondary" onClick={() => ops.confirmFinding(f.id)} title="A technician checked the robot and agrees with the finding">
+      Confirm
+    </Button>
+  );
+  if (wo) {
+    return (
+      <footer className="mt-dfoot">
+        <Chip tone={WO_STATUS[wo.status].tone}>{WO_STATUS[wo.status].label}</Chip>
+        <span className="mt-dfoot__grow" />
+        {confirm}
+        <Button variant="primary" onClick={() => goMaintenance(null, wo.id)}>
+          Open work order
+        </Button>
+      </footer>
+    );
+  }
   return (
     <footer className="mt-dfoot">
-      {wo ? (
-        <>
-          <Button variant="primary" icon={<IconWrench size={14} />} onClick={() => navigate({ page: 'maintenance', findingId: null, workOrderId: wo.id })}>
-            Open work order {wo.id}
-          </Button>
-          <span className="mt-dfoot__hint mono">{WO_WORD[wo.status]}</span>
-        </>
-      ) : (
-        <>
-          <Button variant="primary" disabled={!hasProc} onClick={() => schedule('now')}>
-            Do it now
-          </Button>
-          <Button variant="secondary" disabled={!hasProc} onClick={() => schedule('next_stop')}>
-            At next planned stop
-          </Button>
-        </>
-      )}
-      <span className="mt-dfoot__sep" />
-      {f.confirmed ? (
-        <span className="mt-dfoot__done">
-          <IconCheck size={14} />
-          Confirmed by a technician
-        </span>
-      ) : (
-        <Button variant="ghost" onClick={() => ops.confirmFinding(f.id)}>
-          Confirm finding
-        </Button>
-      )}
-      {!wo && downtime !== undefined && <span className="mt-dfoot__hint mono">downtime {duration(downtime)}</span>}
+      <div className="mt-dfoot__when">
+        <Seg<'now' | 'next_stop'>
+          size="s"
+          label="When to do the work"
+          value={when}
+          onChange={setWhen}
+          disabled={!hasProc}
+          options={[
+            { value: 'next_stop', label: 'Next stop', title: 'Keep producing until the next planned stop' },
+            { value: 'now', label: 'Now', title: downtime !== undefined ? `Stop the robot now: about ${duration(downtime)} out of production` : 'Stop the robot and start the work now' },
+          ]}
+        />
+      </div>
+      <span className="mt-dfoot__grow" />
+      {confirm}
+      <Button variant="primary" disabled={!hasProc} onClick={schedule} title={hasProc ? undefined : 'No maker procedure for this finding'}>
+        Create work order
+      </Button>
     </footer>
-  );
-}
-
-function RobotLinks({ robotId }: { robotId: string }) {
-  return (
-    <div className="mt-links">
-      <button type="button" className="linkbtn" onClick={() => navigate({ page: 'robot', robotId, tab: 'health' })}>
-        Robot health <IconArrowUpRight size={11} />
-      </button>
-      <button type="button" className="linkbtn" onClick={() => navigate({ page: 'robot', robotId, tab: 'twin' })}>
-        3D twin <IconArrowUpRight size={11} />
-      </button>
-      <button type="button" className="linkbtn" onClick={() => navigate({ page: 'lab', robotId })}>
-        Try it in the Test Lab <IconArrowUpRight size={11} />
-      </button>
-    </div>
   );
 }
 
@@ -243,31 +225,39 @@ function RobotLinks({ robotId }: { robotId: string }) {
 function ClosedFinding({ findingId }: { findingId: string }) {
   const ops = getOps();
   const wo = ops.workOrders.find((w) => w.findingId === findingId);
-  const r: RobotSim | undefined = wo ? robotById(wo.robotId) : undefined;
-  const now = getEngine().clock.simHours;
+  const now = simNow();
   return (
     <>
-      <DetailHead kicker={`Finding · ${findingId}`} title="Finding closed" sub={wo && r ? `${robotName(r)} · ${wo.title}` : undefined} />
+      <DetailHead
+        badges={<span className="mt-dhead__hint">Closed</span>}
+        title={wo?.status === 'done' ? 'Repaired and closed' : 'Finding closed'}
+        meta={wo ? <RobotRef robotId={wo.robotId} /> : undefined}
+      />
       <div className="mt-dbody">
-        <section className="mt-closed">
-          <span className="mt-closed__mark">
-            <IconCheck size={18} />
-          </span>
-          <div>
-            <p className="mt-closed__title">{wo?.status === 'done' ? 'Repaired and closed.' : 'This finding is no longer open.'}</p>
-            <p className="mt-closed__sub">
-              {wo?.status === 'done'
-                ? `Work order ${wo.id} finished ${stamp(wo.finishedSimHours ?? now, now)}. The signals are back within the twin's expectation.`
-                : 'The signals went back within the twin’s expectation, or the plant was reset.'}
-            </p>
-            {wo && (
-              <Button variant="secondary" size="s" onClick={() => navigate({ page: 'maintenance', findingId: null, workOrderId: wo.id })}>
-                Open work order {wo.id}
-              </Button>
-            )}
+        <DSection className="mt-dsec--lead">
+          <div className="mt-closed">
+            <span className="mt-closed__mark" aria-hidden="true">
+              <IconCheck size={16} />
+            </span>
+            <div className="mt-closed__text">
+              <p className="mt-cause">{wo?.status === 'done' ? `Work order ${wo.id} finished ${stamp(wo.finishedSimHours ?? now, now)}.` : 'This finding is no longer open.'}</p>
+              <p className="mt-cause__sub">
+                {wo?.status === 'done'
+                  ? "The part was replaced, the twin re-identified, and the signals are back within the twin's expectation."
+                  : "The signals went back within the twin's expectation, or the plant was reset."}
+              </p>
+            </div>
           </div>
-        </section>
+        </DSection>
       </div>
+      {wo && (
+        <footer className="mt-dfoot">
+          <span className="mt-dfoot__grow" />
+          <Button variant="secondary" onClick={() => goMaintenance(null, wo.id)}>
+            Open work order {wo.id}
+          </Button>
+        </footer>
+      )}
     </>
   );
 }

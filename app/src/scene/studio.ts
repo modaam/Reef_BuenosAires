@@ -5,7 +5,7 @@
  *  - a shadow catcher for the key light's soft shadow (the robot also carries a contact blob);
  *  - the light rig: sky / floor bounce, a soft key light from the front-left, a cool rim light.
  *    Every view uses this exact rig, so every view shares the same compiled shader programs.
- *  - optional floor lettering (robot id and model, DM Mono) for full-size stages.
+ *  - optional floor lettering (robot id and model, Geist Mono) for full-size stages.
  */
 import * as THREE from 'three';
 import { PAPER } from './robot/look';
@@ -151,7 +151,7 @@ export function makeLights(shadowSize: number): LightRig {
 
 /* ── floor lettering ── */
 
-const MONO = '"DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace';
+const MONO = '"Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace';
 
 /**
  * Lettering on the floor, like a technical drawing: the robot's id in a larger cut, its model below.

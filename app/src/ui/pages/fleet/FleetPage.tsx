@@ -1,27 +1,20 @@
-/** Fleet: robot cards (live picture, status, health, three numbers, trend, finding line) or a sortable table. */
-import { getOps, useTick } from '../../../app/runtime';
+/** Fleet: every robot as a card (live picture, state, health, three numbers, twin match) or as a sortable table. */
+import type { MouseEvent } from 'react';
+import { useTick } from '../../../app/runtime';
 import { useUi } from '../../../app/uiStore';
 import type { Finding, RobotSim } from '../../../sim/contract';
 import { RobotThumb } from '../../../scene';
-import { Sparkline } from '../../charts/Sparkline';
 import { NB, dev, devFrac, num, pct, u } from '../../lib/format';
 import { useLocal, type FleetFilter, type FleetSortKey } from '../../lib/localStore';
 import { goRobot } from '../../lib/nav';
-import { lineShort, robotShort, robots, safe, sortFindings, useRevision } from '../../lib/sim';
-import { MODE, STAGE_ORDER, healthTone } from '../../lib/words';
+import { routeToHash } from '../../lib/router';
+import { robotShort, robots, safe, useRevision } from '../../lib/sim';
+import { healthTone } from '../../lib/words';
 import { statusText } from '../../blocks/robot';
 import { windowText } from '../../blocks/findings';
+import { RobotHead, modelName, opsOrNull, severity, worstFinding, type Severity } from '../../blocks/plant';
 import { IconCards, IconSort, IconTable } from '../../components/Icons';
-import { Chip, HealthBar, JointStrip, Micro, Seg, cx } from '../../components/Primitives';
-
-function worstFinding(r: RobotSim): Finding | undefined {
-  return sortFindings(getOps().findings.filter((f) => f.robotId === r.id))[0];
-}
-
-function needsAttention(r: RobotSim): boolean {
-  const m = r.state.mode;
-  return !!worstFinding(r) || m === 'protective_stop' || m === 'fault' || m === 'reduced' || m === 'powered_off';
-}
+import { Button, Code, Empty, HealthBar, JointStrip, ModeBadge, Seg, StageBadge, cx } from '../../components/Primitives';
 
 function hottest(r: RobotSim): { t: number; joint: number; warn: number } {
   let t = -Infinity;
@@ -45,6 +38,16 @@ function powerText(w: number): string {
   return w < 1000 ? u(w, 0, 'W') : u(w / 1000, 2, 'kW');
 }
 
+function loadTone(load: number): 'warn' | 'alert' | null {
+  return load > 1.05 ? 'alert' : load > 0.95 ? 'warn' : null;
+}
+
+function plainClick(e: MouseEvent): boolean {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return false;
+  e.preventDefault();
+  return true;
+}
+
 export function FleetPage() {
   useTick(4);
   useRevision();
@@ -52,19 +55,25 @@ export function FleetPage() {
   const view = useLocal((s) => s.fleetView);
   const setFilter = useLocal((s) => s.setFleetFilter);
   const setView = useLocal((s) => s.setFleetView);
+  const ready = opsOrNull() !== null;
   const all = robots();
+  const rows = all.map((r) => {
+    const f = worstFinding(r);
+    return { r, f, sev: severity(r, f) };
+  });
   const counts: Record<FleetFilter, number> = {
     all: all.length,
     irb6700: all.filter((r) => r.model === 'irb6700').length,
     ur10e: all.filter((r) => r.model === 'ur10e').length,
-    attention: all.filter(needsAttention).length,
+    attention: rows.filter((x) => x.sev.tone !== null).length,
   };
-  const list = all.filter((r) => (filter === 'all' ? true : filter === 'attention' ? needsAttention(r) : r.model === filter));
-  const tabs: { id: FleetFilter; label: string }[] = [
-    { id: 'all', label: 'All' },
-    { id: 'irb6700', label: 'ABB' },
-    { id: 'ur10e', label: 'UR' },
-    { id: 'attention', label: 'Needs attention' },
+  const list = rows.filter((x) => (filter === 'all' ? true : filter === 'attention' ? x.sev.tone !== null : x.r.model === filter));
+  const lines = new Set(all.map((r) => r.lineId)).size;
+  const filters: { value: FleetFilter; label: string }[] = [
+    { value: 'all', label: 'All' },
+    { value: 'irb6700', label: 'ABB' },
+    { value: 'ur10e', label: 'UR' },
+    { value: 'attention', label: 'Needs attention' },
   ];
   return (
     <div className="page page--scroll">
@@ -72,28 +81,27 @@ export function FleetPage() {
         <div className="pagehead__titles">
           <h1 className="pagehead__title">Fleet</h1>
           <p className="pagehead__sub">
-            {all.length} robots on {new Set(all.map((r) => r.lineId)).size} lines. Each card is live from the robot controller, next to its twin.
+            {all.length} {all.length === 1 ? 'robot' : 'robots'} on {lines} {lines === 1 ? 'line' : 'lines'}
           </p>
         </div>
       </header>
-      <div className="toolbar">
-        <div className="ftabs" role="tablist" aria-label="Filter">
-          {tabs.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              aria-selected={filter === t.id}
-              className={cx('ftab', filter === t.id && 'is-on', t.id === 'attention' && counts.attention > 0 && 'ftab--alert')}
-              onClick={() => setFilter(t.id)}
-            >
-              {t.label}
-              <span className="ftab__n">{counts[t.id]}</span>
-            </button>
-          ))}
-        </div>
+      <div className="fleetbar">
         <Seg
-          size="s"
+          label="Filter robots"
+          value={filter}
+          onChange={setFilter}
+          options={filters.map((o) => ({
+            value: o.value,
+            disabled: o.value !== 'all' && counts[o.value] === 0,
+            label: (
+              <span className="segcount">
+                {o.label}
+                <span className={cx('segcount__n num', o.value === 'attention' && counts.attention > 0 && 'segcount__n--alert')}>{counts[o.value]}</span>
+              </span>
+            ),
+          }))}
+        />
+        <Seg
           label="View"
           value={view}
           onChange={setView}
@@ -117,15 +125,29 @@ export function FleetPage() {
           ]}
         />
       </div>
-      {list.length === 0 ? (
-        <div className="fleet-empty">
-          <span className="fleet-empty__title">Nothing needs attention.</span>
-          <span className="fleet-empty__sub">Every robot is running at programmed speed and matches its twin.</span>
+      {!ready ? (
+        <div className="fleet-state">
+          <Empty title="Fleet data is not available">The plant connection is not ready yet. Robots appear as soon as their controllers report.</Empty>
+        </div>
+      ) : all.length === 0 ? (
+        <div className="fleet-state">
+          <Empty title="No robots connected">Robots appear here as soon as their controllers report.</Empty>
+        </div>
+      ) : list.length === 0 ? (
+        <div className="fleet-state">
+          <Empty title={filter === 'attention' ? 'Nothing needs attention' : 'No robots match this filter'}>
+            {filter === 'attention' ? 'Every robot runs at programmed speed and matches its twin.' : 'Try another filter.'}
+          </Empty>
+          <div className="fleet-state__actions">
+            <Button size="s" onClick={() => setFilter('all')}>
+              Show all robots
+            </Button>
+          </div>
         </div>
       ) : view === 'cards' ? (
-        <div className="rgrid">
-          {list.map((r) => (
-            <RobotCard key={r.id} r={r} />
+        <div className="fgrid">
+          {list.map((x) => (
+            <RobotCard key={x.r.id} r={x.r} f={x.f} sev={x.sev} />
           ))}
         </div>
       ) : (
@@ -137,94 +159,90 @@ export function FleetPage() {
 
 /* ── Card ──────────────────────────────────────────────────────────────────── */
 
-export function RobotCard({ r }: { r: RobotSim }) {
-  const ops = getOps();
-  const h = safe(() => ops.robotHealth(r.id), NaN);
-  const m = MODE[r.state.mode];
-  const f = worstFinding(r);
+/** What the robot is doing against its twin, in one line: a finding, a stop with its code, or a match. */
+function TwinLine({ r, f, sev }: { r: RobotSim; f: Finding | undefined; sev: Severity }) {
+  const ops = opsOrNull();
+  const stopped = r.state.mode === 'protective_stop' || r.state.mode === 'fault';
+  if (f)
+    return (
+      <span className={cx('fleetcard__twin', sev.tone && `fleetcard__twin--${sev.tone}`)}>
+        <StageBadge stage={f.stage} />
+        <span className="fleetcard__twin-text" title={`${f.title}: ${f.diagnosis}`}>
+          {f.title}
+        </span>
+      </span>
+    );
+  if (stopped || r.state.mode !== 'running') {
+    const st = statusText(r);
+    const code = stopped && ops ? safe(() => ops.codesFor(r.id), [] as { code: string; text: string }[])[0] : undefined;
+    return (
+      <span className={cx('fleetcard__twin', sev.tone && `fleetcard__twin--${sev.tone}`)}>
+        {code ? (
+          <Code code={code.code} text={code.text} />
+        ) : (
+          <span className={cx('fleetcard__twin-text', st.tone !== 'ok' && st.tone !== 'off' && `t-${st.tone}`)}>{st.text}</span>
+        )}
+      </span>
+    );
+  }
+  const joints = r.state.joints.map((_, i) => (ops ? safe(() => ops.jointHealth(r.id, i), NaN) : NaN));
+  // All joints healthy: the sentence alone. The strip only appears when a joint is off, coloured by its status.
+  const allOk = joints.every((h) => !Number.isFinite(h) || healthTone(h) === 'ok');
+  return (
+    <span className="fleetcard__twin">
+      {!allOk && <JointStrip values={joints} />}
+      <span className="fleetcard__twin-text muted">{allOk ? 'Every joint matches its twin' : 'Matches its twin'}</span>
+    </span>
+  );
+}
+
+export function RobotCard({ r, f, sev }: { r: RobotSim; f: Finding | undefined; sev: Severity }) {
+  const ops = opsOrNull();
+  const h = ops ? safe(() => ops.robotHealth(r.id), NaN) : NaN;
   const hot = hottest(r);
   const load = maxLoad(r);
-  const stopped = r.state.mode === 'protective_stop' || r.state.mode === 'fault';
-  const alert = !stopped && f && STAGE_ORDER[f.stage] >= 1;
-  const warn = !stopped && !alert && (f || r.state.mode === 'reduced');
+  const lt = loadTone(load);
+  const hotWarn = Number.isFinite(hot.warn) && hot.t >= hot.warn;
   const hover = useUi((s) => s.hoverRobotId === r.id);
-  const st = statusText(r);
-  const codes = stopped ? safe(() => ops.codesFor(r.id), [] as { code: string; text: string }[]) : [];
-  const joints = r.state.joints.map((_, i) => safe(() => ops.jointHealth(r.id, i), NaN));
   return (
-    <article
-      className={cx('rcard', stopped && 'rcard--stop', alert && 'rcard--alert', warn && 'rcard--warn', r.state.mode === 'maintenance' && 'rcard--service', hover && 'is-hover')}
-      role="link"
-      tabIndex={0}
-      aria-label={`${robotShort(r)}, ${m.label}`}
-      onClick={() => goRobot(r.id, 'summary')}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter') goRobot(r.id, 'summary');
-      }}
+    <a
+      className={cx('fleetcard', sev.tone && `fleetcard--${sev.tone}`, r.state.mode === 'maintenance' && 'fleetcard--service', hover && 'is-hover')}
+      href={routeToHash({ page: 'robot', robotId: r.id, tab: 'summary' })}
+      aria-label={`${robotShort(r)}, open robot`}
+      onClick={(e) => plainClick(e) && goRobot(r.id, 'summary')}
       onMouseEnter={() => useUi.getState().setHover(r.id)}
       onMouseLeave={() => useUi.getState().setHover(null)}
     >
-      <div className="rcard__pic">
+      <span className="fleetcard__pic">
         <RobotThumb robotId={r.id} />
-        <span className="rcard__tag mono">{r.id}</span>
-        <span className="rcard__chip">
-          <Chip tone={m.tone} solid={stopped}>
-            {m.short}
-          </Chip>
+      </span>
+      <RobotHead r={r} tone={sev.tone} />
+      <span className="fleetcard__body">
+        <span className="fleetcard__health">
+          <span className="fleetcard__k">Health</span>
+          <HealthBar value={h} thin />
+          <span className={cx('fleetcard__hv num', healthTone(h) !== 'ok' && `t-${healthTone(h)}`)}>{pct(h)}</span>
         </span>
-      </div>
-      <div className="rcard__body">
-        <div className="rcard__head">
-          <span className="rcard__name">{robotShort(r)}</span>
-          <span className="rcard__model">
-            {r.spec.brand === 'Universal Robots' ? 'UR' : r.spec.brand} {r.spec.displayName} · {lineShort(r.lineId)}
+        <span className="fleetcard__figs">
+          <span className="fleetcard__fig">
+            <span className="fleetcard__k">Load</span>
+            <span className={cx('fleetcard__v num', lt && `t-${lt}`)}>{pct(load)}</span>
           </span>
-        </div>
-        <div className="rcard__health">
-          <Micro>Health</Micro>
-          <HealthBar value={h} />
-          <span className={cx('rcard__hv num', `t-${healthTone(h)}`)}>{pct(h)}</span>
-        </div>
-        <div className="rcard__figs">
-          <span className="rcard__fig">
-            <Micro>Load</Micro>
-            <span className={cx('rcard__v num', load > 1.05 && 't-alert', load > 0.95 && load <= 1.05 && 't-warn')}>{pct(load)}</span>
+          <span className="fleetcard__fig">
+            <span className="fleetcard__k">Hottest joint</span>
+            <span className={cx('fleetcard__v num', hotWarn && 't-warn')}>
+              {u(hot.t, 0, '°C')}
+              {hot.joint >= 0 && <span className="fleetcard__tag mono">{r.spec.joints[hot.joint]?.tag}</span>}
+            </span>
           </span>
-          <span className="rcard__fig">
-            <Micro>Hottest</Micro>
-            <span className={cx('rcard__v num', hot.t >= hot.warn && 't-warn')}>{u(hot.t, 0, '°C')}</span>
+          <span className="fleetcard__fig">
+            <span className="fleetcard__k">Power</span>
+            <span className="fleetcard__v num">{powerText(r.state.powerW)}</span>
           </span>
-          <span className="rcard__fig">
-            <Micro>Power</Micro>
-            <span className="rcard__v num">{powerText(r.state.powerW)}</span>
-          </span>
-        </div>
-        <div className="rcard__trend">
-          <Sparkline get={() => r.history.slow('power')} height={26} minSpan={r.state.powerExpectedW > 1000 ? 100 : 10} tone={alert ? 'alert' : 'ink'} k={1} />
-          <span className="rcard__trend-l micro">power per cycle</span>
-        </div>
-        <div className={cx('rcard__line', stopped && 't-stop', alert && 't-alert', warn && 't-warn')}>
-          {f ? (
-            <>
-              <span className="rcard__line-dot" />
-              <span className="rcard__line-text">{f.title}</span>
-              <span className="rcard__line-win mono">{windowText(f)}</span>
-            </>
-          ) : stopped || r.state.mode !== 'running' ? (
-            <>
-              <span className="rcard__line-dot" />
-              <span className="rcard__line-text">{st.text}</span>
-              {codes[0] && <span className="rcard__line-win mono">{codes[0].code}</span>}
-            </>
-          ) : (
-            <>
-              <JointStrip values={joints} />
-              <span className="rcard__line-text muted">Matches its twin</span>
-            </>
-          )}
-        </div>
-      </div>
-    </article>
+        </span>
+      </span>
+      <TwinLine r={r} f={f} sev={sev} />
+    </a>
   );
 }
 
@@ -235,14 +253,14 @@ const COLS: { key: FleetSortKey; label: string; right?: boolean }[] = [
   { key: 'status', label: 'Status' },
   { key: 'health', label: 'Health' },
   { key: 'load', label: 'Max load', right: true },
-  { key: 'winding', label: 'Hottest winding', right: true },
+  { key: 'winding', label: 'Hottest joint', right: true },
   { key: 'power', label: 'Power', right: true },
-  { key: 'energy', label: 'Energy / cycle vs twin', right: true },
+  { key: 'energy', label: 'Energy per cycle', right: true },
   { key: 'cycle', label: 'Cycle time', right: true },
 ];
 
 function sortValue(r: RobotSim, key: FleetSortKey): number | string {
-  const ops = getOps();
+  const ops = opsOrNull();
   switch (key) {
     case 'id':
       return r.id;
@@ -251,7 +269,7 @@ function sortValue(r: RobotSim, key: FleetSortKey): number | string {
       return order[r.state.mode] ?? 9;
     }
     case 'health':
-      return safe(() => ops.robotHealth(r.id), 1);
+      return ops ? safe(() => ops.robotHealth(r.id), 1) : 1;
     case 'load':
       return maxLoad(r);
     case 'winding':
@@ -265,26 +283,27 @@ function sortValue(r: RobotSim, key: FleetSortKey): number | string {
   }
 }
 
-function FleetTable({ list }: { list: RobotSim[] }) {
+function FleetTable({ list }: { list: { r: RobotSim; f: Finding | undefined; sev: Severity }[] }) {
   const sort = useLocal((s) => s.fleetSort);
   const sortBy = useLocal((s) => s.sortFleetBy);
-  const ops = getOps();
+  const ops = opsOrNull();
   const rows = [...list].sort((a, b) => {
-    const va = sortValue(a, sort.key);
-    const vb = sortValue(b, sort.key);
+    const va = sortValue(a.r, sort.key);
+    const vb = sortValue(b.r, sort.key);
     if (typeof va === 'string' && typeof vb === 'string') return va.localeCompare(vb) * sort.dir;
     const na = Number.isFinite(va as number) ? (va as number) : -Infinity;
     const nb = Number.isFinite(vb as number) ? (vb as number) : -Infinity;
     return (na - nb) * sort.dir;
   });
   return (
-    <div className="card card--flush ftable-wrap">
+    <div className="ftable-wrap">
       <table className="ftable">
         <thead>
           <tr>
             {COLS.map((c) => (
               <th
                 key={c.key}
+                scope="col"
                 className={cx(c.right && 'ta-r', sort.key === c.key && 'is-sorted')}
                 aria-sort={sort.key === c.key ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}
               >
@@ -294,64 +313,86 @@ function FleetTable({ list }: { list: RobotSim[] }) {
                 </button>
               </th>
             ))}
-            <th>Open finding</th>
+            <th scope="col" className="ftable__plain">
+              Open finding
+            </th>
           </tr>
         </thead>
         <tbody>
-          {rows.map((r) => {
-            const h = safe(() => ops.robotHealth(r.id), NaN);
-            const m = MODE[r.state.mode];
-            const f = worstFinding(r);
+          {rows.map(({ r, f, sev }) => {
+            const h = ops ? safe(() => ops.robotHealth(r.id), NaN) : NaN;
             const hot = hottest(r);
             const s = r.state;
+            const load = maxLoad(r);
+            const lt = loadTone(load);
             const eDev = devFrac(s.cycleEnergyWh, s.cycleEnergyExpectedWh);
             const firstCycle = s.task.cycles < 1 || !(s.cycleTimeS > 0);
+            const href = routeToHash({ page: 'robot', robotId: r.id, tab: 'summary' });
             return (
               <tr
                 key={r.id}
+                className={cx(sev.tone && `ftable__row--${sev.tone}`)}
                 onClick={() => goRobot(r.id, 'summary')}
                 onMouseEnter={() => useUi.getState().setHover(r.id)}
                 onMouseLeave={() => useUi.getState().setHover(null)}
               >
                 <td>
-                  <span className="ftable__id mono">{r.id}</span>
-                  <span className="ftable__name">
-                    {robotShort(r)}
-                    <span className="ftable__model">{r.spec.displayName}</span>
-                  </span>
+                  <a
+                    className="ftable__robot"
+                    href={href}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (plainClick(e)) goRobot(r.id, 'summary');
+                    }}
+                  >
+                    <span className="ftable__name">{robotShort(r)}</span>
+                    <span className="ftable__id mono">{r.id}</span>
+                    <span className="ftable__model">{modelName(r)}</span>
+                  </a>
                 </td>
                 <td>
-                  <span className={cx('ftable__mode', m.tone !== 'ok' && `t-${m.tone}`)}>
-                    <span className={`dot dot--${m.tone}`} /> {m.label}
-                  </span>
+                  <ModeBadge mode={s.mode} />
                 </td>
                 <td>
                   <span className="ftable__health">
-                    <HealthBar value={h} width={48} />
-                    <span className={cx('num', `t-${healthTone(h)}`)}>{pct(h)}</span>
+                    <HealthBar value={h} width={44} thin />
+                    <span className={cx('num', healthTone(h) !== 'ok' && `t-${healthTone(h)}`)}>{pct(h)}</span>
                   </span>
                 </td>
-                <td className="ta-r num">{pct(maxLoad(r))}</td>
-                <td className={cx('ta-r num', hot.t >= hot.warn && 't-warn')}>
+                <td className={cx('ta-r num', lt && `t-${lt}`)}>{pct(load)}</td>
+                <td className={cx('ta-r num', Number.isFinite(hot.warn) && hot.t >= hot.warn && 't-warn')}>
                   {u(hot.t, 0, '°C')}
-                  {hot.joint >= 0 && <span className="ftable__sub mono"> {r.spec.joints[hot.joint]?.tag}</span>}
+                  {hot.joint >= 0 && <span className="ftable__sub mono">{r.spec.joints[hot.joint]?.tag}</span>}
                 </td>
                 <td className="ta-r num">{powerText(s.powerW)}</td>
                 <td className={cx('ta-r num', !firstCycle && (Math.abs(eDev) > 0.15 ? 't-alert' : Math.abs(eDev) > 0.06 ? 't-warn' : ''))}>
                   {firstCycle ? (
-                    <span className="ftable__sub">first cycle running</span>
+                    <span className="ftable__sub">First cycle</span>
                   ) : (
                     <>
                       {num(s.cycleEnergyWh, 1)}
-                      {NB}Wh <span className="ftable__sub">{dev(s.cycleEnergyWh, s.cycleEnergyExpectedWh)}</span>
+                      {NB}Wh<span className="ftable__sub">{dev(s.cycleEnergyWh, s.cycleEnergyExpectedWh)}</span>
                     </>
                   )}
                 </td>
-                <td className="ta-r num">
-                  {firstCycle ? '–' : u(s.cycleTimeS, 1, 's')} <span className="ftable__sub">/ {num(s.cycleTimeNominalS, 1)}</span>
+                <td
+                  className={cx('ta-r num', !firstCycle && s.cycleTimeNominalS > 0 && s.cycleTimeS > s.cycleTimeNominalS * 1.03 && 't-warn')}
+                  title={`Planned ${u(s.cycleTimeNominalS, 1, 's')}`}
+                >
+                  {firstCycle ? '–' : u(s.cycleTimeS, 1, 's')}
                 </td>
-                <td className={cx('ftable__finding', f && STAGE_ORDER[f.stage] >= 1 && 't-alert')}>
-                  {f ? `${f.title} · ${windowText(f)}` : <span className="muted">–</span>}
+                <td className="ftable__finding">
+                  {f ? (
+                    <span className="ftable__find">
+                      <StageBadge stage={f.stage} />
+                      <span className="ftable__find-text" title={`${f.title}: ${f.diagnosis}`}>
+                        {f.title}
+                        {f.rulHours && f.stage !== 'failed' ? ` · ${windowText(f)}` : ''}
+                      </span>
+                    </span>
+                  ) : (
+                    <span className="ftable__none">None</span>
+                  )}
                 </td>
               </tr>
             );

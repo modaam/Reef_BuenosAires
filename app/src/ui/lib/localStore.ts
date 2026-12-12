@@ -27,7 +27,6 @@ interface LocalUi {
   scenarioTargets: Record<string, ScenarioTarget>;
   toasts: Toast[];
   /** Bumped when a new finding arrives (for the bell pulse). */
-  findingPulse: number;
   /** Fleet page: filter tab, cards / table, table sort. */
   fleetFilter: FleetFilter;
   fleetView: FleetView;
@@ -53,7 +52,7 @@ let toastSeq = 0;
 
 const SIDEBAR_KEY = 'ayna.sidebar.collapsed';
 
-/** The saved choice; without one, narrow windows start collapsed. Storage can be unavailable (private mode). */
+/** The saved choice; without one the sidebar starts expanded (labels visible). Storage can be unavailable (private mode). */
 function initialSidebarCollapsed(): boolean {
   try {
     const v = window.localStorage.getItem(SIDEBAR_KEY);
@@ -62,7 +61,7 @@ function initialSidebarCollapsed(): boolean {
   } catch {
     /* no storage */
   }
-  return typeof window !== 'undefined' && window.innerWidth < 1360;
+  return false;
 }
 
 export const useLocal = create<LocalUi>((set) => ({
@@ -70,7 +69,6 @@ export const useLocal = create<LocalUi>((set) => ({
   findingsMenuOpen: false,
   scenarioTargets: {},
   toasts: [],
-  findingPulse: 0,
   fleetFilter: 'all',
   fleetView: 'cards',
   fleetSort: { key: 'id', dir: 1 },
@@ -98,7 +96,6 @@ export const useLocal = create<LocalUi>((set) => ({
   pushToast: (t) =>
     set((s) => ({
       toasts: [...s.toasts.filter((x) => x.findingId !== t.findingId), { ...t, id: ++toastSeq, at: performance.now() }].slice(-3),
-      findingPulse: s.findingPulse + 1,
     })),
   dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
   setFleetFilter: (fleetFilter) => set({ fleetFilter }),

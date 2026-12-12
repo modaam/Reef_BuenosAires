@@ -1,5 +1,6 @@
-/* Tone utilities — imported last so they win over component colours of equal specificity. */
-/* Tone text */
+/* Tone utilities: imported last so they win over component colours of equal specificity.
+   Text tones use each status's ink (AA on white and on its own fill); fills use the solid. */
+/* Healthy values stay neutral; colour is for what is out of band. */
 .t-ok {
   color: var(--ink);
 }
@@ -7,17 +8,17 @@
   color: var(--ink-2);
 }
 .t-warn {
-  color: var(--amber-ink);
+  color: var(--watch-ink);
 }
 .t-alert {
-  color: var(--orange);
+  color: var(--alert-ink);
 }
 .t-stop,
 .micro.t-stop {
-  color: var(--red-ink);
+  color: var(--stop-ink);
 }
 .t-twin {
-  color: var(--blue);
+  color: var(--blue-ink);
 }
 .t-info {
   color: var(--ink-2);
@@ -26,28 +27,30 @@
   color: var(--ink-3);
 }
 .micro.t-alert {
-  color: var(--orange);
+  color: var(--alert-ink);
 }
 .micro.t-warn {
-  color: var(--amber-ink);
+  color: var(--watch-ink);
 }
 .micro.t-ok {
-  color: var(--green);
+  color: var(--ok-ink);
 }
 
 /* Tone fills (bars) */
-.t-bg-ok,
-.t-bg-ink {
-  background: var(--accent);
+.t-bg-ok {
+  background: var(--ok);
 }
-.t-bg-warn {
+.t-bg-ink {
   background: var(--ink-2);
 }
+.t-bg-warn {
+  background: var(--watch);
+}
 .t-bg-alert {
-  background: var(--orange);
+  background: var(--alert);
 }
 .t-bg-stop {
-  background: var(--ink);
+  background: var(--stop);
 }
 .t-bg-off,
 .t-bg-info {
@@ -55,4 +58,17 @@
 }
 .t-bg-twin {
   background: var(--blue);
+}
+
+/* Screen-reader only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

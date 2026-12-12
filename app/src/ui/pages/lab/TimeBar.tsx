@@ -6,7 +6,7 @@ import { useRef } from 'react';
 import { useTick } from '../../../app/runtime';
 import { NB, elapsed, num } from '../../lib/format';
 import { C } from '../../lib/theme';
-import { StableRange, decimalsFor, dot, hairline, label, niceStep, spreadLabels, ticks, useChartCanvas } from '../../charts/core';
+import { StableRange, TWIN_DASH, decimalsFor, dot, hairline, label, niceStep, spreadLabels, ticks, useChartCanvas } from '../../charts/core';
 import { IconReset } from '../../components/Icons';
 import { Button, Seg, cx } from '../../components/Primitives';
 import { useLab, useLabRev } from './context';
@@ -51,7 +51,7 @@ export function TimeBar() {
       <div className="lab-time__clock">
         <span className="micro">Lab time</span>
         <span className="lab-time__v">{elapsed(h)}</span>
-        <span className="lab-time__sub mono">{busy ?? `${num(h, h < 10 ? 2 : 0)}${NB}h of running`}</span>
+        <span className="lab-time__sub">{busy ?? `${num(h, h < 10 ? 2 : 0)}${NB}h of running`}</span>
       </div>
       <div className="lab-time__jumps">
         <span className="micro">Jump ahead</span>
@@ -73,7 +73,7 @@ export function TimeBar() {
             onChange={(v) => ctx.view.setState({ chartQty: v })}
             options={(Object.keys(QTY) as ChartQty[]).map((k) => ({ value: k, label: QTY[k].label }))}
           />
-          <span className="lab-time__key mono">
+          <span className="lab-time__key">
             <span className="lab-key__t">test</span>
             <span className="lab-key__b">baseline</span>
           </span>
@@ -153,6 +153,8 @@ function SlowChart({ qty }: { qty: ChartQty }) {
         g.save();
         g.strokeStyle = col;
         g.lineWidth = lw;
+        // The baseline (the twin) is dashed blue, so a blue line never reads as a link.
+        if (key === 'base') g.setLineDash(TWIN_DASH);
         g.lineJoin = 'round';
         g.beginPath();
         let started = false;
@@ -181,10 +183,12 @@ function SlowChart({ qty }: { qty: ChartQty }) {
         y1 - 2,
       );
       const cols = [C.ink, C.blue];
+      // Values are text: the baseline's in tertiary ink, never blue.
+      const texts = [C.ink, C.faint];
       ends.forEach((v, i) => {
         if (!Number.isFinite(v)) return;
         dot(g, x1, y(v), 2, cols[i]);
-        label(g, `${num(v, meta.dp)} ${meta.unit}`, x1 + 6, ys[i], { color: cols[i] });
+        label(g, `${num(v, meta.dp)} ${meta.unit}`, x1 + 6, ys[i], { color: texts[i] });
       });
     },
     2,

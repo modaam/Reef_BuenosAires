@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import type { ComponentKind } from '../../sim/contract';
 import type { JointMotion, JointPlan } from './explode';
 import { buildPiece, cableConnectorGeometry, cableGeometry, partEdges, proxyCylinder, type Angles, type BuiltPiece } from './parts';
-import { ORANGE, ORANGE_RED, PAPER, TONES, TWIN, makeGhostMaterial, twinShade, noRaycast, type Tone } from './look';
+import { AMBER, ORANGE, PAPER, RED, TONES, TWIN, makeGhostMaterial, twinShade, noRaycast, type Tone } from './look';
 
 export interface ViewWeights {
   /** 0…1 blend weights of the twin and heat looks. */
@@ -16,7 +16,7 @@ export interface ViewWeights {
 }
 
 export interface KindState {
-  /** 0 = healthy, 1 = degraded (pulsing orange), 2 = failed (solid orange-red). */
+  /** Severity: 0 healthy, 1 watch or wearing (amber), 2 degrading (orange), 3 critical or failed (red). Steady colours, no pulse. */
   alert: number;
   /** 0…1 dimming when another component is selected. */
   dim: number;
@@ -33,8 +33,9 @@ interface MatEntry {
 const _c = new THREE.Color();
 let sleeveGeo: THREE.BufferGeometry | null = null;
 const _paper = new THREE.Color(PAPER);
+const _amber = new THREE.Color(AMBER);
 const _orange = new THREE.Color(ORANGE);
-const _orangeRed = new THREE.Color(ORANGE_RED);
+const _red = new THREE.Color(RED);
 const _black = new THREE.Color(0, 0, 0);
 
 /** Raycast gate for picking proxies: only hit while the owning piece is open. */
@@ -221,7 +222,6 @@ export class JointInternals {
     }
 
     // colours
-    const pulse = 0.5 + 0.5 * Math.sin(time * Math.PI * 1.1);
     this.mats.forEach((e) => {
       const st = kinds(e.kind);
       const c = e.mat.color.copy(e.base);
@@ -233,9 +233,10 @@ export class JointInternals {
       let metal = TONES[e.tone].metalness * (1 - plain);
       let rough = TONES[e.tone].roughness + (0.55 - TONES[e.tone].roughness) * plain;
       if (st.alert > 0) {
-        const failed = st.alert >= 2;
-        c.lerp(failed ? _orangeRed : _orange, failed ? 1 : 0.72 + 0.2 * pulse);
-        e.mat.emissive.copy(failed ? _orangeRed : _orange).multiplyScalar(failed ? 0.42 : 0.12 + 0.3 * pulse);
+        const severe = st.alert >= 3;
+        const col = severe ? _red : st.alert >= 2 ? _orange : _amber;
+        c.lerp(col, severe ? 1 : 0.85);
+        e.mat.emissive.copy(col).multiplyScalar(severe ? 0.42 : 0.26);
         metal *= 0.3;
         rough = 0.5;
       } else e.mat.emissive.copy(_black);

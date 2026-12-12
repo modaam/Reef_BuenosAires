@@ -30,7 +30,7 @@ export function Twin() {
           <RobotStage robotId={testId} ghostRobotId={ghost ? baseId : null} />
         </Guard>
         <ViewControls />
-        <div className="lab-stage__legend mono">
+        <div className="lab-stage__legend">
           <span className="lab-stage__lt">Test copy</span>
           {ghost && <span className="lab-stage__lb">Baseline · ghost</span>}
         </div>
@@ -140,7 +140,7 @@ function StatusStrip() {
   return (
     <div className={cx('lab-status', stopped && 'is-stop', st.mode === 'reduced' && 'is-reduced', off && 'is-off')}>
       <div className="lab-status__main">
-        <span className="lab-status__mode">
+        <span className={cx('lab-status__mode chip', `chip--${m.tone}`)}>
           <Dot tone={m.tone} />
           <span className="lab-status__word">{m.label}</span>
         </span>
@@ -151,7 +151,7 @@ function StatusStrip() {
           </span>
         )}
         {!stopped && (
-          <span className="lab-status__speed mono">
+          <span className="lab-status__speed">
             controller speed{' '}
             <b className={cx(st.speedScale < 0.97 && 't-warn')}>
               {num(st.speedScale * 100, 0)}
@@ -164,7 +164,7 @@ function StatusStrip() {
             <Code key={c.code} code={c.code} text={c.text} />
           ))}
         </span>
-        <span className="lab-status__base mono" title="The untouched baseline copy">
+        <span className="lab-status__base" title="The untouched baseline copy">
           <span className="lab-status__bdot" />
           baseline {bm.short.toLowerCase()}
         </span>
@@ -191,8 +191,8 @@ function Drawer() {
     <div className={cx('lab-drawer', open && 'is-open')}>
       <button type="button" className="lab-drawer__head" onClick={() => ctx.view.setState({ traces: !open })} aria-expanded={open}>
         <span className="micro">Live traces · test vs baseline</span>
-        <span className="lab-drawer__meta mono">{joint >= 0 ? ctx.m.spec.joints[joint].tag : 'all joints'} · 10 s</span>
-        <span className="lab-drawer__log mono">{n ? `${n} controller event${n > 1 ? 's' : ''}` : 'no controller events'}</span>
+        <span className="lab-drawer__meta">{joint >= 0 ? ctx.m.spec.joints[joint].tag : 'all joints'} · 10 s</span>
+        <span className="lab-drawer__log">{n ? `${n} controller event${n > 1 ? 's' : ''}` : 'no controller events'}</span>
         <IconChevronDown size={14} className="lab-drawer__chev" />
       </button>
       {open && (
@@ -254,8 +254,8 @@ function EventLog() {
             const sev = e.pe?.severity ?? (e.raw.kind === 'stop' ? 'alarm' : e.raw.kind === 'warning' ? 'warning' : 'info');
             return (
               <li key={e.id} className={cx('lab-log__row', `is-${sev}`)} title={e.pe?.detail}>
-                <span className="lab-log__time mono">{elapsed(e.labH)}</span>
-                <span className={cx('lab-log__who mono', e.who === 'baseline' && 't-twin')}>{e.who === 'test' ? 'test' : 'base'}</span>
+                <span className="lab-log__time">{elapsed(e.labH)}</span>
+                <span className="lab-log__who">{e.who === 'test' ? 'test' : 'base'}</span>
                 <span className="lab-log__text">
                   <span className="lab-log__t">{e.pe ? e.pe.title.replace(/^(LAB:[^·]*|Test copy|Baseline copy|Lab test|Lab baseline)\s*·\s*/i, '') : e.raw.reason}</span>
                   {e.pe?.detail && <span className="lab-log__d">{e.pe.detail}</span>}

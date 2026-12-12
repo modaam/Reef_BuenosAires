@@ -1,88 +1,100 @@
-/* Ayna design tokens — light blue shell, near-white page, white square cards, near-black text. Blue, white,
-   grey and near-black only; green / amber / red appear only as small state signals (dots, rings, edges). */
-/* Colour. No black anywhere: text is deep navy, the shell is light blue. `.menu`, `.keys__panel` and
-   `.toasts` sit inside the shell but are white surfaces, so they restate the page set. */
-:root,
-.menu,
-.keys__panel,
-.toasts {
-  --paper: #f4f8fc;
-  --paper-2: #e9f0f8;
-  --paper-3: #dce6f2;
-  --panel: #ffffff;
-  --ink: #1b2a41;
-  --ink-2: #5b6b82;
-  --ink-3: #6f7e94;
-  --rule: #d5e0ec;
-  --rule-soft: #e6edf5;
-  --grey: #b3c0d1;
-
-  /* Accent (azzurro): primary buttons, links, active states, progress bars and the twin. */
-  --blue: #1f78d1;
-  --blue-ink: #1a66b5;
-  --blue-pale: #eaf3fc;
-  --blue-line: rgba(31, 120, 209, 0.32);
-  --accent: var(--blue);
-  --accent-hover: #1a66b5;
-
-  /* The palette is blue, white, grey and near-black only. What used to be orange (the flagged part)
-     is the accent; the tints and text colours of the states are neutral. */
-  --orange: var(--blue);
-  --orange-ink: var(--blue-ink);
-  --orange-pale: var(--blue-pale);
-  --orange-line: var(--blue-line);
-
-  /* State colour survives only in small signals: dots, a tile's ring, a card's left edge. */
-  --red: #e5484d;
-  --red-ink: var(--ink);
-  --red-pale: var(--paper);
-  --red-line: var(--rule);
-  --green: #2fa36b;
-  --green-ink: var(--ink);
-  --green-pale: var(--paper);
-  --amber: #e8a23a;
-  --amber-ink: var(--ink);
-  --amber-pale: var(--paper);
-  --amber-line: var(--rule);
-
-  /* Restated in every colour scope: a var() inside a custom property resolves where it is declared. */
-  --hair: 1px solid var(--rule);
-  --hair-soft: 1px solid var(--rule-soft);
-  --focus-ring: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--blue);
-  color: var(--ink);
-}
-
-/* The shell (sidebar and top bar): light blue, same token names. */
-.sidebar,
-.topbar {
-  --panel: #e3edf8;
-  --paper: #d7e4f3;
-  --paper-2: #cbdbee;
-  --paper-3: #bfd1e8;
-  --rule: #c3d3e6;
-  --rule-soft: #d3dfee;
-  --hair: 1px solid var(--rule);
-  --hair-soft: 1px solid var(--rule-soft);
-  --focus-ring: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--blue);
-  color: var(--ink);
-}
-
+/* Ayna design tokens. Light mode only.
+   World: neutral cool-grey shell, one white content panel, hairline borders, no card shadows.
+   Blue is interaction only (actions, links, selection, focus) and the twin. Status has its own scale:
+   ok (green) · watch (amber) · alert (orange, degrading / flagged part) · stop (red, stopped, critical, failed).
+   Contrast: --ink-3 on white 5.0:1, on --paper 4.7:1, on --shell 4.55:1; never put it on --paper-2 or darker. */
 :root {
-  /* Type */
-  --font-sans: 'Instrument Sans Variable', system-ui, -apple-system, sans-serif;
-  /* Labels and numbers use the sans font. Monospace is only for real codes and IDs (`--font-code`). */
+  /* Surfaces */
+  --shell: #f3f4f6; /* sidebar and the frame around the content panel */
+  --page: #ffffff; /* the content panel */
+  --panel: #ffffff; /* cards, menus, drawers */
+  --paper: #f7f8fa; /* subtle fill: table heads, hovered rows, wells */
+  --paper-2: #eff1f4; /* hover on a fill, pressed */
+  --paper-3: #e5e8ec;
+
+  /* Lines */
+  --rule: #e3e6ea;
+  --rule-soft: #eceef1;
+  --rule-strong: #d0d5dc;
+  --grey: #b8bfc9; /* disabled marks */
+  --bar: #9aa3b0; /* healthy bars: neutral, so only out-of-band values take colour */
+
+  /* Text */
+  --ink: #171b22;
+  --ink-2: #4b5361;
+  --ink-3: #667080;
+  --ink-inv: #ffffff;
+
+  /* Accent: brand blue. Fills use the deeper tone so white text passes AA (5.2:1). */
+  --blue: #1f78d1; /* brand mark, focus, the twin, charts */
+  --accent: #1b6ec2;
+  --accent-hover: #175fa8;
+  --blue-ink: #1a66b5; /* links and selected text */
+  --blue-pale: #e8f1fb; /* selected rows and options */
+  --blue-line: rgba(31, 120, 209, 0.32);
+
+  /* Status scale: solid (dots, bars, rings), ink (text, AA on white and on its fill), fill (badge / row tint), line (border). */
+  --ok: #1e9e57;
+  --ok-ink: #13723f;
+  --ok-fill: #e9f6ee;
+  --ok-line: #bfe3cc;
+  --watch: #e09a1a;
+  --watch-ink: #8a5a06;
+  --watch-fill: #fdf4e1;
+  --watch-line: #f2d9a6;
+  --alert: #e5600f;
+  --alert-ink: #b03d0a;
+  --alert-fill: #fdede3;
+  --alert-line: #f6c9ae;
+  --stop: #d92d2d;
+  --stop-ink: #b42323;
+  --stop-fill: #fdecec;
+  --stop-line: #f4c4c4;
+
+  /* Legacy names, kept so older selectors resolve to the scale above. */
+  --green: var(--ok);
+  --green-ink: var(--ok-ink);
+  --green-pale: var(--ok-fill);
+  --green-line: var(--ok-line);
+  --amber: var(--watch);
+  --amber-ink: var(--watch-ink);
+  --amber-pale: var(--watch-fill);
+  --amber-line: var(--watch-line);
+  --orange: var(--alert);
+  --orange-ink: var(--alert-ink);
+  --orange-pale: var(--alert-fill);
+  --orange-line: var(--alert-line);
+  --red: var(--stop);
+  --red-ink: var(--stop-ink);
+  --red-pale: var(--stop-fill);
+  --red-line: var(--stop-line);
+
+  --hair: 1px solid var(--rule);
+  --hair-soft: 1px solid var(--rule-soft);
+  --focus-ring: 0 0 0 2px var(--page), 0 0 0 4px var(--blue);
+  color: var(--ink);
+
+  /* Type: Geist for everything; Geist Mono only for real codes and IDs. Numbers use tabular figures. */
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: var(--font-sans);
-  --font-code: 'DM Mono', ui-monospace, Menlo, monospace;
-  --fs-micro: 10px;
-  --fs-xs: 11px;
-  --fs-s: 12px;
-  --fs-m: 13px;
-  --fs-l: 15px;
+  --font-code: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+  /* Fixed scale, 12 px floor. micro and xs are the same size on purpose: hierarchy at the small end comes from weight and colour. */
+  --fs-micro: 12px;
+  --fs-xs: 12px;
+  --fs-s: 13px;
+  --fs-m: 14px;
+  --fs-l: 16px;
   --fs-xl: 18px;
   --fs-2xl: 22px;
   --fs-3xl: 28px;
-  --fs-4xl: 36px;
+  --fs-4xl: 32px;
+  --lh-tight: 1.2;
+  --lh: 1.45;
   --track-micro: 0;
+  --track-head: -0.015em;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semi: 600;
 
   /* Space (4 px grid) */
   --s1: 4px;
@@ -93,33 +105,52 @@
   --s6: 24px;
   --s8: 32px;
   --s10: 40px;
+  --s12: 48px;
 
-  /* Shape */
-  /* Square cards, panels and tiles with a thin border; small controls keep 4px. */
+  /* Shape: one rule. Status badges are pills; small controls 6 px; buttons, inputs and menus 8 px; cards and panels 12 px. */
   --r1: 6px;
   --r2: 8px;
-  --r3: 10px;
-  --r-card: 10px;
-  --shadow-card: none;
+  --r3: 12px;
+  --r-card: 12px;
+  --r-pill: 999px;
 
-  /* Motion */
-  --ease: cubic-bezier(0.2, 0, 0, 1);
+  /* Elevation: cards use a border only. Shadows are for things that float above the page. */
+  --shadow-card: none;
+  --shadow-raise: 0 1px 2px rgba(16, 24, 40, 0.05), 0 4px 12px -4px rgba(16, 24, 40, 0.1);
+  --shadow-pop: 0 0 0 1px rgba(16, 24, 40, 0.06), 0 4px 8px -2px rgba(16, 24, 40, 0.08), 0 16px 32px -8px rgba(16, 24, 40, 0.14);
+  --shadow-drawer: 0 0 0 1px rgba(16, 24, 40, 0.06), 0 24px 48px -12px rgba(16, 24, 40, 0.2);
+
+  /* Motion: strong ease-out to enter, ease-in-out to move on screen, the drawer curve for sheets. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease: var(--ease-out);
   --t1: 120ms;
   --t2: 180ms;
   --t3: 240ms;
+  --t-drawer: 320ms;
+  --press: scale(0.97);
+
+  /* Layers */
+  --z-sticky: 10;
+  --z-drawer: 30;
+  --z-menu: 40;
+  --z-toast: 50;
+  --z-modal: 60;
 
   /* Layout */
   --topbar-h: 52px;
-  --sidebar-w: 212px;
-  --page-pad: 28px;
-  --gap: 20px;
+  --sidebar-w: 232px;
+  --rail-w: 56px;
+  --shell-gap: 8px;
+  --page-pad: 32px;
+  --gap: 16px;
   --pad-x: 20px;
 }
 
 @media (max-width: 1360px) {
   :root {
+    --page-pad: 24px;
     --pad-x: 16px;
-    --page-pad: 22px;
-    --gap: 16px;
   }
 }

@@ -1,7 +1,7 @@
 /** Plain-English words for every state the simulation can be in. */
 import type { ComponentKind, Finding, FindingStage, ProcedureStep, RobotMode, ScenarioGroup, StopReason, WorkOrderStatus } from '../../sim/contract';
 
-/** `stop` (red) is only for stopped / faulted robots; `alert` (orange) is the part flagged by diagnosis; `warn` is amber. */
+/** Status scale (tokens.css): `ok` green, `warn` amber (watch), `alert` orange (degrading, the flagged part), `stop` red (stopped or faulted robot, critical or failed part). `info`/`twin` are blue, `off` grey. */
 export type Tone = 'ok' | 'warn' | 'alert' | 'stop' | 'info' | 'off' | 'twin';
 
 export const MODE: Record<RobotMode, { label: string; short: string; tone: Tone }> = {
@@ -90,9 +90,9 @@ export const WEAR_SIGNS: Record<ComponentKind, string[]> = {
 
 export const STAGE: Record<FindingStage, { label: string; tag: string; tone: Tone }> = {
   watch: { label: 'Watch', tag: 'Early sign · under watch', tone: 'warn' },
-  degrading: { label: 'Degrading', tag: 'Degradation detected · failure predicted', tone: 'alert' },
-  critical: { label: 'Critical', tag: 'Critical · failure close', tone: 'alert' },
-  failed: { label: 'Failed', tag: 'Failed · needs repair now', tone: 'alert' },
+  degrading: { label: 'Degrading', tag: 'Degrading · failure predicted', tone: 'alert' },
+  critical: { label: 'Critical', tag: 'Critical · failure close', tone: 'stop' },
+  failed: { label: 'Failed', tag: 'Failed · repair now', tone: 'stop' },
 };
 
 export const STAGE_ORDER: Record<FindingStage, number> = { watch: 0, degrading: 1, critical: 2, failed: 3 };
@@ -137,7 +137,8 @@ export function healthTone(h: number): Tone {
   if (!Number.isFinite(h)) return 'off';
   if (h >= 0.85) return 'ok';
   if (h >= 0.6) return 'warn';
-  return 'alert';
+  if (h >= 0.25) return 'alert';
+  return 'stop';
 }
 
 export function healthWord(h: number): string {

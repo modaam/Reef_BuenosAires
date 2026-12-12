@@ -7,9 +7,8 @@
  * damage=A2:2:gearbox:0.85, cool=A4:2:0.15, ts=1800 (sim seconds per real second)
  * window.__harness: { page(n) } switches the "switch" layout's page (stress test).
  */
-import '@fontsource-variable/instrument-sans';
-import '@fontsource/dm-mono/400.css';
-import '@fontsource/dm-mono/500.css';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
 import { StrictMode, useEffect, useState, type CSSProperties } from 'react';
 import { createRoot } from 'react-dom/client';
 import { getEngine, getOps, startRuntime, useRuntimeStatus } from '../../app/runtime';
@@ -59,7 +58,7 @@ void startRuntime().then(() => {
 });
 
 const card: CSSProperties = { background: '#fff', border: '1px solid #DEDCD3', borderRadius: 4, padding: 10, display: 'flex', flexDirection: 'column', gap: 8 };
-const mono: CSSProperties = { fontFamily: "'DM Mono', monospace", fontSize: 11, color: '#6B6A63' };
+const mono: CSSProperties = { fontFamily: "'Geist Mono Variable', monospace", fontSize: 11, color: '#6B6A63' };
 
 function Chrome({ children, title }: { children: React.ReactNode; title: string }) {
   return (
