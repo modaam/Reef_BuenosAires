@@ -4,35 +4,22 @@
  */
 import { memo, useMemo } from 'react';
 import { useTick } from '../../../app/runtime';
-import { useUi } from '../../../app/uiStore';
 import { AskChips, AskInput } from '../../ask/AskDrawer';
 import { buildAskContext } from '../../ask/context';
 import { suggestQuestions } from '../../ask/provider';
 import { useAsk } from '../../ask/store';
 import { DiagnoseCard, MachineGrid, PlantCard, PlantPowerCard, WatchList, attentionCount, modeCounts } from '../../blocks/plant';
-import { Button } from '../../components/Primitives';
 import { DEMO_USER_NAME } from '../../lib/demo';
 import { robots, useRevision } from '../../lib/sim';
 
 /** "Hi Marco, all 8 robots are running." / "Hi Marco, 1 robot needs attention." */
-function greeting(): { text: string; healthy: boolean } {
+function greeting(): string {
   const c = modeCounts(robots());
   const need = attentionCount();
   const moving = c.running + c.reduced;
-  if (need > 0)
-    return {
-      text: `Hi ${DEMO_USER_NAME}, ${need} ${need === 1 ? 'robot needs' : 'robots need'} attention.`,
-      healthy: false,
-    };
-  if (moving === c.total)
-    return {
-      text: `Hi ${DEMO_USER_NAME}, all ${c.total} robots are running.`,
-      healthy: true,
-    };
-  return {
-    text: `Hi ${DEMO_USER_NAME}, ${moving} of ${c.total} robots are running.`,
-    healthy: true,
-  };
+  if (need > 0) return `Hi ${DEMO_USER_NAME}, ${need} ${need === 1 ? 'robot needs' : 'robots need'} attention.`;
+  if (moving === c.total) return `Hi ${DEMO_USER_NAME}, all ${c.total} robots are running.`;
+  return `Hi ${DEMO_USER_NAME}, ${moving} of ${c.total} robots are running.`;
 }
 
 /** Ask AI bar, docked at the bottom of the page: a wide input with three questions chosen from the present state; both open the conversation panel. */
@@ -44,7 +31,10 @@ const AskBar = memo(function AskBar() {
   return (
     <section className="askbar" aria-label="Ask AI">
       <AskChips questions={questions} onAsk={submit} />
-      <AskInput onAsk={submit} />
+      <div className="askbar__row">
+        <span className="askorb" aria-hidden="true" />
+        <AskInput onAsk={submit} />
+      </div>
     </section>
   );
 });
@@ -57,12 +47,7 @@ export function OverviewPage() {
     <div className="page">
       <div className="page page--scroll">
         <header className="greet">
-          <h1 className="greet__title">{g.text}</h1>
-          {g.healthy && (
-            <Button variant="secondary" onClick={() => useUi.getState().setScenariosOpen(true)}>
-              Try a failure scenario
-            </Button>
-          )}
+          <h1 className="greet__title">{g}</h1>
         </header>
 
         <div className="ov">

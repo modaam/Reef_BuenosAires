@@ -11,8 +11,8 @@ import { TrendChart } from '../charts/TrendChart';
 import { NB, dev, lcFirst, money, num, pct } from '../lib/format';
 import { goJoint, goMaintenance, goRobot, goToFinding } from '../lib/nav';
 import { plantSeries, type PlantSignal } from '../lib/plantHistory';
-import { cycleResidual, jointLabel, robotShort, robots, sortFindings, useRevision } from '../lib/sim';
-import { STAGE_ORDER, type Tone } from '../lib/words';
+import { cycleResidual, jointLabel, lineShort, robotShort, robots, sortFindings, useRevision } from '../lib/sim';
+import { PROGRAM, STAGE_ORDER, type Tone } from '../lib/words';
 import { Card, Dot, Micro, cx } from '../components/Primitives';
 import { predictText } from './findings';
 import { statusText } from './robot';
@@ -87,6 +87,12 @@ function RobotTile({ r, f, st }: { r: RobotSim; f: Finding | undefined; st: Tile
         <span className="mtile__state">
           <Dot tone={st.tone} />
           {st.word}
+        </span>
+        <span className="mtile__info">
+          {r.spec.brand} {r.spec.displayName}
+        </span>
+        <span className="mtile__info">
+          {lineShort(r.lineId)} · {PROGRAM[r.state.task.program] ?? r.state.task.program}
         </span>
       </div>
     </article>
@@ -300,6 +306,11 @@ export function DiagnoseCard() {
               Largest gap: {robotShort(gap.robot)} {jointLabel(gap.robot, gap.joint)}, current {pct(Math.min(gap.gap, 1))} off its twin.
             </p>
           )}
+        </div>
+        <div className="pcard__side">
+          <button type="button" className="btn btn--primary pcard__btn" onClick={() => goMaintenance()}>
+            Open diagnosis
+          </button>
         </div>
       </section>
     );
