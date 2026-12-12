@@ -137,7 +137,7 @@ npx vercel deploy --prod
 
 ## Engineering and validation
 
-Reef's numbers come from a physics engine that was built layer by layer, calibrated against several sources, and tested until the behaviour held up.
+Ayna's numbers come from a physics engine that was built layer by layer, calibrated against several sources, and tested until the behaviour held up.
 
 ### How the engine was built
 
