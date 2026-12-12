@@ -156,6 +156,6 @@ Licence texts and attribution for the meshes are in `app/public/models/*/LICENSE
 
 ## Licence
 
-Copyright © 2026 Reef. All rights reserved.
+Copyright © 2026 Mobin Piri. All rights reserved.
 
 This repository is private and proprietary. No part of it may be copied, used or distributed without written permission from the owner. The third-party material listed above remains under its own licences.
