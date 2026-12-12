@@ -95,242 +95,242 @@
 }
 
 /* ── Overview ── */
-/* Problem first: status headline, Diagnose, Robots, then Predict beside Plant. Overview blocks live in blocks/plant.tsx. */
-
-/* Sections: a 16 px title with an optional quiet note on the right; more space above a section than inside it. */
-.ov > .ovsec + .ovsec,
-.ov > .ovsec + .ov__pair {
-  margin-top: 32px;
+/* One screen: headline; the eight robots (live 3D) with Diagnose and Predict beside them; two smaller
+   cards below (Plant, Plant power). The grid fills the page height, so nothing scrolls on a laptop or
+   desktop; on a short window the rows keep a usable minimum and the page scrolls. Blocks: blocks/plant.tsx. */
+.ov {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 16px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px var(--page-pad) 20px;
 }
-.ovsec {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.ovsec__head {
+.ov__head {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 4px 14px;
 }
-.ovsec__meta {
-  font-size: var(--fs-s);
-  color: var(--ink-2);
-  white-space: nowrap;
+.ov__head .pagehead__sub {
+  margin-top: 0;
 }
+.ov__main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(340px, 1fr);
+  gap: 16px;
+  min-height: 420px;
+}
+.ov__side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  min-width: 0;
+}
+.ov__foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+@media (max-width: 1099px) {
+  .ov__main,
+  .ov__foot {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ov__main {
+    min-height: 0;
+  }
+}
+
 .ovcard {
   min-width: 0;
   background: var(--panel);
   border: 1px solid var(--rule);
   border-radius: var(--r-card);
 }
-.ovcard--flush {
+.ovcard > .empty {
+  padding: 12px 16px 16px;
+}
+/* A card with its own header: 14 px semibold title, a badge or a quiet note, an action on the right. */
+.ovpanel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   overflow: clip;
 }
-.ovcard > .empty {
-  padding: 16px 20px;
-}
-
-/* Diagnose: one panel per robot that needs attention. Picture left (the flagged part ringed), facts right. */
-.attnlist {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.attn {
-  display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
-  gap: 20px;
-  padding: 16px;
-  background: var(--panel);
-  border: 1px solid var(--rule);
-  border-radius: var(--r-card);
-}
-.attn--warn {
-  border-color: var(--watch-line);
-}
-.attn--alert {
-  border-color: var(--alert-line);
-}
-.attn--stop {
-  border-color: var(--stop-line);
-}
-.attn__pic {
-  position: relative;
-  width: 280px;
-  height: 180px;
-  border-radius: var(--r2);
-  border: 1px solid var(--rule-soft);
-  background: var(--paper);
-  overflow: hidden;
-}
-.attn__body {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-/* Name, state and severity on the left; the two actions on the right; model and line under the name. */
-.attn__head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 2px 16px;
-}
-.attn__title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-  min-width: 0;
-  min-height: 32px;
-}
-.attn__name {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  font-size: var(--fs-l);
-  font-weight: var(--fw-semi);
-  letter-spacing: -0.01em;
-  line-height: 1.3;
-}
-.attn__id {
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-regular);
-  letter-spacing: 0;
-  color: var(--ink-3);
-}
-.attn__badges {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.attn__model {
-  grid-column: 1 / -1;
-  font-size: var(--fs-s);
-  color: var(--ink-2);
-}
-/* The machine state as a word when the severity pill already speaks for the robot. */
-.attn__state {
-  font-weight: var(--fw-medium);
-}
-.attn__facts {
-  display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
-  align-items: baseline;
-  gap: 6px 12px;
-  margin-top: 12px;
-}
-.attn__fact {
-  display: contents;
-}
-.attn__facts dt {
-  font-size: var(--fs-s);
-  color: var(--ink-2);
-}
-.attn__facts dd {
-  min-width: 0;
-  font-size: var(--fs-m);
-  line-height: 1.4;
-  color: var(--ink);
-}
-.attn__part {
-  font-weight: var(--fw-medium);
-}
-.attn__sub {
-  color: var(--ink-2);
-  font-size: var(--fs-s);
-}
-.attn__facts .code {
-  vertical-align: middle;
-}
-.attn__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-}
-/* Every robot after the most urgent one: a smaller picture and the essentials only. */
-.attn--compact {
-  grid-template-columns: 200px minmax(0, 1fr);
-  padding: 12px 16px;
-}
-.attn--compact .attn__pic {
-  width: 200px;
-  height: 128px;
-}
-.attn--compact .attn__name {
-  font-size: var(--fs-m);
-}
-.attn--compact .attn__facts {
-  margin-top: 8px;
-  gap: 4px 12px;
-}
-@media (max-width: 1099px) {
-  .attn {
-    grid-template-columns: 200px minmax(0, 1fr);
-  }
-  .attn__pic {
-    width: 200px;
-    height: 140px;
-  }
-}
-
-/* Diagnose with nothing open: one calm line (and any reading already over its limit). */
-.calmline {
-  padding: 14px 20px;
-}
-.calmline__text {
+.ovpanel__head {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: var(--fs-m);
-  color: var(--ink-2);
-}
-.calmline__icon {
-  display: inline-grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--ok-fill);
-  color: var(--ok-ink);
+  min-height: 48px;
+  padding: 10px 16px;
   flex: none;
 }
-.overlist {
-  margin-top: 10px;
-  border-top: 1px solid var(--rule-soft);
+.ovpanel__title {
+  font-size: var(--fs-m);
+  font-weight: var(--fw-semi);
+  letter-spacing: -0.005em;
+  line-height: 1.3;
 }
-.overlist__row {
+.ovpanel__meta {
+  margin-left: auto;
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.ovpanel__action {
+  margin-left: auto;
+}
+
+/* Robots: four per row (line A on top, line B below), each card a live 3D picture over its name and state. */
+.ogrid {
   display: grid;
-  grid-template-columns: minmax(120px, auto) minmax(0, 1fr) auto;
-  align-items: center;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  min-height: 36px;
-  padding: 0 8px;
-  margin: 0 -8px;
-  border-radius: var(--r1);
-  font-size: var(--fs-s);
+  min-height: 0;
+  min-width: 0;
+}
+@media (max-width: 1099px) {
+  .ogrid {
+    grid-template-rows: repeat(2, 240px);
+  }
+}
+.ogrid__cell {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+.otile {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-card);
   color: var(--ink);
   text-decoration: none;
-  transition: background-color var(--t1) ease;
+  transition:
+    border-color var(--t1) ease,
+    transform 160ms var(--ease-out);
 }
-.overlist__who {
-  font-weight: var(--fw-medium);
-  white-space: nowrap;
+.otile:active {
+  transform: var(--press);
 }
-.overlist__what {
-  min-width: 0;
+/* Narrow cards (laptop widths) drop the short ID so the name and state badge keep one line. */
+.ogrid__cell {
+  container-type: inline-size;
+}
+@container (max-width: 172px) {
+  .otile .robohead__id {
+    display: none;
+  }
+}
+.otile__pic {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 72px;
+  background: var(--paper);
+  border-radius: calc(var(--r-card) - 1px) calc(var(--r-card) - 1px) 0 0;
   overflow: hidden;
-  text-overflow: ellipsis;
+}
+.otile .robohead {
+  flex: none;
+  padding: 8px 12px 2px;
+  border-bottom: 0;
+  border-top: 1px solid var(--rule-soft);
+}
+.otile__health {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px 10px;
+}
+.otile__v {
+  font-size: var(--fs-s);
+  font-weight: var(--fw-medium);
+  text-align: right;
   white-space: nowrap;
 }
-.overlist__row svg {
-  color: var(--ink-3);
+/* A robot with a problem: a status frame, and the name block takes the status tint. */
+.otile--warn {
+  border-color: var(--watch);
+}
+.otile--alert {
+  border-color: var(--alert);
+}
+.otile--stop {
+  border-color: var(--stop);
+}
+.otile--warn .otile__health {
+  background: var(--watch-fill);
+}
+.otile--alert .otile__health {
+  background: var(--alert-fill);
+}
+.otile--stop .otile__health {
+  background: var(--stop-fill);
+}
+.otile--warn .robohead,
+.otile--alert .robohead,
+.otile--stop .robohead {
+  border-top-color: transparent;
+}
+.otile--warn .otile__health,
+.otile--alert .otile__health,
+.otile--stop .otile__health {
+  border-radius: 0 0 calc(var(--r-card) - 1px) calc(var(--r-card) - 1px);
 }
 @media (hover: hover) and (pointer: fine) {
-  .overlist__row:hover {
-    background: var(--paper);
+  .otile:hover {
+    border-color: var(--grey);
+  }
+  .otile--warn:hover,
+  .otile--alert:hover,
+  .otile--stop:hover {
+    border-color: var(--ink-2);
+  }
+}
+/* When a card first turns bad: a ring pulses twice, then the steady frame stays. */
+.otile::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 2px solid transparent;
+  opacity: 0;
+  pointer-events: none;
+}
+.otile--warn::after {
+  border-color: var(--watch);
+}
+.otile--alert::after {
+  border-color: var(--alert);
+}
+.otile--stop::after {
+  border-color: var(--stop);
+}
+.otile.is-fresh::after {
+  animation: tile-attention 620ms var(--ease-out) 2;
+}
+@keyframes tile-attention {
+  0% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  25% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.04);
   }
 }
 
@@ -390,130 +390,138 @@
   color: var(--ink-2);
 }
 
-/* Robots: compact tiles, no pictures; four per row from 1280 px. Problems sort first and slide into place. */
-.otiles {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+/* Diagnose: the most urgent robot, its part, cause, action and code. The border carries its severity. */
+.diag {
+  flex: none;
 }
-@media (max-width: 1279px) {
-  .otiles {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-@media (max-width: 899px) {
-  .otiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-.otiles__slot {
-  display: flex;
-  min-width: 0;
-}
-.otile {
-  position: relative;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  background: var(--panel);
-  border: 1px solid var(--rule);
-  border-radius: var(--r-card);
-  color: var(--ink);
-  text-decoration: none;
-  transition:
-    border-color var(--t1) ease,
-    transform 160ms var(--ease-out);
-}
-.otile .robohead {
-  border-radius: calc(var(--r-card) - 1px) calc(var(--r-card) - 1px) 0 0;
-}
-.otile:active {
-  transform: var(--press);
-}
-.otile--warn {
-  border-color: var(--watch-line);
-}
-.otile--alert {
-  border-color: var(--alert-line);
-}
-.otile--stop {
-  border-color: var(--stop-line);
-}
-@media (hover: hover) and (pointer: fine) {
-  .otile:hover {
-    border-color: var(--rule-strong);
-  }
-  .otile--warn:hover {
-    border-color: var(--watch);
-  }
-  .otile--alert:hover {
-    border-color: var(--alert);
-  }
-  .otile--stop:hover {
-    border-color: var(--stop);
-  }
-}
-/* When a tile first turns bad: its ring pulses twice, then stays a steady border. */
-.otile::after {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  border: 2px solid transparent;
-  opacity: 0;
-  pointer-events: none;
-}
-.otile--warn::after {
+.diag--warn {
   border-color: var(--watch);
 }
-.otile--alert::after {
+.diag--alert {
   border-color: var(--alert);
 }
-.otile--stop::after {
+.diag--stop {
   border-color: var(--stop);
 }
-.otile.is-fresh::after {
-  animation: tile-attention 620ms var(--ease-out) 2;
+.diag--warn .ovpanel__head {
+  background: var(--watch-fill);
 }
-@keyframes tile-attention {
-  0% {
-    opacity: 0;
-    transform: scale(1);
-  }
-  25% {
-    opacity: 0.9;
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.05);
-  }
+.diag--alert .ovpanel__head {
+  background: var(--alert-fill);
 }
-.otile__body {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 10px 14px 12px;
+.diag--stop .ovpanel__head {
+  background: var(--stop-fill);
 }
-.otile__row {
+.diag__facts {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px 12px;
+  padding: 12px 16px 14px;
+  border-top: 1px solid var(--rule-soft);
+}
+.diag--warn .diag__facts,
+.diag--alert .diag__facts,
+.diag--stop .diag__facts {
+  border-top-color: transparent;
+}
+.diag__facts--sheet {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.diag__fact {
+  display: contents;
+}
+.diag__facts dt {
+  font-size: var(--fs-s);
+  color: var(--ink-2);
+}
+.diag__facts dd {
+  min-width: 0;
+  font-size: var(--fs-s);
+  line-height: 1.4;
+  color: var(--ink);
+}
+.diag__facts--sheet dd {
+  font-weight: var(--fw-medium);
+  text-align: right;
+}
+.diag__robot {
+  color: var(--ink);
+  font-weight: var(--fw-semi);
+  text-decoration: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .diag__robot:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+.diag__id {
+  margin-left: 6px;
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+.diag__state {
+  margin-left: 8px;
+  font-weight: var(--fw-medium);
+}
+.diag__part {
+  font-weight: var(--fw-medium);
+}
+.diag__facts .code {
+  vertical-align: middle;
+}
+/* The next robots that need attention, one quiet row each. */
+.diag__more {
+  padding: 4px 8px 8px;
+  border-top: 1px solid var(--rule-soft);
+}
+.diag__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 10px;
-  min-height: 20px;
+  min-height: 36px;
+  padding: 0 8px;
+  border-radius: var(--r1);
+  font-size: var(--fs-s);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color var(--t1) ease;
 }
-.otile__k {
+.diag__row svg {
+  color: var(--ink-3);
+}
+@media (hover: hover) and (pointer: fine) {
+  .diag__row:hover {
+    background: var(--paper);
+  }
+}
+.diag__who {
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+}
+.diag__what {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+.diag__extra {
+  padding: 4px 8px 0;
   font-size: var(--fs-xs);
   color: var(--ink-2);
 }
-.otile__v {
-  min-width: 52px;
-  font-size: var(--fs-s);
-  font-weight: var(--fw-medium);
-  text-align: right;
-  white-space: nowrap;
-}
 
+/* Predict: fills the rest of the side column. */
+.ovpredict {
+  flex: 1 1 0;
+  min-height: 132px;
+}
+.ovpredict > .ptable {
+  border-top: 1px solid var(--rule-soft);
+}
 /* Predict: gearbox life as a table. 13 px rows, numbers right-aligned, a slim bar for life used. */
 .ptable {
   width: 100%;
@@ -614,23 +622,13 @@
   background: var(--stop);
 }
 
-/* Predict beside Plant from 1360 px; stacked below that. */
-.ov__pair {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 32px 24px;
-  align-items: start;
-}
-@media (max-width: 1359px) {
-  .ov__pair {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* Plant: four numbers for right now, then plant power measured against the twin. */
-.ovcard--plant {
-  padding: 16px 20px 12px;
+/* Plant (below, left): four figures in a row. */
+.ovplant {
   container-type: inline-size;
+}
+.ovplant .pfigs {
+  padding: 2px 16px 14px;
+  border-bottom: 0;
 }
 .pfigs {
   display: grid;
@@ -639,7 +637,7 @@
   padding-bottom: 16px;
   border-bottom: 1px solid var(--rule-soft);
 }
-@container (max-width: 500px) {
+@container (max-width: 400px) {
   .pfigs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -674,20 +672,9 @@
   line-height: 1.35;
   color: var(--ink-2);
 }
-.ppower {
-  margin: 14px 0 0;
-}
-.ppower__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 8px;
-}
-.ppower__title {
-  font-size: var(--fs-m);
-  font-weight: var(--fw-semi);
-  letter-spacing: -0.005em;
+/* Plant power (below, right): a short chart under the legend. */
+.ovpower__chart {
+  padding: 0 16px 10px;
 }
 .ppower__legend {
   display: inline-flex;

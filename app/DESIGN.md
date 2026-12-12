@@ -403,7 +403,7 @@ The solids of ok (3.5:1), watch (2.4:1) and alert (3.5:1) are below text contras
 ### Hierarchy
 - **Headline** (600, 22 px, 1.2, -0.02em): page titles and the Overview status headline ("2 robots need attention"), robot and finding detail titles.
 - **Title** (600, 18 px, 1.3, -0.015em): the lead panel's part name, the Demo clock.
-- **Section** (600, 16 px, 1.3, -0.01em): section titles inside a page (Diagnose, Robots), drawer titles, the attention row's robot name.
+- **Section** (600, 16 px, 1.3, -0.01em): section titles inside a page, drawer titles.
 - **Card title** (600, 14 px, -0.005em): the title in a card header, robot tile names, scenario group titles.
 - **Body** (400, 14 px, 1.45): running text, page sublines, fact values, Ask answers.
 - **Control** (500, 14 px, 1): sidebar items, breadcrumbs, underline tabs.
@@ -428,7 +428,7 @@ The app fills the viewport and never scrolls as a whole. A 232 px sidebar (colla
 
 Pages pad 32 px horizontally (24 px at 1360 px and below), 28 px at the top and 48 px at the bottom. The page header is the title with one line of context beneath, actions bottom-aligned on the right, and 24 px before the content. Sections are 32 px apart with their title 12 px above their content; cards in a stack or grid sit 16 px apart (robot tiles 12 px). Card padding is 16 px top, 20 px sides and bottom; table cells pad 12 to 16 px at the outer edge. Everything lands on a 4 px grid.
 
-Grids respond by column count, not by scaling: robot tiles run four across from 1280 px, three below, two below 900 px; Fleet cards three across, four from 1400 px; Predict sits beside Plant from 1360 px and stacks below it. The attention row's picture narrows from 280 to 200 px below 1100 px. The primary target is a 1280 to 1440 px laptop or a desktop monitor.
+Grids respond by column count, not by scaling. The Overview fits one screen (owner, 2026-12-12): the headline, then the eight robot cards (4 x 2, plant order, each with its live 3D picture) with Diagnose and Predict beside them, then two smaller cards (Plant, Plant power); the grid fills the page height, the cards' pictures absorb the difference, Predict shows only the rows that fit, and below 1100 px wide the side column and the two cards stack. Fleet cards run three across, four from 1400 px. The primary target is a 1280 to 1440 px laptop or a desktop monitor.
 
 ### Named Rules
 **The One Panel Rule.** The app is a grey shell holding one white panel. Pages never add a second frame, a page background colour or a hero band; structure inside the panel comes from hairlines, spacing and cards.
@@ -453,7 +453,7 @@ The system is flat at rest. Cards, tiles, tables and wells sit on the panel with
 
 ## Shapes
 
-Corners follow one rule by role. Pills (999 px) are for status and counts: status badges, severity tags, nav and tab count pills, the neutral step-kind tag, the switch track. Small controls inside other controls take 6 px: segmented options, the code chip, popover items, breadcrumbs, keycaps, tooltips. Buttons, inputs, selects, popovers, wells and the sidebar items take 8 px. Cards, panels, the shell panel, attention rows and toasts take 12 px. Micro marks (joint cells, legend swatches, bar ends) use 1 to 3 px, and dots are circles (7 px, 6 px inside a badge).
+Corners follow one rule by role. Pills (999 px) are for status and counts: status badges, severity tags, nav and tab count pills, the neutral step-kind tag, the switch track. Small controls inside other controls take 6 px: segmented options, the code chip, popover items, breadcrumbs, keycaps, tooltips. Buttons, inputs, selects, popovers, wells and the sidebar items take 8 px. Cards, panels, the shell panel and toasts take 12 px. Micro marks (joint cells, legend swatches, bar ends) use 1 to 3 px, and dots are circles (7 px, 6 px inside a badge).
 
 Borders are always 1 px hairlines in the neutral or status line colours. Bars are 3 to 4 px tall, fully rounded, and fill by `scaleX` from the left.
 
@@ -464,7 +464,7 @@ Borders are always 1 px hairlines in the neutral or status line colours. Bars ar
 
 ### Buttons
 - **Shape:** gently rounded (8 px), 32 px tall (small 28 px, large 36 px), 14 px side padding, 13 px medium label, optional 16 px line icon at 6 px gap.
-- **Primary:** Action Blue fill, white label, contact shadow. One primary per region: on the Overview only the most urgent robot's "Open diagnosis" is primary; later rows step down to secondary and ghost.
+- **Primary:** Action Blue fill, white label, contact shadow. One primary per region: on the Overview only Diagnose's "Open diagnosis" (for the most urgent robot) is primary; the next robots are quiet rows.
 - **Secondary:** white with a strong hairline, ink label; hover fills paper and darkens the border to mark grey.
 - **Ghost / Quiet:** no fill, ink 2 label; ghost hovers to paper-2 and ink, quiet only darkens its text.
 - **Danger:** Stop Red fill with white; hover deepens to stop ink.
@@ -475,7 +475,7 @@ Borders are always 1 px hairlines in the neutral or status line colours. Bars ar
 ### Badges and status vocabulary
 - **Status badge (ModeBadge):** the robot's machine state. A 22 px pill with a 6 px dot, the status fill, line and ink: Running (ok), Reduced (watch), Stopped (stop, a protective stop), Fault (stop), Service (blue, in maintenance), Off and Idle (neutral grey with a hollow dot).
 - **Severity tag (StageBadge):** a finding's severity. The same 22 px pill without a dot: Watch (amber), Degrading (orange), Critical (red tint), Failed (solid red with white text, the only solid badge in use).
-- The two vocabularies never mix: the dot means "this is the machine", no dot means "this is a finding about a part". A robot can be Running with a Degrading finding; in a robot's header both badges sit side by side, but a list row (Overview attention rows) carries one pill, the severity, and names the machine state in words.
+- The two vocabularies never mix: the dot means "this is the machine", no dot means "this is a finding about a part". A robot can be Running with a Degrading finding; in a robot's header both badges sit side by side, but a list row (the Overview's Diagnose card) carries one pill, the severity, and names the machine state in words.
 - **Match with the twin:** shown beside a finding as a percentage until the part fails; a Failed finding shows no match anywhere (lead panel, finding rows, inspector, maintenance detail, evidence), because a failed part's match means nothing. Finding rows never repeat the badge's word on the right.
 - **Health:** 85 % and above is ok ("Healthy", "As new" from 97 %), 60 to 85 % watch ("Wearing"), 25 to 60 % alert ("Worn"), below 25 % stop ("Failing").
 - **Work order:** Scheduled and In progress in blue, Done in green, Cancelled in grey.
@@ -492,7 +492,8 @@ Borders are always 1 px hairlines in the neutral or status line colours. Bars ar
 - **Internal Padding:** 16 px top, 20 px sides and bottom; flush cards (tables, lists) pad only the header.
 - **Header:** card title (14 px semibold) on the left, quiet meta (12 px ink 3) or a link on the right, 12 px above the content.
 - **Robot tile:** header with name, ID, mode badge, model and line; a problem robot's header takes its status fill. Body rows of 12 px label, 4 px bar and 13 px medium value.
-- **Attention row:** a 3D render with the flagged part ringed (280 px), then name, one pill, model, and a fact list (Part, Cause, Action, Code, Outlook) in 64 px label / value columns, with actions top right. One pill per robot: with a finding, the severity tag is the pill and the machine state is a plain word at the start of the meta line ("Fault · IRB 6700-235/2.65 · Line A", in the status ink when stopped, faulted or reduced); with no finding (a stop with no damaged part), the machine-state badge is the pill.
+- **Diagnose card (Overview):** the most urgent robot as a fact list (Robot, Part, Cause, Action, Code) in 64 px label / value columns, its severity pill and the primary "Open diagnosis" in the header, the card border and header tint in its status colour; the next two robots below as quiet rows (name, part, pill, chevron). With a finding, the severity tag is the pill and the machine state is a plain word after the robot's name (in the status ink when stopped, faulted or reduced); with no finding (a stop with no damaged part), the machine-state badge is the pill. With nothing open: a data sheet (robots matching their twin, open findings, readings over a limit).
+- **Overview robot card:** live 3D picture (the flagged part ringed), then name, state badge, line and program, and a slim health bar; a problem robot gets a status frame and a tinted name block, and its ring pulses twice once when it first turns bad.
 
 ### Tables
 - 13 px rows, 40 px tall (Fleet 44 px), soft hairline dividers, numbers right-aligned in tabular figures.

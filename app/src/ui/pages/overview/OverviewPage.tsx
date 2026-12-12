@@ -1,29 +1,31 @@
 /**
- * Overview: the product home, problem first. The status headline, Diagnose (each robot that needs
- * attention with its part, cause and next action, or one calm line), the robots (problems first), then
- * Predict (gearbox life) beside the plant numbers and plant power.
+ * Overview: the product home, on one screen. The status headline; the eight robots with their live 3D
+ * pictures and, beside them, Diagnose (the most urgent robot, or the plant's data sheet) and Predict
+ * (gearbox life); below, two smaller cards: the plant numbers and plant power against the twin.
  */
 import { useTick } from '../../../app/runtime';
-import { DiagnoseSection, PlantSection, PredictSection, RobotTiles, plantSubline, statusHeadline } from '../../blocks/plant';
+import { DiagnoseCard, PlantCard, PlantPowerCard, PredictCard, RobotGrid, plantSubline, statusHeadline } from '../../blocks/plant';
 import { useRevision } from '../../lib/sim';
 
 export function OverviewPage() {
   useTick(4);
   useRevision();
   return (
-    <div className="page page--scroll ov">
-      <header className="pagehead">
-        <div className="pagehead__titles">
-          <h1 className="pagehead__title">{statusHeadline()}</h1>
-          <p className="pagehead__sub">{plantSubline()}</p>
-        </div>
+    <div className="page ov">
+      <header className="ov__head">
+        <h1 className="pagehead__title">{statusHeadline()}</h1>
+        <p className="pagehead__sub">{plantSubline()}</p>
       </header>
-
-      <DiagnoseSection />
-      <RobotTiles />
-      <div className="ov__pair">
-        <PredictSection />
-        <PlantSection />
+      <div className="ov__main">
+        <RobotGrid />
+        <div className="ov__side">
+          <DiagnoseCard />
+          <PredictCard />
+        </div>
+      </div>
+      <div className="ov__foot">
+        <PlantCard />
+        <PlantPowerCard />
       </div>
     </div>
   );

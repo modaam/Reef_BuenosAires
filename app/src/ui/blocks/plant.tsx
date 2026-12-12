@@ -1,10 +1,9 @@
 /**
- * Plant blocks for the Overview, problem first: the status headline, Diagnose (one panel per robot that
- * needs attention, or one calm line), the robot tiles, Predict (gearbox life table) and the plant numbers
- * with the plant power chart. `RobotHead` is the header shared by the Overview tile and the Fleet card.
+ * Plant blocks for the Overview, which fits one screen: the status headline, the eight robots with their
+ * live 3D pictures, Diagnose and Predict beside them, and two smaller cards below (plant numbers, plant
+ * power). `RobotHead` is the header shared by the Overview card and the Fleet card.
  */
-import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
-import type { MouseEvent, ReactNode } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode, type RefObject } from 'react';
 import { getOps } from '../../app/runtime';
 import { useUi } from '../../app/uiStore';
 import type { Finding, Ops, RobotSim } from '../../sim/contract';
@@ -16,9 +15,9 @@ import { goJoint, goRobot, goToFinding } from '../lib/nav';
 import { plantSeries, type PlantSignal } from '../lib/plantHistory';
 import { routeToHash } from '../lib/router';
 import { cycleResidual, jointLabel, lineShort, robotShort, robots, safe, sortFindings, useRevision } from '../lib/sim';
-import { GEAR, MODE, STAGE, STAGE_ORDER, healthTone, isComponentKind, type Tone } from '../lib/words';
+import { GEAR, MODE, PROGRAM, STAGE, STAGE_ORDER, healthTone, isComponentKind, type Tone } from '../lib/words';
 import { IconCheck, IconChevron } from '../components/Icons';
-import { Button, Code, Empty, HealthBar, ModeBadge, StageBadge, cx } from '../components/Primitives';
+import { Button, Chip, Code, Empty, HealthBar, ModeBadge, StageBadge, cx } from '../components/Primitives';
 import { predictText } from './findings';
 import { statusText } from './robot';
 
@@ -158,7 +157,7 @@ export function modelName(r: RobotSim): string {
 }
 
 /** Name, ID and machine state on one row; model and line under it. Tinted when the robot has a problem. */
-export function RobotHead({ r, tone, children }: { r: RobotSim; tone: ProblemTone | null; children?: ReactNode }) {
+export function RobotHead({ r, tone, meta, children }: { r: RobotSim; tone: ProblemTone | null; meta?: ReactNode; children?: ReactNode }) {
   return (
     <span className={cx('robohead', tone && `robohead--${tone}`)}>
       <span className="robohead__row">
@@ -168,9 +167,7 @@ export function RobotHead({ r, tone, children }: { r: RobotSim; tone: ProblemTon
           <ModeBadge mode={r.state.mode} />
         </span>
       </span>
-      <span className="robohead__meta">
-        {modelName(r)} · {lineShort(r.lineId)}
-      </span>
+      <span className="robohead__meta">{meta ?? `${modelName(r)} · ${lineShort(r.lineId)}`}</span>
       {children}
     </span>
   );
@@ -206,180 +203,168 @@ const EASE_MOVE = [0.77, 0, 0.175, 1] as const;
 /* ── Diagnose ──────────────────────────────────────────────────────────────── */
 
 /**
- * One robot that needs attention: its picture with the part ringed, what is wrong, why, and what to do.
- * The most urgent robot gets the full panel; the ones after it are compact (smaller picture, no outlook)
- * so the robot tiles stay in the first screen.
+ * DIAGNOSE (beside the robots): the most urgent robot with its part, cause, action and controller code,
+ * and the next robots that need attention under it. With nothing open: the plant's data sheet.
+ * The card's border carries the severity of the robot it leads with.
  */
-function AttentionPanel({ row, primary }: { row: RobotRow; primary: boolean }) {
-  const { r, f, sev } = row;
+export function DiagnoseCard() {
+  useRevision();
+  const ops = opsOrNull();
+  const list = ops ? attentionList() : [];
+  const top = list[0];
+  const rest = list.slice(1, 3);
+  const more = list.length - 1 - rest.length;
+  const open = ops?.findings.length ?? 0;
+  return (
+    <section className={cx('ovcard ovpanel diag', top?.sev.tone && `diag--${top.sev.tone}`)} aria-labelledby="ov-diagnose">
+      <header className="ovpanel__head">
+        <h2 className="ovpanel__title" id="ov-diagnose">
+          Diagnose
+        </h2>
+        {top ? (
+          top.f ? (
+            <StageBadge stage={top.f.stage} />
+          ) : (
+            <ModeBadge mode={top.r.state.mode} />
+          )
+        ) : ops ? (
+          <Chip tone="ok">All clear</Chip>
+        ) : null}
+        {top && (
+          <Button variant="primary" size="s" className="ovpanel__action" onClick={() => openDiagnosis(top.r, top.f)}>
+            Open diagnosis
+          </Button>
+        )}
+      </header>
+      {!ops ? (
+        <Empty title="Diagnosis is not available">The plant connection is not ready yet. This fills in as soon as the robots report.</Empty>
+      ) : top ? (
+        <>
+          <TopFinding row={top} />
+          {rest.length > 0 && (
+            <ul className="diag__more" aria-label="Also needs attention">
+              {rest.map((row) => (
+                <li key={row.r.id}>
+                  <a
+                    className="diag__row"
+                    href={row.f ? routeToHash({ page: 'maintenance', findingId: row.f.id, workOrderId: null }) : routeToHash({ page: 'robot', robotId: row.r.id, tab: 'health' })}
+                    onClick={(e) => plainClick(e) && openDiagnosis(row.r, row.f)}
+                  >
+                    <span className="diag__who">{robotShort(row.r)}</span>
+                    <span className="diag__what">{row.f ? row.f.title : statusText(row.r).text}</span>
+                    {row.f ? <StageBadge stage={row.f.stage} /> : <ModeBadge mode={row.r.state.mode} />}
+                    <IconChevron size={14} />
+                  </a>
+                </li>
+              ))}
+              {more > 0 && <li className="diag__extra">and {more} more</li>}
+            </ul>
+          )}
+        </>
+      ) : (
+        <CalmSheet open={open} />
+      )}
+    </section>
+  );
+}
+
+/** The most urgent robot: which robot, which part, why, what to do, and the controller's code with its meaning. */
+function TopFinding({ row }: { row: RobotRow }) {
+  const { r, f } = row;
   const ops = opsOrNull();
   const codes = f?.codes.length ? f.codes : ops ? safe(() => ops.codesFor(r.id), [] as { code: string; text: string }[]) : [];
   const code = codes[0];
   const stopJ = r.state.stopJoint;
   const part = f ? f.title : stopJ >= 0 ? jointLabel(r, stopJ) : 'Whole robot';
   const cause = f ? f.diagnosis : statusText(r).text;
-  const outlook = primary && f ? predictText(f) : null;
-  // One pill per robot: the finding's severity when there is one (the machine state moves to plain text in
-  // the meta line), else the machine state.
   const mode = MODE[r.state.mode] ?? MODE.idle;
   const modeInk = mode.tone === 'stop' || mode.tone === 'warn' || mode.tone === 'alert' ? `t-${mode.tone}` : undefined;
   return (
-    <article
-      className={cx('attn', sev.tone && `attn--${sev.tone}`, !primary && 'attn--compact')}
-      aria-label={`${robotShort(r)}: ${part}`}
-      onMouseEnter={() => useUi.getState().setHover(r.id)}
-      onMouseLeave={() => useUi.getState().setHover(null)}
-    >
-      <div className="attn__pic">
-        <RobotThumb robotId={r.id} />
+    <dl className="diag__facts">
+      <div className="diag__fact">
+        <dt>Robot</dt>
+        <dd>
+          <a
+            className="diag__robot"
+            href={routeToHash({ page: 'robot', robotId: r.id, tab: 'summary' })}
+            onClick={(e) => plainClick(e) && goRobot(r.id, 'summary')}
+          >
+            {robotShort(r)}
+          </a>
+          <span className="diag__id mono">{r.id}</span>
+          <span className={cx('diag__state', modeInk)}>{mode.short}</span>
+        </dd>
       </div>
-      <div className="attn__body">
-        <header className="attn__head">
-          <div className="attn__title">
-            <h3 className="attn__name">
-              {robotShort(r)}
-              <span className="attn__id mono">{r.id}</span>
-            </h3>
-            <span className="attn__badges">{f ? <StageBadge stage={f.stage} /> : <ModeBadge mode={r.state.mode} />}</span>
-          </div>
-          <div className="attn__actions">
-            <Button variant={primary ? 'primary' : 'secondary'} onClick={() => openDiagnosis(r, f)}>
-              Open diagnosis
-            </Button>
-            <Button variant={primary ? 'secondary' : 'ghost'} onClick={() => openTwin(r, f)}>
-              Open 3D twin
-            </Button>
-          </div>
-          <span className="attn__model">
-            {f && (
-              <>
-                <span className={cx('attn__state', modeInk)}>{mode.short}</span>
-                {' · '}
-              </>
-            )}
-            {modelName(r)} · {lineShort(r.lineId)}
-          </span>
-        </header>
-        <dl className="attn__facts">
-          <div className="attn__fact">
-            <dt>Part</dt>
-            <dd className="attn__part">{part}</dd>
-          </div>
-          <div className="attn__fact">
-            <dt>Cause</dt>
-            <dd>{cause}</dd>
-          </div>
-          {f?.action && (
-            <div className="attn__fact">
-              <dt>Action</dt>
-              <dd>{f.action}</dd>
-            </div>
-          )}
-          {code && (
-            <div className="attn__fact">
-              <dt>Code</dt>
-              <dd>
-                <Code code={code.code} text={code.text} />
-              </dd>
-            </div>
-          )}
-          {outlook && f && (
-            <div className="attn__fact">
-              <dt>Outlook</dt>
-              <dd>
-                {f.stage === 'failed' ? 'Failed. Repair now.' : f.rulHours ? `Failure expected ${outlook.text}` : cap(outlook.text)}
-                {f.stage !== 'failed' && <span className="attn__sub"> · {outlook.sub}</span>}
-              </dd>
-            </div>
-          )}
-        </dl>
+      <div className="diag__fact">
+        <dt>Part</dt>
+        <dd className="diag__part">{part}</dd>
       </div>
-    </article>
+      <div className="diag__fact">
+        <dt>Cause</dt>
+        <dd>{cause}</dd>
+      </div>
+      {f?.action && (
+        <div className="diag__fact">
+          <dt>Action</dt>
+          <dd>{f.action}</dd>
+        </div>
+      )}
+      {code && (
+        <div className="diag__fact">
+          <dt>Code</dt>
+          <dd>
+            <Code code={code.code} text={code.text} />
+          </dd>
+        </div>
+      )}
+    </dl>
   );
 }
 
-/** DIAGNOSE: one panel per robot that needs attention, most urgent first; one calm line when there is none. */
-export function DiagnoseSection() {
-  useRevision();
-  const reduce = useReducedMotion();
-  const ops = opsOrNull();
-  if (!ops) {
-    return (
-      <Section title="Diagnose" id="ov-diagnose">
-        <NotReady what="Diagnosis" />
-      </Section>
-    );
-  }
-  const list = attentionList();
-  const over = list.length ? [] : overLimit();
-  const open = ops.findings.length;
-  const y = reduce ? 0 : 8;
+/** Nothing open: the plant's data sheet, and any reading that has already crossed its limit. */
+function CalmSheet({ open }: { open: number }) {
+  const rs = robots();
+  const matching = rs.filter((r) => !worstFinding(r) && !isStopped(r)).length;
+  const over = overLimit();
   return (
-    <Section
-      title="Diagnose"
-      id="ov-diagnose"
-      meta={open > 0 ? `${open} open ${open === 1 ? 'finding' : 'findings'}` : undefined}
-    >
-      <div className="attnlist">
-        <AnimatePresence initial={false} mode="popLayout">
-          {list.length ? (
-            list.map((row, n) => (
-              <motion.div
-                key={row.r.id}
-                layout={reduce ? false : 'position'}
-                initial={{ opacity: 0, y }}
-                animate={{ opacity: 1, y: 0, transition: { duration: 0.24, ease: EASE_OUT } }}
-                exit={{ opacity: 0, y: reduce ? 0 : -4, transition: { duration: 0.16, ease: EASE_OUT } }}
-                transition={{ layout: { duration: 0.28, ease: EASE_MOVE } }}
+    <>
+      <dl className="diag__facts diag__facts--sheet">
+        <div className="diag__fact">
+          <dt>Robots matching their twin</dt>
+          <dd className="num">
+            {matching} of {rs.length}
+          </dd>
+        </div>
+        <div className="diag__fact">
+          <dt>Open findings</dt>
+          <dd className="num">{open}</dd>
+        </div>
+        <div className="diag__fact">
+          <dt>Readings over a limit</dt>
+          <dd className={cx('num', over.length > 0 && 't-warn')}>{over.length}</dd>
+        </div>
+      </dl>
+      {over.length > 0 && (
+        <ul className="diag__more" aria-label="Readings over a limit">
+          {over.slice(0, 2).map((o) => (
+            <li key={`${o.robot.id}-${o.joint}-${o.key}`}>
+              <a
+                className="diag__row"
+                href={routeToHash({ page: 'robot', robotId: o.robot.id, tab: 'twin' })}
+                onClick={(e) => plainClick(e) && goJoint(o.robot.id, o.joint)}
               >
-                <AttentionPanel row={row} primary={n === 0} />
-              </motion.div>
-            ))
-          ) : (
-            <motion.div
-              key="calm"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1, transition: { duration: 0.2, ease: EASE_OUT } }}
-              exit={{ opacity: 0, transition: { duration: 0.12 } }}
-            >
-              <div className="ovcard calmline">
-                {over.length === 0 ? (
-                  <p className="calmline__text">
-                    <span className="calmline__icon" aria-hidden="true">
-                      <IconCheck size={14} />
-                    </span>
-                    No open findings. Robots match their twins.
-                  </p>
-                ) : (
-                  <>
-                    <p className="calmline__text">
-                      No open findings. {over.length === 1 ? 'One reading is' : `${over.length} readings are`} over its limit.
-                    </p>
-                    <ul className="overlist">
-                      {over.slice(0, 3).map((o) => (
-                        <li key={`${o.robot.id}-${o.joint}-${o.key}`}>
-                          <a
-                            className="overlist__row"
-                            href={routeToHash({ page: 'robot', robotId: o.robot.id, tab: 'twin' })}
-                            onClick={(e) => plainClick(e) && goJoint(o.robot.id, o.joint)}
-                          >
-                            <span className="overlist__who">
-                              {robotShort(o.robot)} · {jointLabel(o.robot, o.joint)}
-                            </span>
-                            <span className="overlist__what t-warn">{cap(o.text)}</span>
-                            <IconChevron size={14} />
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                )}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </Section>
+                <span className="diag__who">
+                  {robotShort(o.robot)} · {jointLabel(o.robot, o.joint)}
+                </span>
+                <span className="diag__what t-warn">{cap(o.text)}</span>
+                <span />
+                <IconChevron size={14} />
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
   );
 }
 
@@ -411,14 +396,10 @@ function overLimit(): { robot: RobotSim; joint: number; key: string; text: strin
   return out.sort((a, b) => b.share - a.share);
 }
 
-/* ── Robot tiles ───────────────────────────────────────────────────────────── */
-
-function powerText(w: number): string {
-  return w < 1000 ? `${num(w, 0)}${NB}W` : `${num(w / 1000, 2)}${NB}kW`;
-}
+/* ── Robot cards ───────────────────────────────────────────────────────────── */
 
 /**
- * When a tile first turns bad (or gets worse) its ring pulses twice, once. Kept per robot for the whole
+ * When a card first turns bad (or gets worse) its ring pulses twice, once. Kept per robot for the whole
  * session, so coming back to the Overview does not pulse again. The class stays on for the length of
  * the two pulses so re-renders in between do not cut the animation.
  */
@@ -438,8 +419,8 @@ function freshRing(id: string, sev: Severity): boolean {
   return now - seen.at < RING_MS;
 }
 
-/** One robot, compact: name, state, health and its power draw. Opens the robot page. */
-function RobotTile({ row }: { row: RobotRow }) {
+/** One robot: its live 3D picture (the flagged part ringed), name, state, model and health. Opens the robot page. */
+function RobotCardTile({ row }: { row: RobotRow }) {
   const { r, f, sev } = row;
   const ops = opsOrNull();
   const h = ops ? safe(() => ops.robotHealth(r.id), NaN) : NaN;
@@ -450,48 +431,41 @@ function RobotTile({ row }: { row: RobotRow }) {
       className={cx('otile', sev.tone && `otile--${sev.tone}`, fresh && 'is-fresh')}
       href={routeToHash({ page: 'robot', robotId: r.id, tab: 'summary' })}
       aria-label={label}
+      title={`${robotShort(r)} · ${modelName(r)} · ${lineShort(r.lineId)}`}
       onClick={(e) => plainClick(e) && goRobot(r.id, 'summary')}
+      onMouseEnter={() => useUi.getState().setHover(r.id)}
+      onMouseLeave={() => useUi.getState().setHover(null)}
     >
-      <RobotHead r={r} tone={sev.tone} />
-      <span className="otile__body">
-        <span className="otile__row">
-          <span className="otile__k">Health</span>
-          <HealthBar value={h} thin />
-          <span className={cx('otile__v num', healthTone(h) !== 'ok' && `t-${healthTone(h)}`)}>{pct(h)}</span>
-        </span>
-        <span className="otile__row">
-          <span className="otile__k">Power</span>
-          <span />
-          <span className="otile__v num">{powerText(r.state.powerW)}</span>
-        </span>
+      <span className="otile__pic">
+        <RobotThumb robotId={r.id} />
+      </span>
+      <RobotHead r={r} tone={sev.tone} meta={`${lineShort(r.lineId)} · ${PROGRAM[r.state.task.program] ?? r.state.task.program}`} />
+      <span className="otile__health">
+        <HealthBar value={h} thin />
+        <span className={cx('otile__v num', healthTone(h) !== 'ok' && `t-${healthTone(h)}`)}>{pct(h)}</span>
       </span>
     </a>
   );
 }
 
-/** ROBOTS: one compact tile per robot, problems first. When the order changes the tiles slide to their place. */
-export function RobotTiles() {
+/** The eight robots in plant order (line A on top, line B under it), each with its live 3D picture. */
+export function RobotGrid() {
   useRevision();
-  const reduce = useReducedMotion();
-  const list = robotRows().sort(bySeverity);
+  const list = robotRows();
+  if (list.length === 0)
+    return (
+      <div className="ovcard ogrid--empty">
+        <Empty title="No robots connected">Robots appear here as soon as their controllers report.</Empty>
+      </div>
+    );
   return (
-    <Section title="Robots" id="ov-robots" meta={<a className="linkbtn" href={routeToHash({ page: 'fleet' })}>Open fleet</a>}>
-      {list.length === 0 ? (
-        <div className="ovcard">
-          <Empty title="No robots connected">Robots appear here as soon as their controllers report.</Empty>
+    <div className="ogrid" role="list" aria-label="Robots">
+      {list.map((row) => (
+        <div key={row.r.id} className="ogrid__cell" role="listitem">
+          <RobotCardTile row={row} />
         </div>
-      ) : (
-        <LayoutGroup id="ov-tiles">
-          <div className="otiles">
-            {list.map((row) => (
-              <motion.div key={row.r.id} className="otiles__slot" layout={reduce ? false : 'position'} transition={{ layout: { duration: 0.28, ease: EASE_MOVE } }}>
-                <RobotTile row={row} />
-              </motion.div>
-            ))}
-          </div>
-        </LayoutGroup>
-      )}
-    </Section>
+      ))}
+    </div>
   );
 }
 
@@ -569,78 +543,98 @@ function lifeTone(used: number): Tone {
   return used >= 1 ? 'stop' : used >= 0.9 ? 'alert' : used >= 0.8 ? 'warn' : 'off';
 }
 
-/** PREDICT: the gearboxes closest to the end of their rated life. A row opens that joint on the 3D twin. */
-export function PredictSection() {
+/** How many 40 px table rows fit in the card under its header and the table head (1 to 6). */
+const PREDICT_ROW_H = 40;
+const PREDICT_RESERVED = 48 + 37;
+function useFitRows(ref: RefObject<HTMLElement | null>): number {
+  const [n, setN] = useState(4);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      const h = el.clientHeight;
+      if (h > 0) setN(Math.max(1, Math.min(6, Math.floor((h - PREDICT_RESERVED) / PREDICT_ROW_H))));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref]);
+  return n;
+}
+
+/** PREDICT (under Diagnose): the gearboxes closest to the end of their rated life. A row opens that joint on the 3D twin. */
+export function PredictCard() {
   useRevision();
+  const ref = useRef<HTMLElement>(null);
+  const fit = useFitRows(ref);
   const ready = opsOrNull() !== null;
-  const rows = ready ? gearRows() : [];
+  const rows = ready ? gearRows(fit) : [];
   return (
-    <Section title="Predict" id="ov-predict" meta="Gearbox life, most used first">
+    <section ref={ref} className="ovcard ovpanel ovpredict" aria-labelledby="ov-predict">
+      <header className="ovpanel__head">
+        <h2 className="ovpanel__title" id="ov-predict">
+          Predict
+        </h2>
+        <span className="ovpanel__meta">Gearbox life, most used first</span>
+      </header>
       {!ready ? (
-        <NotReady what="Gearbox life" />
+        <Empty title="Gearbox life is not available">The plant connection is not ready yet.</Empty>
       ) : rows.length === 0 ? (
-        <div className="ovcard">
-          <Empty title="No gearbox data yet">Life estimates appear after each robot finishes its first cycle.</Empty>
-        </div>
+        <Empty title="No gearbox data yet">Life estimates appear after each robot finishes its first cycle.</Empty>
       ) : (
-        <div className="ovcard ovcard--flush">
-          <table className="ptable">
-            <thead>
-              <tr>
-                <th scope="col">Robot · joint</th>
-                <th scope="col">Part</th>
-                <th scope="col">Life used</th>
-                <th scope="col" className="ta-r">
-                  Est. remaining
-                </th>
-                <th scope="col" aria-hidden="true" className="ptable__go" />
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((it) => {
-                const name = `${robotShort(it.robot)} ${jointLabel(it.robot, it.joint).toLowerCase()}`;
-                const key = `${it.robot.id}-${it.joint}`;
-                const rem = remainingText(key, it.life, it.used);
-                const tone = lifeTone(it.used);
-                const gear = GEAR[it.robot.spec.joints[it.joint]?.gearType ?? ''] ?? 'Gearbox';
-                return (
-                  <tr key={key} onClick={() => goJoint(it.robot.id, it.joint)}>
-                    <td>
-                      <a
-                        className="ptable__link"
-                        href={routeToHash({ page: 'robot', robotId: it.robot.id, tab: 'twin' })}
-                        aria-label={`Open ${name}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (plainClick(e)) goJoint(it.robot.id, it.joint);
-                        }}
-                      >
-                        {robotShort(it.robot)} · {jointLabel(it.robot, it.joint)}
-                      </a>
-                    </td>
-                    <td className="ptable__part">{gear}</td>
-                    <td>
-                      <span className="lifeused">
-                        <span className={cx('lifebar', `lifebar--${tone}`)} aria-hidden="true">
-                          <span className="lifebar__fill" style={{ transform: `scaleX(${Math.max(0.02, Math.min(1, it.used))})` }} />
-                        </span>
-                        <span className={cx('num', tone !== 'off' && `t-${tone}`)}>{pct(Math.min(it.used, 2))}</span>
+        <table className="ptable">
+          <thead>
+            <tr>
+              <th scope="col">Robot · joint</th>
+              <th scope="col">Life used</th>
+              <th scope="col" className="ta-r">
+                Est. remaining
+              </th>
+              <th scope="col" aria-hidden="true" className="ptable__go" />
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((it) => {
+              const name = `${robotShort(it.robot)} ${jointLabel(it.robot, it.joint).toLowerCase()}`;
+              const key = `${it.robot.id}-${it.joint}`;
+              const rem = remainingText(key, it.life, it.used);
+              const tone = lifeTone(it.used);
+              const gear = GEAR[it.robot.spec.joints[it.joint]?.gearType ?? ''] ?? 'Gearbox';
+              return (
+                <tr key={key} onClick={() => goJoint(it.robot.id, it.joint)} title={gear}>
+                  <td>
+                    <a
+                      className="ptable__link"
+                      href={routeToHash({ page: 'robot', robotId: it.robot.id, tab: 'twin' })}
+                      aria-label={`Open ${name}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (plainClick(e)) goJoint(it.robot.id, it.joint);
+                      }}
+                    >
+                      {robotShort(it.robot)} · {jointLabel(it.robot, it.joint)}
+                    </a>
+                  </td>
+                  <td>
+                    <span className="lifeused">
+                      <span className={cx('lifebar', `lifebar--${tone}`)} aria-hidden="true">
+                        <span className="lifebar__fill" style={{ transform: `scaleX(${Math.max(0.02, Math.min(1, it.used))})` }} />
                       </span>
-                    </td>
-                    <td className={cx('ta-r num ptable__rem', rem.tone && `t-${rem.tone}`)} title={rem.title}>
-                      {rem.text}
-                    </td>
-                    <td className="ptable__go" aria-hidden="true">
-                      <IconChevron size={14} />
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                      <span className={cx('num', tone !== 'off' && `t-${tone}`)}>{pct(Math.min(it.used, 2))}</span>
+                    </span>
+                  </td>
+                  <td className={cx('ta-r num ptable__rem', rem.tone && `t-${rem.tone}`)} title={rem.title}>
+                    {rem.text}
+                  </td>
+                  <td className="ptable__go" aria-hidden="true">
+                    <IconChevron size={14} />
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       )}
-    </Section>
+    </section>
   );
 }
 
@@ -720,41 +714,46 @@ function plantFigures(ops: Ops): PlantFigure[] {
 
 const toneRank = (t: Tone) => (t === 'alert' || t === 'stop' ? 2 : t === 'warn' ? 1 : 0);
 
-/** PLANT: four numbers for the plant right now, then plant power measured against the twin. */
-export function PlantSection() {
+/** PLANT (below, left): four numbers for the plant right now; out-of-band values take their status colour. */
+export function PlantCard() {
   useRevision();
   const ops = opsOrNull();
   return (
-    <Section title="Plant" id="ov-plant">
+    <section className="ovcard ovpanel ovplant" aria-labelledby="ov-plant">
+      <header className="ovpanel__head">
+        <h2 className="ovpanel__title" id="ov-plant">
+          Plant
+        </h2>
+        <span className="ovpanel__meta">Right now</span>
+      </header>
       {!ops ? (
-        <NotReady what="Plant data" />
+        <Empty title="Plant data is not available">The plant connection is not ready yet.</Empty>
       ) : (
-        <div className="ovcard ovcard--plant">
-          <dl className="pfigs">
-            {plantFigures(ops).map((fg) => (
-              <div key={fg.key} className="pfig" title={fg.subTone ? fg.sub : undefined}>
-                <dt className="pfig__k">{fg.label}</dt>
-                <dd className={cx('pfig__v num', fg.tone && `t-${fg.tone}`)}>
-                  {fg.value}
-                  {fg.unit && <span className="pfig__unit">{fg.unit}</span>}
-                </dd>
-                <dd className={cx('pfig__sub', fg.subTone && `t-${fg.subTone}`)}>{fg.sub}</dd>
-              </div>
-            ))}
-          </dl>
-          <PlantPower />
-        </div>
+        <dl className="pfigs">
+          {plantFigures(ops).map((fg) => (
+            <div key={fg.key} className="pfig" title={fg.subTone ? fg.sub : undefined}>
+              <dt className="pfig__k">{fg.label}</dt>
+              <dd className={cx('pfig__v num', fg.tone && `t-${fg.tone}`)}>
+                {fg.value}
+                {fg.unit && <span className="pfig__unit">{fg.unit}</span>}
+              </dd>
+              <dd className={cx('pfig__sub', fg.subTone && `t-${fg.subTone}`)}>{fg.sub}</dd>
+            </div>
+          ))}
+        </dl>
       )}
-    </Section>
+    </section>
   );
 }
 
-/** Plant power over time, measured against the twin; the gap between the two lines is shaded. */
-function PlantPower() {
+/** PLANT POWER (below, right): plant power over time, measured against the twin; the gap between the two lines is shaded. */
+export function PlantPowerCard() {
   return (
-    <figure className="ppower">
-      <figcaption className="ppower__head">
-        <span className="ppower__title">Plant power</span>
+    <section className="ovcard ovpanel ovpower" aria-labelledby="ov-power">
+      <header className="ovpanel__head">
+        <h2 className="ovpanel__title" id="ov-power">
+          Plant power
+        </h2>
         <span className="ppower__legend">
           <span className="ppower__key">
             <span className="ppower__swatch ppower__swatch--measured" aria-hidden="true" />
@@ -765,21 +764,23 @@ function PlantPower() {
             Twin
           </span>
         </span>
-      </figcaption>
-      <TrendChart
-        dp={1}
-        minSpan={1}
-        relSpan={1}
-        band
-        height={150}
-        fps={2}
-        emptyText="Collecting plant power"
-        lines={[
-          { get: () => plantSeries('powerKW'), tone: 'ink', label: '' },
-          { get: () => plantSeries('powerExpectedKW'), tone: 'twin', label: '' },
-        ]}
-      />
-    </figure>
+      </header>
+      <div className="ovpower__chart">
+        <TrendChart
+          dp={1}
+          minSpan={1}
+          relSpan={1}
+          band
+          height={92}
+          fps={2}
+          emptyText="Collecting plant power"
+          lines={[
+            { get: () => plantSeries('powerKW'), tone: 'ink', label: '' },
+            { get: () => plantSeries('powerExpectedKW'), tone: 'twin', label: '' },
+          ]}
+        />
+      </div>
+    </section>
   );
 }
 

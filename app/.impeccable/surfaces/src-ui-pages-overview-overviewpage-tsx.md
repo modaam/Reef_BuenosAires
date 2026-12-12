@@ -17,7 +17,7 @@ OWN-WORLD: Neutral cool-grey shell (#f3f4f6) with one white content panel inset 
 
 STORY: The visitor sees whether the plant is fine; if not, which robot and part, the cause in one sentence, and the next action; one click opens the 3D twin flying to the flagged part.
 
-FIRST VIEWPORT: Overview. Left-aligned status headline ("All 8 robots running" or "1 robot needs attention") with plant subline. If any problem: an attention row under it with the robot's 3D render (part ringed), severity badge, part, cause, action, and Open diagnosis as the primary button. Then a compact 4x2 grid of robot tiles (problems first), then Predict table and plant numbers.
+FIRST VIEWPORT: Overview, one screen, no scroll (owner, 2026-12-12: "we have the 8 cards and then the data next to it, and maybe 2 smaller cards bellow it to fit inside a page with no scroll"). Left-aligned status headline with the plant subline; the eight robot cards (4 x 2, live 3D picture each, flagged part ringed, problem robots framed in their status colour); beside them Diagnose (most urgent robot: part, cause, action, code, Open diagnosis as the primary button; or the plant data sheet) over Predict (gearbox life, rows that fit); below, two smaller cards: Plant (four figures) and Plant power.
 
 FORM: category standard played straight; seed: none (pinned) "make it like what other professional tools and apps are looking", "keep the light mode on, no dark mode needed"; first surface pinned by the confirmed answers "neutral white/grey shell (not light blue)", "big 3D render only for robots with a problem on Overview", "demo controls in one Demo menu".
 
