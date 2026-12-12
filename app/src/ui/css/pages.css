@@ -383,7 +383,6 @@
 .mtile--stop.is-hover {
   border-color: var(--red);
   box-shadow: 0 0 0 2px var(--red);
-  animation: stop-blink-tile 1.4s ease-in-out infinite;
 }
 /* 4:3 at least; grows when the data panel beside it is taller */
 .mtile__pic {
@@ -439,28 +438,7 @@
   box-shadow: inset 3px 0 0 var(--amber);
 }
 .pcard--stop {
-  border-color: var(--red);
-  box-shadow: inset 3px 0 0 var(--red), 0 0 0 1px var(--red);
-  animation: stop-blink-card 1.4s ease-in-out infinite;
-}
-/* A stopped robot blinks slowly, on its tile and on Diagnose, until someone deals with it */
-@keyframes stop-blink-card {
-  50% {
-    border-color: var(--rule);
-    box-shadow: inset 3px 0 0 var(--red), 0 0 0 1px transparent;
-  }
-}
-@keyframes stop-blink-tile {
-  50% {
-    border-color: var(--rule);
-    box-shadow: 0 0 0 2px transparent;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pcard--stop,
-  .mtile--stop {
-    animation: none !important;
-  }
+  box-shadow: inset 3px 0 0 var(--red);
 }
 .pcard__label {
   font-size: var(--fs-s);
@@ -1715,4 +1693,62 @@ button.hmatrix__cell:hover {
 .mtile {
   border-radius: var(--r2);
   overflow: hidden;
+}
+
+/*
+ * What is wrong blinks: the robot's tile and the Diagnose card. The colour never goes away; the frame
+ * stays red (amber for a robot that still runs) and a glow of the same colour pulses around it.
+ */
+.mtile.mtile--stop,
+.tcard.pcard--stop {
+  border-color: var(--red);
+  animation: problem-blink-stop 1.1s ease-in-out infinite;
+}
+.mtile.mtile--warn,
+.tcard.pcard--warn {
+  border-color: var(--amber);
+  animation: problem-blink-warn 1.6s ease-in-out infinite;
+}
+.mtile.mtile--stop .mtile__foot,
+.tcard.pcard--stop .tcard__head {
+  background: #fdecec;
+}
+.mtile.mtile--warn .mtile__foot,
+.tcard.pcard--warn .tcard__head {
+  background: #fdf3e1;
+}
+@keyframes problem-blink-stop {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 2px var(--red),
+      0 0 0 0 rgba(229, 72, 77, 0);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2px var(--red),
+      0 0 0 7px rgba(229, 72, 77, 0.32);
+  }
+}
+@keyframes problem-blink-warn {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 2px var(--amber),
+      0 0 0 0 rgba(232, 162, 58, 0);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2px var(--amber),
+      0 0 0 6px rgba(232, 162, 58, 0.3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mtile.mtile--stop,
+  .tcard.pcard--stop,
+  .mtile.mtile--warn,
+  .tcard.pcard--warn {
+    animation: none !important;
+    box-shadow: 0 0 0 2px currentColor;
+  }
 }
