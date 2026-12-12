@@ -9,7 +9,7 @@ import { AskChips, AskInput } from '../../ask/AskDrawer';
 import { buildAskContext } from '../../ask/context';
 import { suggestQuestions } from '../../ask/provider';
 import { useAsk } from '../../ask/store';
-import { DiagnoseCard, MachineGrid, PlantCard, PlantPowerCard, PredictCard, WatchList, attentionCount, modeCounts } from '../../blocks/plant';
+import { DiagnoseCard, MachineGrid, PlantCard, PlantPowerCard, WatchList, attentionCount, modeCounts } from '../../blocks/plant';
 import { Button } from '../../components/Primitives';
 import { DEMO_USER_NAME } from '../../lib/demo';
 import { robots, useRevision } from '../../lib/sim';
@@ -65,16 +65,12 @@ export function OverviewPage() {
           )}
         </header>
 
-        <div className="duo">
-          <PredictCard />
-          <DiagnoseCard />
-        </div>
-
         <div className="ov">
           <div className="ov__machines">
             <MachineGrid />
           </div>
           <div className="ov__status">
+            <DiagnoseCard />
             <WatchList />
           </div>
         </div>

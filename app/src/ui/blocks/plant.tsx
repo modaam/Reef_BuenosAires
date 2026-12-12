@@ -209,6 +209,15 @@ function LimitBar({ share, label }: { share: number; label?: boolean }) {
   );
 }
 
+/** The next open finding on a robot that still runs, leaving out the one Diagnose shows. */
+function predictFinding(): Finding | undefined {
+  const taken = diagnoseSubject()?.finding?.id;
+  return sortFindings(getOps().findings).find((x) => {
+    const r = robots().find((y) => y.id === x.robotId);
+    return x.id !== taken && x.stage !== 'failed' && !!r && !isStopped(r);
+  });
+}
+
 /**
  * PREDICT: the next part expected to need work. The part Diagnose already shows is left out, so the two
  * cards never repeat each other and Predict never says "nothing" while something is open.
@@ -216,12 +225,7 @@ function LimitBar({ share, label }: { share: number; label?: boolean }) {
 export function PredictCard() {
   useRevision();
   const ops = getOps();
-  const taken = diagnoseSubject()?.finding?.id;
-  // The next open finding on a robot that still runs…
-  const f = sortFindings(ops.findings).find((x) => {
-    const r = robots().find((y) => y.id === x.robotId);
-    return x.id !== taken && x.stage !== 'failed' && !!r && !isStopped(r);
-  });
+  const f = predictFinding();
   if (f) {
     const r = robots().find((y) => y.id === f.robotId);
     const pred = predictText(f);
@@ -363,16 +367,19 @@ function watchItems(): WatchItem[] {
 
 /** Watch list: closest to its limit first. A row opens that robot at that joint. */
 export function WatchList() {
-  const items = watchItems();
+  useRevision();
+  // Without a finding Predict already shows the most used gearbox, so that row is not repeated below it.
+  const items = watchItems().filter((it) => it.key !== 'gear' || !!predictFinding());
   return (
-    <Card label="Watch list" className="watch" flush>
+    <Card className="watch" flush>
+      <PredictCard />
       <ul className="wlist">
-        {items.map((it, n) => (
+        {items.map((it) => (
           <li key={it.key}>
             <button type="button" className="wrow" onClick={() => goJoint(it.robot.id, it.joint)}>
               <span className="wrow__v num">{it.value}</span>
               <span className="wrow__text">{it.sentence}</span>
-              <LimitBar share={it.share} label={n === 0} />
+              <LimitBar share={it.share} />
             </button>
           </li>
         ))}

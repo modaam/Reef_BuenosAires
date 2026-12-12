@@ -121,19 +121,6 @@
 }
 
 /* Three small cards under the greeting */
-/* same columns as the robots / watch list row below, so the edges line up */
-.duo {
-  display: grid;
-  grid-template-columns: minmax(0, 57fr) minmax(0, 43fr);
-  gap: var(--gap);
-  margin-bottom: var(--gap);
-}
-@media (max-width: 1099px) {
-  .duo {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 /* Ask AI: input, chips, conversation */
 .askinput {
   display: flex;
@@ -291,7 +278,7 @@
 
 .ov {
   display: grid;
-  grid-template-columns: minmax(0, 57fr) minmax(0, 43fr);
+  grid-template-columns: minmax(0, 60fr) minmax(0, 40fr);
   gap: var(--gap);
   align-items: stretch;
   margin-bottom: var(--gap);
@@ -303,6 +290,18 @@
 .ov__status {
   min-width: 0;
   display: flex;
+}
+/* right column: Diagnose on top, Predict with its watch list below */
+.ov__status {
+  flex-direction: column;
+  gap: var(--gap);
+}
+.ov__status > .pcard {
+  flex: none;
+}
+.watch > .pcard,
+.watch .pcard {
+  border: 0;
 }
 @media (max-width: 1099px) {
   .ov,
