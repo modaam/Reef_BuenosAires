@@ -1,52 +1,49 @@
-/* Ayna design tokens — dark graphite shell, soft blue-grey page, white cards; colour only where it means something:
-   blue accent / the twin, green running, amber warning, red stopped, orange the flagged part. */
-/* Colour. `.menu`, `.keys__panel` and `.toasts` live inside the dark shell but are light surfaces, so they restate the light set. */
+/* Ayna design tokens — light blue shell, near-white page, white square cards, near-black text. Blue, white,
+   grey and near-black only; green / amber / red appear only as small state signals (dots, rings, edges). */
+/* Colour. No black anywhere: text is deep navy, the shell is light blue. `.menu`, `.keys__panel` and
+   `.toasts` sit inside the shell but are white surfaces, so they restate the page set. */
 :root,
 .menu,
 .keys__panel,
 .toasts {
-  --paper: #e9edf2;
-  --paper-2: #dfe4eb;
-  --paper-3: #d3dae3;
+  --paper: #f4f8fc;
+  --paper-2: #e9f0f8;
+  --paper-3: #dce6f2;
   --panel: #ffffff;
-  --ink: #1f2226;
-  --ink-2: #566070;
-  --ink-3: #6b7482;
-  --rule: #d5dbe3;
-  --rule-soft: #e6eaf0;
-  --grey: #aeb6c2;
+  --ink: #1b2a41;
+  --ink-2: #5b6b82;
+  --ink-3: #6f7e94;
+  --rule: #d5e0ec;
+  --rule-soft: #e6edf5;
+  --grey: #b3c0d1;
 
-  /* Accent: primary buttons, links, active states and everything that represents the twin. */
-  --blue: #3d5fc4;
-  --blue-ink: #3554b4;
-  --blue-pale: #edf1fb;
-  --blue-line: rgba(61, 95, 196, 0.32);
+  /* Accent (azzurro): primary buttons, links, active states, progress bars and the twin. */
+  --blue: #1f78d1;
+  --blue-ink: #1a66b5;
+  --blue-pale: #eaf3fc;
+  --blue-line: rgba(31, 120, 209, 0.32);
   --accent: var(--blue);
-  --accent-hover: #3554b4;
-  --accent-tint: #a9b9ee;
+  --accent-hover: #1a66b5;
 
-  --orange: #e8590c;
-  --orange-ink: #c94a07;
-  --orange-pale: #fdf1ea;
-  --orange-line: rgba(232, 89, 12, 0.42);
+  /* The palette is blue, white, grey and near-black only. What used to be orange (the flagged part)
+     is the accent; the tints and text colours of the states are neutral. */
+  --orange: var(--blue);
+  --orange-ink: var(--blue-ink);
+  --orange-pale: var(--blue-pale);
+  --orange-line: var(--blue-line);
 
-  /* Stopped / fault. Never used for warnings or flagged parts (those are amber / orange). */
+  /* State colour survives only in small signals: dots, a tile's ring, a card's left edge. */
   --red: #e5484d;
-  --red-ink: #c2363b;
-  --red-pale: #fdeeee;
-  --red-line: rgba(229, 72, 77, 0.45);
-
+  --red-ink: var(--ink);
+  --red-pale: var(--paper);
+  --red-line: var(--rule);
   --green: #2fa36b;
+  --green-ink: var(--ink);
+  --green-pale: var(--paper);
   --amber: #e8a23a;
-  --amber-ink: #8a5a00;
-  --amber-pale: #fdf5e6;
-  --amber-line: rgba(232, 162, 58, 0.55);
-
-  /* The dark anchor: shell and the Diagnose card. */
-  --graphite: #1f2226;
-  --graphite-2: #2a2e34;
-  --graphite-ink: #e8eaed;
-  --graphite-ink-2: #a9afb8;
+  --amber-ink: var(--ink);
+  --amber-pale: var(--paper);
+  --amber-line: var(--rule);
 
   /* Restated in every colour scope: a var() inside a custom property resolves where it is declared. */
   --hair: 1px solid var(--rule);
@@ -55,38 +52,27 @@
   color: var(--ink);
 }
 
-/* The shell (sidebar and top bar) and the Diagnose card are dark: same token names, dark values. */
+/* The shell (sidebar and top bar): light blue, same token names. */
 .sidebar,
-.topbar,
-.on-dark {
-  --paper: #2a2e34;
-  --paper-2: #33383f;
-  --paper-3: #3c424a;
-  --panel: #1f2226;
-  --ink: #e8eaed;
-  --ink-2: #a9afb8;
-  --ink-3: #8b929c;
-  --rule: #373c44;
-  --rule-soft: #2c3036;
-  --grey: #5a616b;
-  --blue-ink: #a9b9ee;
-  --blue-pale: rgba(61, 95, 196, 0.22);
-  --amber-ink: #f0b55c;
-  --amber-pale: rgba(232, 162, 58, 0.16);
-  --red-ink: #f38a8e;
-  --red-pale: rgba(229, 72, 77, 0.18);
-  --orange-ink: #ff9a62;
-  --orange-pale: rgba(232, 89, 12, 0.18);
+.topbar {
+  --panel: #e3edf8;
+  --paper: #d7e4f3;
+  --paper-2: #cbdbee;
+  --paper-3: #bfd1e8;
+  --rule: #c3d3e6;
+  --rule-soft: #d3dfee;
   --hair: 1px solid var(--rule);
   --hair-soft: 1px solid var(--rule-soft);
-  --focus-ring: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--accent-tint);
+  --focus-ring: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--blue);
   color: var(--ink);
 }
 
 :root {
   /* Type */
   --font-sans: 'Instrument Sans Variable', system-ui, -apple-system, sans-serif;
-  --font-mono: 'DM Mono', ui-monospace, Menlo, monospace;
+  /* Labels and numbers use the sans font. Monospace is only for real codes and IDs (`--font-code`). */
+  --font-mono: var(--font-sans);
+  --font-code: 'DM Mono', ui-monospace, Menlo, monospace;
   --fs-micro: 10px;
   --fs-xs: 11px;
   --fs-s: 12px;
@@ -96,7 +82,7 @@
   --fs-2xl: 22px;
   --fs-3xl: 28px;
   --fs-4xl: 36px;
-  --track-micro: 0.09em;
+  --track-micro: 0;
 
   /* Space (4 px grid) */
   --s1: 4px;
@@ -109,11 +95,12 @@
   --s10: 40px;
 
   /* Shape */
-  --r1: 6px;
-  --r2: 8px;
-  --r3: 10px;
-  --r-card: 14px;
-  --shadow-card: 0 1px 2px rgba(31, 34, 38, 0.05), 0 8px 24px -12px rgba(31, 34, 38, 0.18);
+  /* Square cards, panels and tiles with a thin border; small controls keep 4px. */
+  --r1: 4px;
+  --r2: 4px;
+  --r3: 0px;
+  --r-card: 0px;
+  --shadow-card: none;
 
   /* Motion */
   --ease: cubic-bezier(0.2, 0, 0, 1);

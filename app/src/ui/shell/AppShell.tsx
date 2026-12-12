@@ -4,6 +4,7 @@ import { useUi } from '../../app/uiStore';
 import { AskDrawer } from '../ask/AskDrawer';
 import { useAsk } from '../ask/store';
 import { Guard } from '../components/Guard';
+import { useLocal } from '../lib/localStore';
 import { robotById } from '../lib/sim';
 import { navigate, useRoute, type Route } from '../lib/router';
 import { OverviewPage } from '../pages/overview/OverviewPage';
@@ -72,8 +73,9 @@ export function AppShell() {
   const scenarios = useUi((s) => s.scenariosOpen);
   const asking = useAsk((s) => s.open);
   const drawer = scenarios || asking;
+  const rail = useLocal((s) => s.sidebarCollapsed);
   return (
-    <div className={drawer ? 'app is-drawer' : 'app'}>
+    <div className={`app${drawer ? ' is-drawer' : ''}${rail ? ' is-rail' : ''}`}>
       <Sidebar />
       <TopBar />
       <PageArea route={route} />

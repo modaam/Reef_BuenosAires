@@ -540,7 +540,7 @@
 }
 .lab-range::-moz-range-progress {
   height: 2px;
-  background: var(--ink);
+  background: var(--accent);
 }
 .lab-range::-moz-range-thumb {
   width: 12px;
@@ -683,9 +683,8 @@
   font-size: var(--fs-micro);
   color: var(--ink-2);
   letter-spacing: 0.04em;
-  text-transform: uppercase;
   padding: 4px 8px;
-  background: rgba(241, 244, 248, 0.86);
+  background: rgba(244, 248, 252, 0.86);
   border-radius: var(--r1);
   pointer-events: none;
 }
@@ -916,6 +915,7 @@
   color: #fff;
   padding: 1px 5px;
   border-radius: var(--r1);
+  font-family: var(--font-code);
 }
 
 /* Traces (local copy of the chart kit's row styles, so the lab keeps its look whatever the shell ships) */
@@ -949,7 +949,6 @@
   font-size: var(--fs-micro);
   color: var(--ink-3);
   letter-spacing: 0.04em;
-  text-transform: uppercase;
   margin-left: 4px;
 }
 .lab .v-ink {
@@ -994,7 +993,6 @@
   gap: 10px;
   font-size: var(--fs-micro);
   letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 .lab-key__t,
 .lab-key__b,
@@ -1260,7 +1258,6 @@
   padding: 7px 16px 3px;
   font-size: 9px;
   letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--ink-3);
 }
 .lab-jt__cols span {
@@ -1316,11 +1313,11 @@
   inset: 0;
   transform-origin: left center;
   transform: scaleX(0);
-  background: #4a4a4a;
+  background: var(--accent);
   border-radius: 1px;
 }
 .lab-load.is-worse .lab-load__fill {
-  background: var(--ink);
+  background: var(--accent);
 }
 .lab-load.is-warn .lab-load__fill {
   background: var(--amber);
@@ -1504,7 +1501,7 @@
   inset: 0;
   transform-origin: left center;
   transform: scaleX(0);
-  background: #4a4a4a;
+  background: var(--accent);
   border-radius: 1px;
 }
 .lab-wg.is-warn .lab-wg__fill {
@@ -1604,7 +1601,6 @@
   gap: 10px;
   font-size: var(--fs-micro);
   letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 .lab-time__canvas {
   display: block;

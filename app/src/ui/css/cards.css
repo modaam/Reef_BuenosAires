@@ -87,6 +87,7 @@
 .elog__robot {
   font-size: var(--fs-xs);
   color: var(--ink-2);
+  font-family: var(--font-code);
 }
 .elog__text {
   display: flex;
@@ -111,6 +112,7 @@
   background: var(--ink);
   color: #fff;
   border-radius: var(--r1);
+  font-family: var(--font-code);
 }
 .elog__row--alarm .elog__title {
   color: var(--orange);
@@ -147,7 +149,6 @@
   font-size: var(--fs-micro);
   color: var(--ink-3);
   letter-spacing: 0.04em;
-  text-transform: uppercase;
   margin-left: 4px;
 }
 .v-ink {
@@ -189,7 +190,6 @@
   font-size: 9px;
   font-weight: 400;
   letter-spacing: var(--track-micro);
-  text-transform: uppercase;
   color: var(--ink-3);
   text-align: left;
   padding: 6px 6px;
@@ -425,7 +425,7 @@
   transition: width var(--t3) var(--ease);
 }
 .rr__track span.is-best {
-  background: var(--ink);
+  background: var(--accent);
 }
 .rr__bar-v,
 .cost__v {
@@ -463,7 +463,7 @@
 .wocard__bar {
   position: relative;
   height: 3px;
-  background: rgba(61, 95, 196, 0.15);
+  background: rgba(31, 120, 209, 0.15);
   overflow: hidden;
 }
 .wocard__bar span {
@@ -622,7 +622,6 @@
   font-size: 9px;
   color: var(--ink-3);
   margin-left: 4px;
-  text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 .tt__d {
@@ -852,7 +851,6 @@
 .jbar__state {
   font-size: var(--fs-micro);
   letter-spacing: 0.05em;
-  text-transform: uppercase;
   text-align: right;
   color: var(--ink-3);
 }
@@ -1042,7 +1040,7 @@
   grid-template-columns: 104px minmax(0, 1fr) 84px;
 }
 .cost__track span.is-plan {
-  background: var(--ink);
+  background: var(--accent);
 }
 .cost__track span.is-rtf {
   background: var(--orange);
@@ -1102,7 +1100,7 @@
 .wostatus__bar {
   position: relative;
   height: 4px;
-  background: rgba(61, 95, 196, 0.14);
+  background: rgba(31, 120, 209, 0.14);
 }
 .wostatus__bar > span {
   position: absolute;

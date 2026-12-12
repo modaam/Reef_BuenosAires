@@ -38,16 +38,16 @@
 /* Tone fills (bars) */
 .t-bg-ok,
 .t-bg-ink {
-  background: var(--ink);
+  background: var(--accent);
 }
 .t-bg-warn {
-  background: var(--amber);
+  background: var(--ink-2);
 }
 .t-bg-alert {
   background: var(--orange);
 }
 .t-bg-stop {
-  background: var(--red);
+  background: var(--ink);
 }
 .t-bg-off,
 .t-bg-info {

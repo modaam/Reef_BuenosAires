@@ -1,4 +1,4 @@
-/** Slim left sidebar: the Ayna lockup, the four pages, the plant at the foot. Collapses to icons below 1360 px. */
+/** Slim left sidebar: the Ayna lockup, the four pages, the plant at the foot. A toggle collapses it to an icon rail (remembered). */
 import { useEffect, useRef } from 'react';
 import { getOps, useTick } from '../../app/runtime';
 import { LAYOUT } from '../../sim/layout';
@@ -6,7 +6,7 @@ import { useLocal } from '../lib/localStore';
 import { goFleet, goLab, goMaintenance, goOverview } from '../lib/nav';
 import { useRoute, type PageId } from '../lib/router';
 import { robots, useRevision } from '../lib/sim';
-import { IconFleet, IconKeys, IconLab, IconMaintenance, IconOverview, Wordmark } from '../components/Icons';
+import { IconFleet, IconKeys, IconLab, IconMaintenance, IconOverview, IconSidebar, Wordmark } from '../components/Icons';
 import { cx } from '../components/Primitives';
 import { SHORTCUTS } from './keyboard';
 
@@ -22,6 +22,8 @@ export function Sidebar() {
   useRevision();
   useTick(2);
   const ops = getOps();
+  const collapsed = useLocal((s) => s.sidebarCollapsed);
+  const setCollapsed = useLocal((s) => s.setSidebarCollapsed);
   const stopped = robots().filter((r) => r.state.mode === 'protective_stop' || r.state.mode === 'fault').length;
   const toPlan = ops.findings.filter((f) => !f.workOrderId).length;
   const running = ops.workOrders.filter((w) => w.status === 'in_progress').length;
@@ -34,9 +36,21 @@ export function Sidebar() {
   };
   return (
     <aside className="sidebar" aria-label="Main navigation">
-      <button type="button" className="sidebar__brand" onClick={goOverview} title="Ayna · Overview" aria-label="Ayna, overview">
-        <Wordmark size={20} tagline />
-      </button>
+      <div className="sidebar__top">
+        <button type="button" className="sidebar__brand" onClick={goOverview} title="Ayna · Overview" aria-label="Ayna, overview">
+          <Wordmark size={20} tagline />
+        </button>
+        <button
+          type="button"
+          className="sidebar__toggle"
+          onClick={() => setCollapsed(!collapsed)}
+          aria-expanded={!collapsed}
+          aria-label={collapsed ? 'Expand the sidebar' : 'Collapse the sidebar'}
+          title={collapsed ? 'Expand the sidebar' : 'Collapse the sidebar'}
+        >
+          <IconSidebar size={16} />
+        </button>
+      </div>
       <nav className="sidebar__nav">
         {NAV.map((n) => {
           const b = badge(n.page);

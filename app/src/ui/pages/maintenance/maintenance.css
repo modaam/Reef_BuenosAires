@@ -241,7 +241,6 @@
   font-family: var(--font-mono);
   font-size: var(--fs-micro);
   letter-spacing: var(--track-micro);
-  text-transform: uppercase;
   color: var(--ink-3);
 }
 button.mt-th:hover {
@@ -333,7 +332,7 @@ button.mt-th:hover {
   position: absolute;
   inset: 0;
   transform-origin: left center;
-  background: var(--ink);
+  background: var(--accent);
 }
 .c-win {
   white-space: nowrap;
@@ -358,6 +357,7 @@ button.mt-th:hover {
   color: #fff;
   border-radius: var(--r1);
   white-space: nowrap;
+  font-family: var(--font-code);
 }
 .mt-wotag {
   font-size: var(--fs-micro);
@@ -489,7 +489,7 @@ button.mt-th:hover {
   transition: transform var(--t3) var(--ease);
 }
 .mt-card.is-done .mt-card__bar span {
-  background: var(--ink);
+  background: var(--accent);
 }
 .mt-card.is-scheduled .mt-card__bar span {
   background: var(--grey);
@@ -673,7 +673,7 @@ button.mt-th:hover {
   gap: 14px;
   margin-top: 12px;
   padding-top: 10px;
-  border-top: 1px solid rgba(31, 34, 38, 0.08);
+  border-top: 1px solid rgba(27, 42, 65, 0.08);
 }
 .mt-kfig {
   display: flex;
@@ -698,14 +698,14 @@ button.mt-th:hover {
 .mt-kfig__bar {
   position: relative;
   height: 2px;
-  background: rgba(31, 34, 38, 0.1);
+  background: rgba(27, 42, 65, 0.1);
   margin-top: 3px;
 }
 .mt-kfig__bar span {
   position: absolute;
   inset: 0;
   transform-origin: left center;
-  background: var(--ink);
+  background: var(--accent);
 }
 .mt-fcard__codes {
   display: flex;
@@ -875,7 +875,6 @@ button.mt-th:hover {
   font-family: var(--font-mono);
   font-size: var(--fs-micro);
   letter-spacing: var(--track-micro);
-  text-transform: uppercase;
   color: var(--ink-3);
   font-weight: 400;
   text-align: left;
@@ -942,7 +941,7 @@ button.mt-th:hover {
   border-radius: 1px;
 }
 .mt-cost__track .is-plan {
-  background: var(--ink);
+  background: var(--accent);
 }
 .mt-cost__track .is-rtf {
   background: var(--orange);
@@ -1089,7 +1088,7 @@ button.mt-th:hover {
   display: block;
   height: 4px;
   margin-top: 12px;
-  background: rgba(61, 95, 196, 0.15);
+  background: rgba(31, 120, 209, 0.15);
 }
 .mt-wostatus__bar > span {
   position: absolute;

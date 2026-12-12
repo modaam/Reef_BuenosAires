@@ -18,6 +18,9 @@ export type FleetView = 'cards' | 'table';
 export type FleetSortKey = 'id' | 'status' | 'health' | 'load' | 'winding' | 'power' | 'energy' | 'cycle';
 
 interface LocalUi {
+  /** Sidebar shown as a narrow icon rail. Remembered across visits. */
+  sidebarCollapsed: boolean;
+  setSidebarCollapsed(collapsed: boolean): void;
   shortcutsOpen: boolean;
   findingsMenuOpen: boolean;
   /** Target the presenter picked for a scenario row (by def id), overriding the selection-based default. */
@@ -48,6 +51,20 @@ interface LocalUi {
 
 let toastSeq = 0;
 
+const SIDEBAR_KEY = 'ayna.sidebar.collapsed';
+
+/** The saved choice; without one, narrow windows start collapsed. Storage can be unavailable (private mode). */
+function initialSidebarCollapsed(): boolean {
+  try {
+    const v = window.localStorage.getItem(SIDEBAR_KEY);
+    if (v === '1') return true;
+    if (v === '0') return false;
+  } catch {
+    /* no storage */
+  }
+  return typeof window !== 'undefined' && window.innerWidth < 1360;
+}
+
 export const useLocal = create<LocalUi>((set) => ({
   shortcutsOpen: false,
   findingsMenuOpen: false,
@@ -60,6 +77,15 @@ export const useLocal = create<LocalUi>((set) => ({
   maintSel: {},
   signalsJoint: {},
 
+  sidebarCollapsed: initialSidebarCollapsed(),
+  setSidebarCollapsed: (sidebarCollapsed) => {
+    try {
+      window.localStorage.setItem(SIDEBAR_KEY, sidebarCollapsed ? '1' : '0');
+    } catch {
+      /* no storage: the choice lasts for this visit */
+    }
+    set({ sidebarCollapsed });
+  },
   setShortcutsOpen: (shortcutsOpen) => set({ shortcutsOpen }),
   setFindingsMenuOpen: (findingsMenuOpen) => set({ findingsMenuOpen }),
   setScenarioTarget: (defId, target) =>

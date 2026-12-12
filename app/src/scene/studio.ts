@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { PAPER } from './robot/look';
 
-const INK_RGB = new THREE.Color('#141414');
+const INK_RGB = new THREE.Color('#1B2A41');
 
 /* ── floor ── */
 
@@ -86,7 +86,7 @@ const catcherGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 
 /** Transparent plane that only shows the key light's shadow. */
 export function makeShadowCatcher(size: number, opacity = 0.2): THREE.Mesh {
-  const mat = new THREE.ShadowMaterial({ color: '#383838', opacity, depthWrite: false });
+  const mat = new THREE.ShadowMaterial({ color: '#33415A', opacity, depthWrite: false });
   const m = new THREE.Mesh(catcherGeo, mat);
   m.scale.set(size, 1, size);
   m.position.y = 0.0006;
