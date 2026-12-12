@@ -1,6 +1,6 @@
 /**
  * Overview: the product home. Greeting, the robots beside Diagnose (data sheet) and Predict (table of the
- * readings closest to a limit), the plant strip and plant power. Ask AI is a button in the top bar.
+ * most used gearboxes), the plant strip and plant power. Ask AI is a button in the top bar.
  */
 import { useTick } from '../../../app/runtime';
 import { DiagnoseCard, MachineGrid, PlantCard, PlantPowerCard, WatchList, attentionCount, modeCounts } from '../../blocks/plant';

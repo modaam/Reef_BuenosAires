@@ -190,16 +190,6 @@ function diagnoseSubject(): { robot: RobotSim; finding: Finding | undefined; sto
   return robot ? { robot, finding: f, stopped: false } : null;
 }
 
-function largestGap(): { robot: RobotSim; joint: number; gap: number } | null {
-  let best: { robot: RobotSim; joint: number; gap: number } | null = null;
-  for (const robot of robots())
-    robot.state.joints.forEach((_, joint) => {
-      const gap = cycleResidual(robot, joint);
-      if (Number.isFinite(gap) && (!best || gap > best.gap)) best = { robot, joint, gap };
-    });
-  return best;
-}
-
 /** Progress towards a limit: blue; at or over the limit the bar turns to the darkest tone. */
 function limitTone(share: number): 'ok' | 'warn' | 'stop' {
   return share >= 1 ? 'stop' : share >= 0.8 ? 'warn' : 'ok';
@@ -234,15 +224,18 @@ export function DiagnoseCard() {
   let status = 'Nominal';
   let rows: { k: string; v: React.ReactNode }[];
   let go = () => goMaintenance();
-  if (!sub) {
-    const gap = largestGap();
+  const over = overLimit();
+  const overRows = over.slice(0, 2).map((o) => ({ k: 'Over limit', v: `${robotShort(o.robot)} · ${jointLabel(o.robot, o.joint)} · ${o.text}` }));
+  if (!sub && over.length) {
+    tone = 'warn';
+    status = 'Attention';
+    go = () => goJoint(over[0].robot.id, over[0].joint);
+    rows = [...overRows, { k: 'Open findings', v: String(open) }];
+  } else if (!sub) {
     rows = [
       { k: 'Robots matching twin', v: `${robots().length} of ${robots().length}` },
       { k: 'Open findings', v: String(open) },
-      {
-        k: 'Largest residual',
-        v: gap ? `${robotShort(gap.robot)} · ${jointLabel(gap.robot, gap.joint)} · ${pct(Math.min(gap.gap, 1))}` : 'collecting',
-      },
+      { k: 'Readings over limit', v: '0' },
     ];
   } else {
     const { robot: r, finding: f, stopped } = sub;
@@ -256,6 +249,7 @@ export function DiagnoseCard() {
       ...(f ? [{ k: 'Cause', v: f.diagnosis }] : []),
       ...(codes[0] ? [{ k: 'Controller code', v: <span className="tcard__code">{codes[0].code}</span> }] : []),
       ...(f ? [{ k: 'Match with twin fault', v: pct(f.confidence) }] : []),
+      ...overRows,
     ];
   }
   return (
@@ -271,8 +265,8 @@ export function DiagnoseCard() {
         </button>
       </header>
       <dl className="tkv">
-        {rows.map((row) => (
-          <div key={row.k} className="tkv__row">
+        {rows.map((row, n) => (
+          <div key={n} className="tkv__row">
             <dt>{row.k}</dt>
             <dd className="num">{row.v}</dd>
           </div>
@@ -282,69 +276,67 @@ export function DiagnoseCard() {
   );
 }
 
-/* ── Watch list ────────────────────────────────────────────────────────────── */
+/* ── Predict ───────────────────────────────────────────────────────────────── */
 
 /** A bar is full at 1.25 × the limit, so the limit tick always sits at 80 % of the bar. */
 const BAR_SCALE = 1.25;
+/** A reading explains wear, or is worth a word, from this share of its limit. */
+const NEAR = 0.8;
 
-type WatchItem = { key: string; robot: RobotSim; joint: number; param: string; value: string; limit: string; note?: string; share: number };
-
-/**
- * What is closest to a limit, one row per kind: highest load (limit: the continuous rating), hottest
- * winding (the controller's warning level), most used gearbox (rated life), motor current furthest from
- * the twin (10 % off). `share` is the distance to that limit: 1 = at the limit.
- */
-function watchItems(): WatchItem[] {
-  const best: Record<string, WatchItem> = {};
-  const offer = (it: WatchItem) => {
-    if (!Number.isFinite(it.share)) return;
-    if (!best[it.key] || it.share > best[it.key].share) best[it.key] = it;
-  };
-  for (const r of robots()) {
-    r.state.joints.forEach((j, i) => {
-      const js = r.spec.joints[i];
-      if (!js) return;
-      const amb = r.env.ambientC;
-      offer({ key: 'load', robot: r, joint: i, param: 'Joint load', value: pct(Math.min(j.loadFactor, 2)), limit: pct(1), share: j.loadFactor });
-      offer({
-        key: 'winding',
-        robot: r,
-        joint: i,
-        param: 'Winding temperature',
-        value: `${num(j.tempWinding, 0)}${NB}°C`,
-        limit: `${js.tempWarnC}${NB}°C`,
-        share: (j.tempWinding - amb) / Math.max(1, js.tempWarnC - amb),
-      });
-      // Life at the present duty × the share not yet used; the engine caps the life figure at 1e6 h.
-      const left = Number.isFinite(j.gearLifeHours) && j.gearLifeHours < 999_999 && j.gearLifeUsed < 1 ? j.gearLifeHours * (1 - j.gearLifeUsed) : NaN;
-      offer({
-        key: 'gear',
-        robot: r,
-        joint: i,
-        param: 'Gearbox life used',
-        value: pct(Math.min(j.gearLifeUsed, 2)),
-        limit: pct(1),
-        note: Number.isFinite(left) ? `about ${num(left, 0)}${NB}h left at this duty` : undefined,
-        share: j.gearLifeUsed,
-      });
-      const res = cycleResidual(r, i);
-      offer({ key: 'twin', robot: r, joint: i, param: 'Current vs twin', value: pct(Math.min(res, 1)), limit: pct(0.1), share: res / 0.1 });
-    });
-  }
-  return Object.values(best).sort((a, b) => b.share - a.share);
+/** Load, winding temperature and current against the twin of one joint, each as a share of its limit (1 = at the limit). */
+function jointReadings(r: RobotSim, joint: number): { key: 'load' | 'winding' | 'twin'; share: number; text: string }[] {
+  const j = r.state.joints[joint];
+  const js = r.spec.joints[joint];
+  if (!j || !js) return [];
+  const amb = r.env.ambientC;
+  const res = cycleResidual(r, joint);
+  return [
+    { key: 'load' as const, share: j.loadFactor, text: `running at ${pct(Math.min(j.loadFactor, 2))} of rated load` },
+    {
+      key: 'winding' as const,
+      share: (j.tempWinding - amb) / Math.max(1, js.tempWarnC - amb),
+      text: `winding at ${num(j.tempWinding, 0)}${NB}°C, warning at ${js.tempWarnC}${NB}°C`,
+    },
+    { key: 'twin' as const, share: res / 0.1, text: `motor current ${pct(Math.min(res, 1))} off its twin` },
+  ].filter((x) => Number.isFinite(x.share));
 }
 
-/** PREDICT, as a table: the reading closest to each limit, worst first. A row opens that robot at that joint. */
+/** Readings that have crossed their limit, worst first. Diagnose lists them; nothing else on the Overview does. */
+function overLimit(): { robot: RobotSim; joint: number; text: string; share: number }[] {
+  const out: { robot: RobotSim; joint: number; text: string; share: number }[] = [];
+  for (const r of robots()) r.state.joints.forEach((_, i) => jointReadings(r, i).forEach((x) => x.share >= 1 && out.push({ robot: r, joint: i, text: x.text, share: x.share })));
+  return out.sort((a, b) => b.share - a.share);
+}
+
+type GearRow = { robot: RobotSim; joint: number; used: number; left: number; reason?: string };
+
+/** The gearboxes with the most life used. A joint reading near its limit is given as the reason for the wear. */
+function gearRows(count = 4): GearRow[] {
+  const rows: GearRow[] = [];
+  for (const r of robots())
+    r.state.joints.forEach((j, i) => {
+      if (!Number.isFinite(j.gearLifeUsed)) return;
+      // Life at the present duty × the share not yet used; the engine caps the life figure at 1e6 h.
+      const left = Number.isFinite(j.gearLifeHours) && j.gearLifeHours < 999_999 && j.gearLifeUsed < 1 ? j.gearLifeHours * (1 - j.gearLifeUsed) : NaN;
+      const why = jointReadings(r, i)
+        .filter((x) => x.share >= NEAR)
+        .sort((a, b) => b.share - a.share)[0];
+      rows.push({ robot: r, joint: i, used: j.gearLifeUsed, left, reason: why && `wearing faster: ${why.text}` });
+    });
+  return rows.sort((a, b) => b.used - a.used).slice(0, count);
+}
+
+/** PREDICT, as a table: the gearboxes closest to the end of their rated life. A row opens that robot at that joint. */
 export function WatchList() {
   useRevision();
-  const items = watchItems();
+  const rows = gearRows();
   const f = predictFinding();
   const fr = f && robots().find((y) => y.id === f.robotId);
   return (
     <section className="tcard tcard--table">
       <header className="tcard__head">
         <h2 className="tcard__title">Predict</h2>
-        <span className="tcard__sub">closest to a limit, worst first</span>
+        <span className="tcard__sub">gearbox life, most used first</span>
       </header>
       {f && (
         <div className="tcard__alert">
@@ -359,17 +351,16 @@ export function WatchList() {
       <table className="ptable">
         <thead>
           <tr>
-            <th>Parameter</th>
             <th>Robot · joint</th>
-            <th className="ptable__n">Value</th>
-            <th className="ptable__n">Limit</th>
-            <th aria-label="Share of limit" />
+            <th className="ptable__n">Life used</th>
+            <th className="ptable__n">Est. remaining</th>
+            <th aria-label="Share of rated life" />
           </tr>
         </thead>
         <tbody>
-          {items.map((it) => (
+          {rows.map((it) => (
             <tr
-              key={it.key}
+              key={`${it.robot.id}-${it.joint}`}
               tabIndex={0}
               role="link"
               onClick={() => goJoint(it.robot.id, it.joint)}
@@ -378,16 +369,13 @@ export function WatchList() {
               }}
             >
               <td>
-                {it.param}
-                {it.note && <span className="ptable__note">{it.note}</span>}
-              </td>
-              <td>
                 {robotShort(it.robot)} · {jointLabel(it.robot, it.joint)}
+                {it.reason && <span className="ptable__note">{it.reason}</span>}
               </td>
-              <td className="ptable__n ptable__v num">{it.value}</td>
-              <td className="ptable__n num">{it.limit}</td>
+              <td className="ptable__n ptable__v num">{pct(Math.min(it.used, 2))}</td>
+              <td className="ptable__n num">{Number.isFinite(it.left) ? `${num(it.left, 0)}${NB}h` : '—'}</td>
               <td className="ptable__bar">
-                <LimitBar share={it.share} />
+                <LimitBar share={it.used} />
               </td>
             </tr>
           ))}

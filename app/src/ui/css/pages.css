@@ -1691,14 +1691,14 @@ button.hmatrix__cell:hover {
   color: var(--ink-2);
 }
 .ptable__bar {
-  width: 18%;
+  width: 24%;
 }
-.ptable td:nth-child(2),
-.ptable__note {
-  white-space: nowrap;
+.ptable td:first-child {
+  width: 46%;
 }
 .ptable__bar .lbar {
   width: 100%;
+  min-width: 90px;
 }
 /* rounded corners on the Overview panels */
 .machines,
