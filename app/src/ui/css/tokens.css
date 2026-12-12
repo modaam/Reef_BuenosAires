@@ -1,21 +1,29 @@
-/* Ayna design tokens — neutral greys; colour only where it means something: green running, amber warning, red stopped, blue the twin, orange the flagged part. */
-:root {
-  /* Colour */
---paper: #f2f2f2;
-  --paper-2: #eaeaea;
-  --paper-3: #e1e1e1;
+/* Ayna design tokens — dark graphite shell, soft blue-grey page, white cards; colour only where it means something:
+   blue accent / the twin, green running, amber warning, red stopped, orange the flagged part. */
+/* Colour. `.menu`, `.keys__panel` and `.toasts` live inside the dark shell but are light surfaces, so they restate the light set. */
+:root,
+.menu,
+.keys__panel,
+.toasts {
+  --paper: #e9edf2;
+  --paper-2: #dfe4eb;
+  --paper-3: #d3dae3;
   --panel: #ffffff;
-  --ink: #141414;
-  --ink-2: #5c5c5c;
-  --ink-3: #757575;
-  --rule: #d9d9d9;
-  --rule-soft: #e8e8e8;
-  --grey: #b5b5b5;
+  --ink: #1f2226;
+  --ink-2: #566070;
+  --ink-3: #6b7482;
+  --rule: #d5dbe3;
+  --rule-soft: #e6eaf0;
+  --grey: #aeb6c2;
 
-  --blue: #2f5bff;
-  --blue-ink: #2448d8;
-  --blue-pale: #eef2ff;
-  --blue-line: rgba(47, 91, 255, 0.32);
+  /* Accent: primary buttons, links, active states and everything that represents the twin. */
+  --blue: #3d5fc4;
+  --blue-ink: #3554b4;
+  --blue-pale: #edf1fb;
+  --blue-line: rgba(61, 95, 196, 0.32);
+  --accent: var(--blue);
+  --accent-hover: #3554b4;
+  --accent-tint: #a9b9ee;
 
   --orange: #e8590c;
   --orange-ink: #c94a07;
@@ -23,17 +31,59 @@
   --orange-line: rgba(232, 89, 12, 0.42);
 
   /* Stopped / fault. Never used for warnings or flagged parts (those are amber / orange). */
-  --red: #d11a2a;
-  --red-ink: #b01424;
-  --red-pale: #fdeff0;
-  --red-line: rgba(209, 26, 42, 0.45);
+  --red: #e5484d;
+  --red-ink: #c2363b;
+  --red-pale: #fdeeee;
+  --red-line: rgba(229, 72, 77, 0.45);
 
-  --green: #2f9e44;
-  --amber: #d9a106;
-  --amber-ink: #8f6a00;
-  --amber-pale: #fbf6e3;
-  --amber-line: rgba(217, 161, 6, 0.5);
+  --green: #2fa36b;
+  --amber: #e8a23a;
+  --amber-ink: #8a5a00;
+  --amber-pale: #fdf5e6;
+  --amber-line: rgba(232, 162, 58, 0.55);
 
+  /* The dark anchor: shell and the Diagnose card. */
+  --graphite: #1f2226;
+  --graphite-2: #2a2e34;
+  --graphite-ink: #e8eaed;
+  --graphite-ink-2: #a9afb8;
+
+  /* Restated in every colour scope: a var() inside a custom property resolves where it is declared. */
+  --hair: 1px solid var(--rule);
+  --hair-soft: 1px solid var(--rule-soft);
+  --focus-ring: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--blue);
+  color: var(--ink);
+}
+
+/* The shell (sidebar and top bar) and the Diagnose card are dark: same token names, dark values. */
+.sidebar,
+.topbar,
+.on-dark {
+  --paper: #2a2e34;
+  --paper-2: #33383f;
+  --paper-3: #3c424a;
+  --panel: #1f2226;
+  --ink: #e8eaed;
+  --ink-2: #a9afb8;
+  --ink-3: #8b929c;
+  --rule: #373c44;
+  --rule-soft: #2c3036;
+  --grey: #5a616b;
+  --blue-ink: #a9b9ee;
+  --blue-pale: rgba(61, 95, 196, 0.22);
+  --amber-ink: #f0b55c;
+  --amber-pale: rgba(232, 162, 58, 0.16);
+  --red-ink: #f38a8e;
+  --red-pale: rgba(229, 72, 77, 0.18);
+  --orange-ink: #ff9a62;
+  --orange-pale: rgba(232, 89, 12, 0.18);
+  --hair: 1px solid var(--rule);
+  --hair-soft: 1px solid var(--rule-soft);
+  --focus-ring: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--accent-tint);
+  color: var(--ink);
+}
+
+:root {
   /* Type */
   --font-sans: 'Instrument Sans Variable', system-ui, -apple-system, sans-serif;
   --font-mono: 'DM Mono', ui-monospace, Menlo, monospace;
@@ -59,11 +109,11 @@
   --s10: 40px;
 
   /* Shape */
-  --r1: 2px;
-  --r2: 3px;
-  --r3: 4px;
-  --hair: 1px solid var(--rule);
-  --hair-soft: 1px solid var(--rule-soft);
+  --r1: 6px;
+  --r2: 8px;
+  --r3: 10px;
+  --r-card: 14px;
+  --shadow-card: 0 1px 2px rgba(31, 34, 38, 0.05), 0 8px 24px -12px rgba(31, 34, 38, 0.18);
 
   /* Motion */
   --ease: cubic-bezier(0.2, 0, 0, 1);
@@ -77,7 +127,6 @@
   --page-pad: 28px;
   --gap: 16px;
   --pad-x: 20px;
-  --focus-ring: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--blue);
 }
 
 @media (max-width: 1360px) {

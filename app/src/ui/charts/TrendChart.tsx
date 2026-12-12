@@ -44,7 +44,7 @@ const TONE: Record<LineTone | Threshold['tone'], string> = {
   warn: C.amber,
 };
 
-const BAND = 'rgba(47, 91, 255, 0.16)';
+const BAND = 'rgba(61, 95, 196, 0.18)';
 
 /** Add a series' points in [t0, t1] to the current path (optionally backwards, continuing the path). Returns the count. */
 function tracePoints(

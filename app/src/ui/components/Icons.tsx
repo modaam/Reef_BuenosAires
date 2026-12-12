@@ -251,7 +251,7 @@ export function ReefMark({ size = 18 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" className="reef-mark">
       <polygon points="46,0 46,100 0,100" fill="currentColor" />
-      <polygon points="57,11 57,97 94,97" fill="none" stroke="currentColor" strokeWidth="6" strokeLinejoin="round" />
+      <polygon className="reef-mark__twin" points="57,11 57,97 94,97" fill="none" strokeWidth="6" strokeLinejoin="round" />
     </svg>
   );
 }

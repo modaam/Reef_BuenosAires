@@ -1,20 +1,20 @@
 /** Colours and fonts for canvas drawing. Mirrors the CSS custom properties in css/tokens.css. */
 export const C = {
-  paper: '#F2F2F2',
+  paper: '#E9EDF2',
   panel: '#FFFFFF',
-  ink: '#141414',
-  muted: '#5C5C5C',
-  faint: '#757575',
-  rule: '#D9D9D9',
-  ruleSoft: '#E8E8E8',
-  grey: '#B5B5B5',
-  blue: '#2F5BFF',
-  bluePale: 'rgba(47, 91, 255, 0.08)',
+  ink: '#1F2226',
+  muted: '#566070',
+  faint: '#6B7482',
+  rule: '#D5DBE3',
+  ruleSoft: '#E6EAF0',
+  grey: '#AEB6C2',
+  blue: '#3D5FC4',
+  bluePale: 'rgba(61, 95, 196, 0.1)',
   orange: '#E8590C',
   orangePale: 'rgba(232, 89, 12, 0.08)',
-  red: '#D11A2A',
-  green: '#2F9E44',
-  amber: '#D9A106',
+  red: '#E5484D',
+  green: '#2FA36B',
+  amber: '#E8A23A',
 } as const;
 
 export const MONO = '"DM Mono", ui-monospace, Menlo, monospace';

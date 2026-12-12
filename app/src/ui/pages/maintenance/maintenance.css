@@ -202,8 +202,8 @@
   color: var(--orange);
 }
 .mt-chip.is-on {
-  background: var(--ink);
-  border-color: var(--ink);
+  background: var(--accent);
+  border-color: var(--accent);
   color: #fff;
 }
 .mt-chip.is-on .mt-chip__n {
@@ -673,7 +673,7 @@ button.mt-th:hover {
   gap: 14px;
   margin-top: 12px;
   padding-top: 10px;
-  border-top: 1px solid rgba(20, 20, 20, 0.08);
+  border-top: 1px solid rgba(31, 34, 38, 0.08);
 }
 .mt-kfig {
   display: flex;
@@ -698,7 +698,7 @@ button.mt-th:hover {
 .mt-kfig__bar {
   position: relative;
   height: 2px;
-  background: rgba(20, 20, 20, 0.1);
+  background: rgba(31, 34, 38, 0.1);
   margin-top: 3px;
 }
 .mt-kfig__bar span {
@@ -1089,7 +1089,7 @@ button.mt-th:hover {
   display: block;
   height: 4px;
   margin-top: 12px;
-  background: rgba(47, 91, 255, 0.15);
+  background: rgba(61, 95, 196, 0.15);
 }
 .mt-wostatus__bar > span {
   position: absolute;
