@@ -1,4 +1,4 @@
-/** Slim left sidebar: the Ayna lockup, the four pages, the plant at the foot. A toggle collapses it to an icon rail (remembered). */
+/** Slim left sidebar: the four pages, the plant at the foot. A toggle collapses it to an icon rail (remembered). */
 import { useEffect, useRef } from 'react';
 import { getOps, useTick } from '../../app/runtime';
 import { LAYOUT } from '../../sim/layout';
@@ -6,7 +6,7 @@ import { useLocal } from '../lib/localStore';
 import { goFleet, goLab, goMaintenance, goOverview } from '../lib/nav';
 import { useRoute, type PageId } from '../lib/router';
 import { robots, useRevision } from '../lib/sim';
-import { IconFleet, IconKeys, IconLab, IconMaintenance, IconOverview, IconSidebar, Wordmark } from '../components/Icons';
+import { IconFleet, IconKeys, IconLab, IconMaintenance, IconOverview, IconSidebar } from '../components/Icons';
 import { cx } from '../components/Primitives';
 import { SHORTCUTS } from './keyboard';
 
@@ -37,9 +37,6 @@ export function Sidebar() {
   return (
     <aside className="sidebar" aria-label="Main navigation">
       <div className="sidebar__top">
-        <button type="button" className="sidebar__brand" onClick={goOverview} title="Ayna · Overview" aria-label="Ayna, overview">
-          <Wordmark size={20} tagline />
-        </button>
         <button
           type="button"
           className="sidebar__toggle"

@@ -32,17 +32,17 @@
 .sidebar__top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 4px;
   height: var(--topbar-h);
   margin: 0 -10px 10px;
-  padding: 0 8px 0 18px;
+  padding: 0 8px;
   border-bottom: var(--hair);
 }
-.sidebar__brand {
+.topbar__brand {
+  flex: none;
   display: flex;
   align-items: center;
-  min-width: 0;
 }
 .sidebar__toggle {
   flex: none;
@@ -83,13 +83,13 @@
 .reef-mark__twin {
   stroke: var(--brand-twin, currentColor);
 }
-.sidebar__brand {
+.topbar__brand {
   --brand-twin: var(--accent);
 }
-.sidebar__brand .brand {
+.topbar__brand .brand {
   color: var(--ink);
 }
-.sidebar__brand .brand__tag {
+.topbar__brand .brand__tag {
   color: var(--accent);
 }
 .brand__tag {
@@ -229,18 +229,10 @@
   padding: 0 8px 12px;
 }
 .app.is-rail .sidebar__top {
-  flex-direction: column;
-  height: auto;
-  gap: 6px;
-  padding: 14px 0 8px;
-  margin: 0 -8px 10px;
-}
-.app.is-rail .sidebar__brand {
   justify-content: center;
   padding: 0;
+  margin: 0 -8px 10px;
 }
-.app.is-rail .sidebar__brand .brand__word,
-.app.is-rail .sidebar__brand .brand__tag,
 .app.is-rail .navitem__label,
 .app.is-rail .navitem__kbd,
 .app.is-rail .sidebar__plant {

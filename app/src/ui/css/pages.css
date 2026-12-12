@@ -121,14 +121,14 @@
 }
 
 /* Three small cards under the greeting */
-.trio {
+.duo {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--gap);
   margin-bottom: var(--gap);
 }
 @media (max-width: 1099px) {
-  .trio {
+  .duo {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -396,12 +396,10 @@
 /* Predict and Diagnose: one label, one dominant statement, one supporting line, at most one button */
 .pcard {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 5px;
+  align-items: center;
+  gap: 18px;
   min-width: 0;
-  min-height: 132px;
-  padding: 13px 16px 14px;
+  padding: 10px 16px 11px;
   background: var(--panel);
   border: var(--hair);
 }
@@ -415,13 +413,26 @@
 .pcard--stop {
   box-shadow: inset 3px 0 0 var(--red);
 }
+.pcard__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pcard__side {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
 .pcard__label {
   font-size: var(--fs-s);
   font-weight: 500;
   color: var(--ink-2);
 }
 .pcard__big {
-  font-size: 21px;
+  font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.15;
@@ -439,32 +450,19 @@
   font-family: var(--font-code);
 }
 .pcard .lbar {
-  width: 100%;
-  margin-top: 14px;
+  width: 150px;
+  margin-top: 8px;
 }
 .pcard__money {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 6px 18px;
   margin-top: 2px;
+  font-weight: 600;
 }
-.pcard__cost {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.pcard__amount {
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-}
-.pcard__amount--bad {
-  color: var(--ink-2);
+.pcard__money .pcard__small {
+  font-weight: 400;
 }
 .pcard__save {
-  padding: 3px 8px;
+  margin-left: 10px;
+  padding: 2px 7px;
   border-radius: var(--r1);
   background: var(--accent);
   color: #fff;
@@ -472,7 +470,6 @@
   font-weight: 600;
 }
 .pcard__btn {
-  margin-top: auto;
   height: 28px;
 }
 .pcard__hint {
@@ -482,15 +479,25 @@
 .pcard__hint::before {
   content: '· ';
 }
-.pcard__money + .pcard__btn {
-  margin-top: 6px;
+/* Plant right now: one long strip above the power chart */
+.pstrip {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 10px 16px 11px;
+  margin-bottom: var(--gap);
+  background: var(--panel);
+  border: var(--hair);
+}
+.pstrip .pcard__label {
+  flex: none;
 }
 .pstats {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 8px 18px;
-  width: 100%;
-  margin-top: 2px;
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px 24px;
+  flex-wrap: wrap;
 }
 .pstat {
   display: flex;
@@ -498,7 +505,7 @@
   min-width: 0;
 }
 .pstat__v {
-  font-size: 21px;
+  font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.15;
@@ -513,12 +520,6 @@
 .pstat__k {
   font-size: var(--fs-s);
   color: var(--ink-2);
-}
-.pcard__room {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 14px;
-  margin-top: auto;
 }
 
 /* Bar towards a limit, blue; the tick is the limit */

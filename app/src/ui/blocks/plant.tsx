@@ -127,7 +127,7 @@ export function PlantCard() {
   const avTone: Tone = k.availability < 0.85 ? 'stop' : k.availability < 0.97 ? 'warn' : 'ok';
   const room = envTiles().filter((t) => t.key === 'amb' || t.key === 'hum');
   return (
-    <section className="pcard pcard--plant">
+    <section className="pstrip" aria-label="Plant right now">
       <span className="pcard__label">
         Plant <span className="pcard__hint">right now</span>
       </span>
@@ -156,16 +156,17 @@ export function PlantCard() {
             </div>
           );
         })}
-      </div>
-      <p className="pcard__small pcard__room">
         {room.map((t) => (
-          <span key={t.key} className={cx(t.tone !== 'ok' && `t-${t.tone === 'alert' ? 'stop' : t.tone}`)}>
-            {t.label} {t.value}
-            {NB}
-            {t.unit}
-          </span>
+          <div key={t.key} className="pstat">
+            <span className={cx('pstat__v num', t.tone !== 'ok' && `t-${t.tone === 'alert' ? 'stop' : t.tone}`)}>
+              {t.value}
+              {NB}
+              {t.unit}
+            </span>
+            <span className="pstat__k">{lcFirst(t.label)}</span>
+          </div>
         ))}
-      </p>
+      </div>
     </section>
   );
 }
@@ -231,18 +232,22 @@ export function PredictCard() {
     const worn = Math.max(0, Math.min(1.25, (1 - ind.value) / Math.max(1e-6, 1 - ind.failure)));
     return (
       <section className="pcard">
-        <span className="pcard__label">
+        <div className="pcard__main">
+          <span className="pcard__label">
           Predict <span className="pcard__hint">before a failure</span>
         </span>
-        <h2 className="pcard__big num">{hasLife ? `${pct(life)} of gearbox life used` : `${pct(ind.value)} health`}</h2>
-        <p className="pcard__line">
-          {robotShort(r)} · {f.title}
-          {f.rulHours ? ` · failure predicted ${pred.text}` : ''}
-        </p>
-        <LimitBar share={hasLife ? life! : worn} label />
-        <button type="button" className="btn btn--primary pcard__btn" onClick={() => goMaintenance(f.id)}>
-          Plan maintenance
-        </button>
+          <h2 className="pcard__big num">{hasLife ? `${pct(life)} of gearbox life used` : `${pct(ind.value)} health`}</h2>
+          <p className="pcard__line">
+            {robotShort(r)} · {f.title}
+            {f.rulHours ? ` · failure predicted ${pred.text}` : ''}
+          </p>
+        </div>
+        <div className="pcard__side">
+          <LimitBar share={hasLife ? life! : worn} label />
+          <button type="button" className="btn btn--primary pcard__btn" onClick={() => goMaintenance(f.id)}>
+            Plan maintenance
+          </button>
+        </div>
       </section>
     );
   }
@@ -260,15 +265,19 @@ export function PredictCard() {
   const left = Number.isFinite(pick.hours) && pick.hours < 999_999 && pick.used < 1 ? pick.hours * (1 - pick.used) : NaN;
   return (
     <section className="pcard">
-      <span className="pcard__label">
+      <div className="pcard__main">
+        <span className="pcard__label">
           Predict <span className="pcard__hint">before a failure</span>
         </span>
-      <h2 className="pcard__big num">{pct(pick.used)} of gearbox life used</h2>
-      <p className="pcard__line">
-        {robotShort(pick.robot)} · {jointLabel(pick.robot, pick.joint)}
-        {Number.isFinite(left) ? ` · about ${num(left, 0)}${NB}h left at this duty` : ''}
-      </p>
-      <LimitBar share={pick.used} label />
+        <h2 className="pcard__big num">{pct(pick.used)} of gearbox life used</h2>
+        <p className="pcard__line">
+          {robotShort(pick.robot)} · {jointLabel(pick.robot, pick.joint)}
+          {Number.isFinite(left) ? ` · about ${num(left, 0)}${NB}h left at this duty` : ''}
+        </p>
+      </div>
+      <div className="pcard__side">
+        <LimitBar share={pick.used} label />
+      </div>
     </section>
   );
 }
@@ -283,15 +292,17 @@ export function DiagnoseCard() {
     const gap = largestGap();
     return (
       <section className="pcard pcard--ok">
-        <span className="pcard__label">
+        <div className="pcard__main">
+          <span className="pcard__label">
           Diagnose <span className="pcard__hint">after a failure</span>
         </span>
-        <h2 className="pcard__big">Every robot matches its twin.</h2>
-        {gap && (
-          <p className="pcard__line">
-            Largest gap: {robotShort(gap.robot)} {jointLabel(gap.robot, gap.joint)}, current {pct(Math.min(gap.gap, 1))} off its twin.
-          </p>
-        )}
+          <h2 className="pcard__big">Every robot matches its twin.</h2>
+          {gap && (
+            <p className="pcard__line">
+              Largest gap: {robotShort(gap.robot)} {jointLabel(gap.robot, gap.joint)}, current {pct(Math.min(gap.gap, 1))} off its twin.
+            </p>
+          )}
+        </div>
       </section>
     );
   }
@@ -301,40 +312,38 @@ export function DiagnoseCard() {
   const save = proc ? proc.runToFailureCost - proc.totalCost : NaN;
   return (
     <section className={cx('pcard', stopped ? 'pcard--stop' : 'pcard--warn')}>
-      <span className="pcard__label">
+      <div className="pcard__main">
+        <span className="pcard__label">
           Diagnose <span className="pcard__hint">after a failure</span>
         </span>
-      <h2 className="pcard__big">
-        {robotShort(r)} {stopped ? 'stopped' : 'needs attention'}
-      </h2>
-      <p className="pcard__line">
-        {f ? `${f.title}, ${lcFirst(f.diagnosis)}` : statusText(r).text}
-        <span className="pcard__small">
-          {codes[0] && (
-            <>
-              {' '}
-              · code <span className="pcard__code">{codes[0].code}</span>
-            </>
-          )}
-          {f && ` · ${pct(f.confidence)} match`}
-        </span>
-      </p>
-      {proc && (
-        <div className="pcard__money">
-          <span className="pcard__cost">
-            <span className="micro">Repair now</span>
-            <span className="pcard__amount num">{money(proc.totalCost, cur, 0)}</span>
+        <h2 className="pcard__big">
+          {robotShort(r)} {stopped ? 'stopped' : 'needs attention'}
+        </h2>
+        <p className="pcard__line">
+          {f ? `${f.title}, ${lcFirst(f.diagnosis)}` : statusText(r).text}
+          <span className="pcard__small">
+            {codes[0] && (
+              <>
+                {' '}
+                · code <span className="pcard__code">{codes[0].code}</span>
+              </>
+            )}
+            {f && ` · ${pct(f.confidence)} match`}
           </span>
-          <span className="pcard__cost">
-            <span className="micro">Run to failure</span>
-            <span className="pcard__amount pcard__amount--bad num">{money(proc.runToFailureCost, cur, 0)}</span>
-          </span>
-          {save > 0 && <span className="pcard__save num">Save {money(save, cur, 0)}</span>}
-        </div>
-      )}
-      <button type="button" className="btn btn--primary pcard__btn" onClick={() => (f ? goToFinding(f) : goRobot(r.id, 'health'))}>
-        Open diagnosis
-      </button>
+        </p>
+        {proc && (
+          <p className="pcard__line pcard__money num">
+            Repair now {money(proc.totalCost, cur, 0)}
+            <span className="pcard__small"> · run to failure {money(proc.runToFailureCost, cur, 0)}</span>
+            {save > 0 && <span className="pcard__save">Save {money(save, cur, 0)}</span>}
+          </p>
+        )}
+      </div>
+      <div className="pcard__side">
+        <button type="button" className="btn btn--primary pcard__btn" onClick={() => (f ? goToFinding(f) : goRobot(r.id, 'health'))}>
+          Open diagnosis
+        </button>
+      </div>
     </section>
   );
 }

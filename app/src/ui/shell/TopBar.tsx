@@ -1,16 +1,16 @@
-/** Top bar: page title / breadcrumb, sim clock and time controls, fleet status chips, findings bell, Scenarios. */
+/** Top bar: the Ayna lockup, page title / breadcrumb, sim clock and time controls, fleet status chips, findings bell, Scenarios. */
 import { useEffect, useRef } from 'react';
 import { getEngine, getOps, useTick } from '../../app/runtime';
 import { useUi } from '../../app/uiStore';
 import { clockParts, elapsed } from '../lib/format';
 import { useLocal } from '../lib/localStore';
-import { goFleet, goLab, goMaintenance, goRobot, goToFinding } from '../lib/nav';
+import { goFleet, goLab, goMaintenance, goOverview, goRobot, goToFinding } from '../lib/nav';
 import { useRoute, type Route } from '../lib/router';
 import { findingById, robotById, robotShort, robots, sortFindings, useRevision, workOrderById } from '../lib/sim';
 import { STAGE, type Tone } from '../lib/words';
 import { modeCounts } from '../blocks/plant';
 import { StageTag, windowText } from '../blocks/findings';
-import { IconBell, IconChevron, IconPause, IconPlay } from '../components/Icons';
+import { IconBell, IconChevron, IconPause, IconPlay, Wordmark } from '../components/Icons';
 import { Dot, Seg, cx } from '../components/Primitives';
 import { Toasts } from './Notify';
 
@@ -19,6 +19,10 @@ export function TopBar() {
   const onOverview = useRoute().page === 'overview';
   return (
     <header className="topbar">
+      <button type="button" className="topbar__brand" onClick={goOverview} title="Ayna · Overview" aria-label="Ayna, overview">
+        <Wordmark size={20} tagline />
+      </button>
+      <span className="topbar__rule" />
       <PageCrumbs />
       <div className="topbar__spacer" />
       <SimClock />

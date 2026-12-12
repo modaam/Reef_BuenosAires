@@ -65,6 +65,11 @@ export function OverviewPage() {
           )}
         </header>
 
+        <div className="duo">
+          <PredictCard />
+          <DiagnoseCard />
+        </div>
+
         <div className="ov">
           <div className="ov__machines">
             <MachineGrid />
@@ -74,12 +79,7 @@ export function OverviewPage() {
           </div>
         </div>
 
-        <div className="trio">
-          <PredictCard />
-          <DiagnoseCard />
-          <PlantCard />
-        </div>
-
+        <PlantCard />
         <PlantPowerCard />
       </div>
 
