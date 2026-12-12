@@ -1,13 +1,8 @@
 /**
- * Overview: the product home. Greeting, three small cards (Predict, Diagnose, Plant), the robots beside
- * the watch list, plant power, and the Ask AI bar docked at the bottom.
+ * Overview: the product home. Greeting, the robots beside Diagnose (data sheet) and Predict (table of the
+ * readings closest to a limit), the plant strip and plant power. Ask AI is a button in the top bar.
  */
-import { memo, useMemo } from 'react';
 import { useTick } from '../../../app/runtime';
-import { AskChips, AskInput } from '../../ask/AskDrawer';
-import { buildAskContext } from '../../ask/context';
-import { suggestQuestions } from '../../ask/provider';
-import { useAsk } from '../../ask/store';
 import { DiagnoseCard, MachineGrid, PlantCard, PlantPowerCard, WatchList, attentionCount, modeCounts } from '../../blocks/plant';
 import { DEMO_USER_NAME } from '../../lib/demo';
 import { robots, useRevision } from '../../lib/sim';
@@ -22,49 +17,28 @@ function greeting(): string {
   return `Hi ${DEMO_USER_NAME}, ${moving} of ${c.total} robots are running.`;
 }
 
-/** Ask AI bar, docked at the bottom of the page: a wide input with three questions chosen from the present state; both open the conversation panel. */
-const AskBar = memo(function AskBar() {
-  const revision = useRevision();
-  const slow = useTick(0.2); // the suggestions follow the plant; a few times a minute is plenty
-  const questions = useMemo(() => suggestQuestions(buildAskContext()), [revision, slow]);
-  const submit = (q: string) => void useAsk.getState().submit(q, null);
-  return (
-    <section className="askbar" aria-label="Ask AI">
-      <AskChips questions={questions} onAsk={submit} />
-      <div className="askbar__row">
-        <span className="askorb" aria-hidden="true" />
-        <AskInput onAsk={submit} />
-      </div>
-    </section>
-  );
-});
-
 export function OverviewPage() {
   useTick(4);
   useRevision();
   const g = greeting();
   return (
-    <div className="page">
-      <div className="page page--scroll">
-        <header className="greet">
-          <h1 className="greet__title">{g}</h1>
-        </header>
+    <div className="page page--scroll">
+      <header className="greet">
+        <h1 className="greet__title">{g}</h1>
+      </header>
 
-        <div className="ov">
-          <div className="ov__machines">
-            <MachineGrid />
-          </div>
-          <div className="ov__status">
-            <DiagnoseCard />
-            <WatchList />
-          </div>
+      <div className="ov">
+        <div className="ov__machines">
+          <MachineGrid />
         </div>
-
-        <PlantCard />
-        <PlantPowerCard />
+        <div className="ov__status">
+          <DiagnoseCard />
+          <WatchList />
+        </div>
       </div>
 
-      <AskBar />
+      <PlantCard />
+      <PlantPowerCard />
     </div>
   );
 }

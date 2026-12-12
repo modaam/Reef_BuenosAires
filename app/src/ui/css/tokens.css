@@ -96,10 +96,10 @@
 
   /* Shape */
   /* Square cards, panels and tiles with a thin border; small controls keep 4px. */
-  --r1: 4px;
-  --r2: 4px;
-  --r3: 0px;
-  --r-card: 0px;
+  --r1: 6px;
+  --r2: 8px;
+  --r3: 10px;
+  --r-card: 10px;
   --shadow-card: none;
 
   /* Motion */

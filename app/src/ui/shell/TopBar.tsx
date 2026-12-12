@@ -13,6 +13,7 @@ import { modeCounts } from '../blocks/plant';
 import { StageTag, windowText } from '../blocks/findings';
 import { IconChevron, IconPause, IconPlay, IconSettings, Wordmark } from '../components/Icons';
 import { Dot, Seg, cx } from '../components/Primitives';
+import { useAsk } from '../ask/store';
 import { Toasts } from './Notify';
 
 export function TopBar() {
@@ -35,8 +36,28 @@ export function TopBar() {
       <span className="topbar__place" title={`${LAYOUT.name} · ${LAYOUT.lines.length} lines · ${LAYOUT.cells.length} robots`}>
         {LAYOUT.name}
       </span>
+      <AskButton />
       <ControlsMenu />
     </header>
+  );
+}
+
+/* ── Ask AI ────────────────────────────────────────────────────────────────── */
+
+/** The one way into the assistant: opens the side panel, about the robot on screen when there is one. */
+function AskButton() {
+  const route = useRoute();
+  const open = useAsk((s) => s.open);
+  return (
+    <button
+      type="button"
+      className={cx('askbtn', open && 'is-open')}
+      aria-pressed={open}
+      onClick={() => (open ? useAsk.getState().close() : useAsk.getState().openPanel(route.page === 'robot' ? route.robotId : null))}
+    >
+      <span className="askorb" aria-hidden="true" />
+      Ask AI
+    </button>
   );
 }
 

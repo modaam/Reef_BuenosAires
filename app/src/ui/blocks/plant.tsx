@@ -11,7 +11,7 @@ import { TrendChart } from '../charts/TrendChart';
 import { NB, dev, lcFirst, money, num, pct } from '../lib/format';
 import { goJoint, goMaintenance, goRobot, goToFinding } from '../lib/nav';
 import { plantSeries, type PlantSignal } from '../lib/plantHistory';
-import { cycleResidual, jointLabel, lineShort, robotShort, robots, sortFindings, useRevision } from '../lib/sim';
+import { cycleResidual, jointLabel, lineShort, robotShort, robots, safe, sortFindings, useRevision } from '../lib/sim';
 import { PROGRAM, STAGE_ORDER, type Tone } from '../lib/words';
 import { Card, Dot, Micro, cx } from '../components/Primitives';
 import { predictText } from './findings';
@@ -205,12 +205,12 @@ function limitTone(share: number): 'ok' | 'warn' | 'stop' {
   return share >= 1 ? 'stop' : share >= 0.8 ? 'warn' : 'ok';
 }
 
-function LimitBar({ share, label }: { share: number; label?: boolean }) {
+function LimitBar({ share }: { share: number }) {
   const tone = limitTone(share);
   return (
     <span className="lbar">
       <span className={`lbar__fill lbar__fill--${tone}`} style={{ transform: `scaleX(${Math.max(0.02, Math.min(1, share / BAR_SCALE))})` }} />
-      <span className="lbar__tick">{label && <span className="lbar__tick-label">limit</span>}</span>
+      <span className="lbar__tick" />
     </span>
   );
 }
@@ -224,112 +224,60 @@ function predictFinding(): Finding | undefined {
   });
 }
 
-/**
- * PREDICT: the next part expected to need work. The part Diagnose already shows is left out, so the two
- * cards never repeat each other and Predict never says "nothing" while something is open.
- */
-export function PredictCard() {
-  useRevision();
-  const ops = getOps();
-  const f = predictFinding();
-  if (f) {
-    const r = robots().find((y) => y.id === f.robotId);
-    const pred = predictText(f);
-    const life = f.joint >= 0 && f.component === 'gearbox' ? r?.state.joints[f.joint]?.gearLifeUsed : undefined;
-    const hasLife = life !== undefined && Number.isFinite(life);
-    // Without a life figure, show how far the health indicator has moved towards its failure threshold.
-    const ind = f.indicator;
-    const worn = Math.max(0, Math.min(1.25, (1 - ind.value) / Math.max(1e-6, 1 - ind.failure)));
-    return (
-      <section className="pcard">
-        <div className="pcard__main">
-          <h2 className="pcard__title">Predict</h2>
-          <p className="pcard__big num">{hasLife ? `${pct(life)} of gearbox life used` : `${pct(ind.value)} health`}</p>
-          <p className="pcard__line">
-            {robotShort(r)} · {f.title}
-            {f.rulHours ? ` · failure predicted ${pred.text}` : ''}
-          </p>
-        </div>
-        <div className="pcard__side">
-          <LimitBar share={hasLife ? life! : worn} label />
-          <button type="button" className="btn btn--primary pcard__btn" onClick={() => goMaintenance(f.id)}>
-            Plan maintenance
-          </button>
-        </div>
-      </section>
-    );
-  }
-  // …otherwise the gearbox with the least life left.
-  let g: { robot: RobotSim; joint: number; used: number; hours: number } | null = null;
-  const skip = diagnoseSubject()?.finding;
-  for (const robot of robots())
-    robot.state.joints.forEach((j, joint) => {
-      if (skip && skip.robotId === robot.id && skip.joint === joint) return;
-      if (Number.isFinite(j.gearLifeUsed) && (!g || j.gearLifeUsed > g.used)) g = { robot, joint, used: j.gearLifeUsed, hours: j.gearLifeHours };
-    });
-  const pick = g as { robot: RobotSim; joint: number; used: number; hours: number } | null;
-  if (!pick) return <section className="pcard" />;
-  // Life at the present duty × the share not yet used; the engine caps the life figure at 1e6 h.
-  const left = Number.isFinite(pick.hours) && pick.hours < 999_999 && pick.used < 1 ? pick.hours * (1 - pick.used) : NaN;
-  return (
-    <section className="pcard">
-      <div className="pcard__main">
-        <h2 className="pcard__title">Predict</h2>
-        <p className="pcard__big num">{pct(pick.used)} of gearbox life used</p>
-        <p className="pcard__line">
-          {robotShort(pick.robot)} · {jointLabel(pick.robot, pick.joint)}
-          {Number.isFinite(left) ? ` · about ${num(left, 0)}${NB}h left at this duty` : ''}
-        </p>
-      </div>
-      <div className="pcard__side">
-        <LimitBar share={pick.used} label />
-      </div>
-    </section>
-  );
-}
-
-/** DIAGNOSE: only what happened; the code, the confidence and the costs are one click away. */
+/** DIAGNOSE, as a data sheet: what stopped or drifted, on which part, with which controller code. */
 export function DiagnoseCard() {
   useRevision();
   const ops = getOps();
-  const cur = ops.kpis.currency;
   const sub = diagnoseSubject();
+  const open = ops.findings.length;
+  let tone: 'ok' | 'warn' | 'stop' = 'ok';
+  let status = 'Nominal';
+  let rows: { k: string; v: React.ReactNode }[];
+  let go = () => goMaintenance();
   if (!sub) {
     const gap = largestGap();
-    return (
-      <section className="pcard pcard--ok">
-        <div className="pcard__main">
-          <h2 className="pcard__title">Diagnose</h2>
-          <p className="pcard__big">Every robot matches its twin.</p>
-          {gap && (
-            <p className="pcard__line">
-              Largest gap: {robotShort(gap.robot)} {jointLabel(gap.robot, gap.joint)}, current {pct(Math.min(gap.gap, 1))} off its twin.
-            </p>
-          )}
-        </div>
-        <div className="pcard__side">
-          <button type="button" className="btn btn--primary pcard__btn" onClick={() => goMaintenance()}>
-            Open diagnosis
-          </button>
-        </div>
-      </section>
-    );
+    rows = [
+      { k: 'Robots matching twin', v: `${robots().length} of ${robots().length}` },
+      { k: 'Open findings', v: String(open) },
+      {
+        k: 'Largest residual',
+        v: gap ? `${robotShort(gap.robot)} · ${jointLabel(gap.robot, gap.joint)} · ${pct(Math.min(gap.gap, 1))}` : 'collecting',
+      },
+    ];
+  } else {
+    const { robot: r, finding: f, stopped } = sub;
+    const codes = f?.codes.length ? f.codes : safe(() => ops.codesFor(r.id), [] as { code: string; text: string }[]);
+    tone = stopped ? 'stop' : 'warn';
+    status = stopped ? 'Stopped' : 'Attention';
+    go = () => (f ? goToFinding(f) : goRobot(r.id, 'health'));
+    rows = [
+      { k: 'Robot', v: `${robotShort(r)} · ${r.spec.brand} ${r.spec.displayName}` },
+      { k: 'Component', v: f ? f.title : statusText(r).text },
+      ...(f ? [{ k: 'Cause', v: f.diagnosis }] : []),
+      ...(codes[0] ? [{ k: 'Controller code', v: <span className="tcard__code">{codes[0].code}</span> }] : []),
+      ...(f ? [{ k: 'Match with twin fault', v: pct(f.confidence) }] : []),
+    ];
   }
-  const { robot: r, finding: f, stopped } = sub;
   return (
-    <section className={cx('pcard', stopped ? 'pcard--stop' : 'pcard--warn')}>
-      <div className="pcard__main">
-        <h2 className="pcard__title">Diagnose</h2>
-        <p className="pcard__big">
-          {robotShort(r)} {stopped ? 'stopped' : 'needs attention'}
-        </p>
-        <p className="pcard__line">{f ? `${f.title}, ${lcFirst(f.diagnosis)}` : statusText(r).text}</p>
-      </div>
-      <div className="pcard__side">
-        <button type="button" className="btn btn--primary pcard__btn" onClick={() => (f ? goToFinding(f) : goRobot(r.id, 'health'))}>
+    <section className={cx('tcard', `pcard--${tone}`)}>
+      <header className="tcard__head">
+        <h2 className="tcard__title">Diagnose</h2>
+        <span className={cx('chip', `chip--${tone}`, tone === 'stop' && 'chip--solid')}>
+          <Dot tone={tone} />
+          {status}
+        </span>
+        <button type="button" className="btn btn--primary tcard__btn" onClick={go}>
           Open diagnosis
         </button>
-      </div>
+      </header>
+      <dl className="tkv">
+        {rows.map((row) => (
+          <div key={row.k} className="tkv__row">
+            <dt>{row.k}</dt>
+            <dd className="num">{row.v}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }
@@ -339,7 +287,7 @@ export function DiagnoseCard() {
 /** A bar is full at 1.25 × the limit, so the limit tick always sits at 80 % of the bar. */
 const BAR_SCALE = 1.25;
 
-type WatchItem = { key: string; robot: RobotSim; joint: number; value: string; sentence: string; share: number };
+type WatchItem = { key: string; robot: RobotSim; joint: number; param: string; value: string; limit: string; note?: string; share: number };
 
 /**
  * What is closest to a limit, one row per kind: highest load (limit: the continuous rating), hottest
@@ -348,54 +296,104 @@ type WatchItem = { key: string; robot: RobotSim; joint: number; value: string; s
  */
 function watchItems(): WatchItem[] {
   const best: Record<string, WatchItem> = {};
-  const offer = (kind: string, it: WatchItem) => {
+  const offer = (it: WatchItem) => {
     if (!Number.isFinite(it.share)) return;
-    if (!best[kind] || it.share > best[kind].share) best[kind] = it;
+    if (!best[it.key] || it.share > best[it.key].share) best[it.key] = it;
   };
   for (const r of robots()) {
-    const name = robotShort(r);
     r.state.joints.forEach((j, i) => {
       const js = r.spec.joints[i];
       if (!js) return;
-      const at = `${name} ${lcFirst(js.label)}`;
       const amb = r.env.ambientC;
-      offer('load', { key: 'load', robot: r, joint: i, value: pct(Math.min(j.loadFactor, 2)), sentence: `${at} is the most loaded joint`, share: j.loadFactor });
-      offer('winding', {
+      offer({ key: 'load', robot: r, joint: i, param: 'Joint load', value: pct(Math.min(j.loadFactor, 2)), limit: pct(1), share: j.loadFactor });
+      offer({
         key: 'winding',
         robot: r,
         joint: i,
+        param: 'Winding temperature',
         value: `${num(j.tempWinding, 0)}${NB}°C`,
-        sentence: `${at} has the hottest winding, warning at ${js.tempWarnC}${NB}°C`,
+        limit: `${js.tempWarnC}${NB}°C`,
         share: (j.tempWinding - amb) / Math.max(1, js.tempWarnC - amb),
       });
-      offer('gear', { key: 'gear', robot: r, joint: i, value: pct(Math.min(j.gearLifeUsed, 2)), sentence: `${at} is the most used gearbox`, share: j.gearLifeUsed });
+      // Life at the present duty × the share not yet used; the engine caps the life figure at 1e6 h.
+      const left = Number.isFinite(j.gearLifeHours) && j.gearLifeHours < 999_999 && j.gearLifeUsed < 1 ? j.gearLifeHours * (1 - j.gearLifeUsed) : NaN;
+      offer({
+        key: 'gear',
+        robot: r,
+        joint: i,
+        param: 'Gearbox life used',
+        value: pct(Math.min(j.gearLifeUsed, 2)),
+        limit: pct(1),
+        note: Number.isFinite(left) ? `about ${num(left, 0)}${NB}h left at this duty` : undefined,
+        share: j.gearLifeUsed,
+      });
       const res = cycleResidual(r, i);
-      offer('twin', { key: 'twin', robot: r, joint: i, value: pct(Math.min(res, 1)), sentence: `${at} current is the furthest from its twin`, share: res / 0.1 });
+      offer({ key: 'twin', robot: r, joint: i, param: 'Current vs twin', value: pct(Math.min(res, 1)), limit: pct(0.1), share: res / 0.1 });
     });
   }
   return Object.values(best).sort((a, b) => b.share - a.share);
 }
 
-/** Watch list: closest to its limit first. A row opens that robot at that joint. */
+/** PREDICT, as a table: the reading closest to each limit, worst first. A row opens that robot at that joint. */
 export function WatchList() {
   useRevision();
-  // Without a finding Predict already shows the most used gearbox, so that row is not repeated below it.
-  const items = watchItems().filter((it) => it.key !== 'gear' || !!predictFinding());
+  const items = watchItems();
+  const f = predictFinding();
+  const fr = f && robots().find((y) => y.id === f.robotId);
   return (
-    <Card className="watch" flush>
-      <PredictCard />
-      <ul className="wlist">
-        {items.map((it) => (
-          <li key={it.key}>
-            <button type="button" className="wrow" onClick={() => goJoint(it.robot.id, it.joint)}>
-              <span className="wrow__v num">{it.value}</span>
-              <span className="wrow__text">{it.sentence}</span>
-              <LimitBar share={it.share} />
-            </button>
-          </li>
-        ))}
-      </ul>
-    </Card>
+    <section className="tcard tcard--table">
+      <header className="tcard__head">
+        <h2 className="tcard__title">Predict</h2>
+        <span className="tcard__sub">closest to a limit, worst first</span>
+      </header>
+      {f && (
+        <div className="tcard__alert">
+          <span>
+            <strong>{robotShort(fr)}</strong> · {f.title} · failure predicted: {lcFirst(predictText(f).text)}
+          </span>
+          <button type="button" className="btn btn--primary" onClick={() => goMaintenance(f.id)}>
+            Plan maintenance
+          </button>
+        </div>
+      )}
+      <table className="ptable">
+        <thead>
+          <tr>
+            <th>Parameter</th>
+            <th>Robot · joint</th>
+            <th className="ptable__n">Value</th>
+            <th className="ptable__n">Limit</th>
+            <th aria-label="Share of limit" />
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((it) => (
+            <tr
+              key={it.key}
+              tabIndex={0}
+              role="link"
+              onClick={() => goJoint(it.robot.id, it.joint)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') goJoint(it.robot.id, it.joint);
+              }}
+            >
+              <td>
+                {it.param}
+                {it.note && <span className="ptable__note">{it.note}</span>}
+              </td>
+              <td>
+                {robotShort(it.robot)} · {jointLabel(it.robot, it.joint)}
+              </td>
+              <td className="ptable__n ptable__v num">{it.value}</td>
+              <td className="ptable__n num">{it.limit}</td>
+              <td className="ptable__bar">
+                <LimitBar share={it.share} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
   );
 }
 
