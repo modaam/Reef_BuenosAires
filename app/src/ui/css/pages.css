@@ -96,11 +96,15 @@
 
 /* ── Overview ── */
 /* One screen: headline; the eight robots (live 3D) with Diagnose and Predict beside them; two smaller
-   cards below (Plant, Plant power). The grid fills the page height, so nothing scrolls on a laptop or
-   desktop; on a short window the rows keep a usable minimum and the page scrolls. Blocks: blocks/plant.tsx. */
+   cards below (Plant, Plant power). Rows take their content's height (nothing can overlap); the robot
+   pictures are sized from the window height so the page fits a laptop or desktop screen, and on a short
+   or narrow window the page simply scrolls. Blocks: blocks/plant.tsx. */
 .ov {
+  /* picture height: the window height minus the fixed parts (frame, headline, card text, bottom cards), shared by two rows */
+  --ov-pic-h: clamp(88px, calc(50dvh - 266px), 230px);
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto;
+  align-content: start;
   gap: 16px;
   min-height: 0;
   overflow-y: auto;
@@ -118,9 +122,8 @@
 }
 .ov__main {
   display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(340px, 1fr);
+  grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
   gap: 16px;
-  min-height: 420px;
 }
 .ov__side {
   display: flex;
@@ -134,13 +137,33 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 16px;
 }
-@media (max-width: 1099px) {
-  .ov__main,
-  .ov__foot {
+/* The layout follows the width the page actually has (sidebar open or folded), not the window width. */
+.ov {
+  container: ov / inline-size;
+}
+/* Less room: the robots take the full width; Diagnose and Predict sit side by side under them. */
+@container ov (max-width: 940px) {
+  .ov__main {
     grid-template-columns: minmax(0, 1fr);
   }
-  .ov__main {
-    min-height: 0;
+  .ov__side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .ov__side .ovpredict {
+    min-height: 245px;
+  }
+}
+/* Little room: two robots per row; every card full width. */
+@container ov (max-width: 620px) {
+  .ov .ogrid {
+    --ov-pic-h: 140px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ov__side,
+  .ov__foot {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -188,16 +211,11 @@
 .ogrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  min-height: 0;
+  align-content: start;
   min-width: 0;
 }
-@media (max-width: 1099px) {
-  .ogrid {
-    grid-template-rows: repeat(2, 240px);
-  }
-}
+
 .ogrid__cell {
   display: flex;
   min-width: 0;
@@ -231,10 +249,19 @@
     display: none;
   }
 }
+@container (max-width: 140px) {
+  .otile .robohead__row {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .otile .robohead__badge {
+    margin-left: 0;
+  }
+}
 .otile__pic {
   position: relative;
-  flex: 1 1 auto;
-  min-height: 72px;
+  flex: none;
+  height: var(--ov-pic-h);
   background: var(--paper);
   border-radius: calc(var(--r-card) - 1px) calc(var(--r-card) - 1px) 0 0;
   overflow: hidden;
@@ -518,6 +545,25 @@
 .ovpredict {
   flex: 1 1 0;
   min-height: 132px;
+  /* its rows never push the column taller: the card takes the space left beside the robots and shows the rows that fit */
+  contain: size;
+  container-type: inline-size;
+}
+@container (max-width: 380px) {
+  .ovpredict .lifebar {
+    display: none;
+  }
+  .ovpredict .lifeused {
+    grid-template-columns: 40px;
+  }
+  .ovpredict .ptable th,
+  .ovpredict .ptable td {
+    padding: 0 8px;
+  }
+  .ovpredict .ptable th:first-child,
+  .ovpredict .ptable td:first-child {
+    padding-left: 16px;
+  }
 }
 .ovpredict > .ptable {
   border-top: 1px solid var(--rule-soft);
